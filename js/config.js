@@ -13,7 +13,7 @@
    Voir DOCUMENTATION.md, section « Brancher Supabase ».
    ===================================================================== */
 window.SPARK_CONFIG = {
-  supabaseUrl: "",            // ex. "https://abcdefgh.supabase.co"  ← à compléter
+  supabaseUrl: "https://ajyfzouegvsplhkdeyif.supabase.co",
   supabaseAnonKey: "sb_publishable_7INpqlZGMBEtmSeCUPp9XA_4EUjevna",   // clé publique (publishable / anon)
 
   contentTable: "site_content",       // table qui stocke le contenu (une ligne JSON)
