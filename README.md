@@ -1,0 +1,9 @@
+# SPARK – CRÉER · Site vitrine
+
+Site vitrine statique (HTML, CSS, JavaScript natif) de SPARK, en 6 langues (français, anglais, espagnol, swahili, portugais, lingala), avec une interface d’administration (`/admin/`) prête pour Supabase.
+
+- Tester en local : `python3 -m http.server 8080`, puis ouvrir http://localhost:8080 et http://localhost:8080/admin/
+- Héberger : déposer le dossier tel quel sur un hébergement statique (Netlify, Vercel, Cloudflare Pages, GitHub Pages, mutualisé).
+- Brancher Supabase : renseigner `js/config.js` et exécuter `supabase/schema.sql`.
+
+Toute la documentation : [DOCUMENTATION.md](DOCUMENTATION.md).
