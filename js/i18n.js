@@ -1,4 +1,4 @@
-/* Textes de l’interface (6 langues) — généré depuis la maquette SPARK. Voir DOCUMENTATION.md */
+/* Textes fixes de l’interface (6 langues). Les contenus pilotés par l’admin sont dans js/content.js — voir DOCUMENTATION.md */
 window.SPARK_LANGS = [
   {
     "code": "fr",
@@ -228,29 +228,7 @@ window.SPARK_I18N = {
         }
       ],
       "faqK": "Questions fréquentes",
-      "faqT": "Vos questions, nos réponses.",
-      "faqs": [
-        {
-          "q": "Quels types de projets accompagnez-vous ?",
-          "a": "Sites web, applications web et mobiles, digitalisation, automatisation et conseil, pour des organisations de toutes tailles comme pour des particuliers."
-        },
-        {
-          "q": "Combien coûte un projet ?",
-          "a": "Chaque projet est différent. Après un premier échange, nous établissons un devis détaillé selon le périmètre et les délais."
-        },
-        {
-          "q": "Combien de temps faut-il pour réaliser un projet ?",
-          "a": "Cela dépend de la complexité. Le calendrier est défini avec vous dès le départ, avec des étapes de validation."
-        },
-        {
-          "q": "Assurez-vous le suivi après la mise en ligne ?",
-          "a": "Oui. Nous proposons un accompagnement : maintenance, évolutions et formation des utilisateurs."
-        },
-        {
-          "q": "Puis-je commencer avec un petit projet ?",
-          "a": "Bien sûr. Nous pouvons démarrer par une première étape simple, puis faire évoluer la solution."
-        }
-      ]
+      "faqT": "Vos questions, nos réponses."
     },
     "form": {
       "k": "Demande de devis",
@@ -290,56 +268,15 @@ window.SPARK_I18N = {
     },
     "ab": {
       "k": "À propos",
-      "title": "Spark, l’étincelle qui transforme un défi en solution.",
       "storyK": "Notre raison d’être",
-      "story": "Spark est né d’une conviction simple : la technologie n’a de valeur que lorsqu’elle résout un problème réel.",
-      "story2": "Le nom « Spark » — l’étincelle — exprime ce moment où une idée se déclenche et ouvre la voie à une solution. Notre signature, « Créer », rappelle notre engagement : passer de l’idée à des outils concrets.",
       "missionT": "Mission",
-      "mission": "Spark crée des solutions numériques utiles pour résoudre les défis d’aujourd’hui.",
       "visionT": "Vision",
-      "vision": "Devenir un acteur de référence dans la création de solutions numériques qui transforment le quotidien des organisations et des individus.",
       "valK": "Nos valeurs",
       "valT": "Ce qui guide notre travail.",
-      "vals": [
-        {
-          "t": "Innovation",
-          "d": "Chercher de meilleures façons de faire."
-        },
-        {
-          "t": "Créativité",
-          "d": "Imaginer des réponses originales et pertinentes."
-        },
-        {
-          "t": "Utilité",
-          "d": "Créer ce qui sert vraiment."
-        },
-        {
-          "t": "Excellence",
-          "d": "Soigner chaque détail, du code à l’expérience."
-        },
-        {
-          "t": "Fiabilité",
-          "d": "Livrer des solutions solides et tenir nos engagements."
-        },
-        {
-          "t": "Accessibilité",
-          "d": "Rendre la technologie compréhensible et accessible."
-        },
-        {
-          "t": "Engagement",
-          "d": "S’investir pleinement aux côtés de ceux que nous accompagnons."
-        }
-      ],
       "innovK": "Innovation",
       "innovT": "Notre approche de l’innovation",
-      "innov": "Pour nous, innover ne signifie pas ajouter de la complexité. Nous observons les usages, testons tôt, apprenons vite et améliorons en continu. Les enseignements de nos projets de services nourrissent nos produits, et inversement.",
       "ambK": "Ambitions",
-      "ambT": "Là où nous allons",
-      "ambs": [
-        "Faire de Spark Services un partenaire de confiance pour la transformation numérique des organisations.",
-        "Développer un portefeuille de produits Spark utiles, accessibles par abonnement.",
-        "Contribuer à faire émerger des solutions numériques adaptées aux réalités locales."
-      ]
+      "ambT": "Là où nous allons"
     },
     "ct": {
       "k": "Contact",
@@ -368,7 +305,8 @@ window.SPARK_I18N = {
       "hours": "Lun – Ven · 08:00 – 17:00 (exemple)",
       "cfg": "Ces informations sont fictives et se configurent dans le bloc CONFIG.",
       "socialT": "Réseaux sociaux",
-      "socialNote": "liens de démonstration"
+      "socialNote": "liens de démonstration",
+      "whatsappL": "WhatsApp"
     },
     "wp": {
       "k": "Réalisations",
@@ -575,29 +513,7 @@ window.SPARK_I18N = {
         }
       ],
       "faqK": "FAQ",
-      "faqT": "Your questions, our answers.",
-      "faqs": [
-        {
-          "q": "What kinds of projects do you take on?",
-          "a": "Websites, web and mobile applications, digitalisation, automation and consulting, for organisations of all sizes as well as individuals."
-        },
-        {
-          "q": "How much does a project cost?",
-          "a": "Every project is different. After a first conversation, we prepare a detailed quote based on scope and timeline."
-        },
-        {
-          "q": "How long does a project take?",
-          "a": "It depends on complexity. The schedule is set with you from the start, with validation milestones."
-        },
-        {
-          "q": "Do you provide support after launch?",
-          "a": "Yes. We offer ongoing support: maintenance, improvements and user training."
-        },
-        {
-          "q": "Can I start with a small project?",
-          "a": "Of course. We can begin with a simple first step, then grow the solution."
-        }
-      ]
+      "faqT": "Your questions, our answers."
     },
     "form": {
       "k": "Request a quote",
@@ -637,56 +553,15 @@ window.SPARK_I18N = {
     },
     "ab": {
       "k": "About",
-      "title": "Spark, the spark that turns a challenge into a solution.",
       "storyK": "Our purpose",
-      "story": "Spark was born from a simple conviction: technology only has value when it solves a real problem.",
-      "story2": "The name “Spark” expresses the moment an idea ignites and opens the way to a solution. Our signature, “Créer” (to create), reflects our commitment: moving from ideas to concrete tools.",
       "missionT": "Mission",
-      "mission": "Spark creates useful digital solutions to solve today’s challenges.",
       "visionT": "Vision",
-      "vision": "To become a leading player in creating digital solutions that transform the daily lives of organisations and individuals.",
       "valK": "Our values",
       "valT": "What guides our work.",
-      "vals": [
-        {
-          "t": "Innovation",
-          "d": "Looking for better ways of doing things."
-        },
-        {
-          "t": "Creativity",
-          "d": "Imagining original, relevant answers."
-        },
-        {
-          "t": "Usefulness",
-          "d": "Creating what truly serves."
-        },
-        {
-          "t": "Excellence",
-          "d": "Caring for every detail, from code to experience."
-        },
-        {
-          "t": "Reliability",
-          "d": "Delivering solid solutions and keeping our commitments."
-        },
-        {
-          "t": "Accessibility",
-          "d": "Making technology understandable and accessible."
-        },
-        {
-          "t": "Commitment",
-          "d": "Fully investing ourselves alongside those we support."
-        }
-      ],
       "innovK": "Innovation",
       "innovT": "Our approach to innovation",
-      "innov": "For us, innovating does not mean adding complexity. We observe how people work, test early, learn fast and improve continuously. Lessons from our service projects feed our products, and vice versa.",
       "ambK": "Ambitions",
-      "ambT": "Where we are heading",
-      "ambs": [
-        "Make Spark Services a trusted partner for the digital transformation of organisations.",
-        "Build a portfolio of useful Spark products, available by subscription.",
-        "Help bring about digital solutions adapted to local realities."
-      ]
+      "ambT": "Where we are heading"
     },
     "ct": {
       "k": "Contact",
@@ -715,7 +590,8 @@ window.SPARK_I18N = {
       "hours": "Mon – Fri · 08:00 – 17:00 (example)",
       "cfg": "These details are fictional and can be configured in the CONFIG block.",
       "socialT": "Social media",
-      "socialNote": "demo links"
+      "socialNote": "demo links",
+      "whatsappL": "WhatsApp"
     },
     "wp": {
       "k": "Work",
@@ -922,29 +798,7 @@ window.SPARK_I18N = {
         }
       ],
       "faqK": "Preguntas frecuentes",
-      "faqT": "Tus preguntas, nuestras respuestas.",
-      "faqs": [
-        {
-          "q": "¿Qué tipos de proyectos acompañan?",
-          "a": "Sitios web, aplicaciones web y móviles, digitalización, automatización y asesoría, para organizaciones de todos los tamaños y también para particulares."
-        },
-        {
-          "q": "¿Cuánto cuesta un proyecto?",
-          "a": "Cada proyecto es diferente. Tras una primera conversación, elaboramos un presupuesto detallado según el alcance y los plazos."
-        },
-        {
-          "q": "¿Cuánto tiempo lleva un proyecto?",
-          "a": "Depende de la complejidad. El calendario se define contigo desde el principio, con etapas de validación."
-        },
-        {
-          "q": "¿Ofrecen seguimiento tras la puesta en línea?",
-          "a": "Sí. Ofrecemos acompañamiento: mantenimiento, mejoras y formación de los usuarios."
-        },
-        {
-          "q": "¿Puedo empezar con un proyecto pequeño?",
-          "a": "Por supuesto. Podemos empezar con una primera etapa sencilla y luego hacer evolucionar la solución."
-        }
-      ]
+      "faqT": "Tus preguntas, nuestras respuestas."
     },
     "form": {
       "k": "Solicitud de presupuesto",
@@ -984,56 +838,15 @@ window.SPARK_I18N = {
     },
     "ab": {
       "k": "Nosotros",
-      "title": "Spark, la chispa que convierte un reto en solución.",
       "storyK": "Nuestra razón de ser",
-      "story": "Spark nació de una convicción sencilla: la tecnología solo tiene valor cuando resuelve un problema real.",
-      "story2": "El nombre «Spark» —chispa— expresa el momento en que una idea se enciende y abre el camino a una solución. Nuestra firma, «Créer» (crear), recuerda nuestro compromiso: pasar de la idea a herramientas concretas.",
       "missionT": "Misión",
-      "mission": "Spark crea soluciones digitales útiles para resolver los retos de hoy.",
       "visionT": "Visión",
-      "vision": "Convertirse en un actor de referencia en la creación de soluciones digitales que transforman el día a día de las organizaciones y de las personas.",
       "valK": "Nuestros valores",
       "valT": "Lo que guía nuestro trabajo.",
-      "vals": [
-        {
-          "t": "Innovación",
-          "d": "Buscar mejores formas de hacer las cosas."
-        },
-        {
-          "t": "Creatividad",
-          "d": "Imaginar respuestas originales y pertinentes."
-        },
-        {
-          "t": "Utilidad",
-          "d": "Crear lo que realmente sirve."
-        },
-        {
-          "t": "Excelencia",
-          "d": "Cuidar cada detalle, del código a la experiencia."
-        },
-        {
-          "t": "Fiabilidad",
-          "d": "Entregar soluciones sólidas y cumplir nuestros compromisos."
-        },
-        {
-          "t": "Accesibilidad",
-          "d": "Hacer la tecnología comprensible y accesible."
-        },
-        {
-          "t": "Compromiso",
-          "d": "Implicarnos plenamente junto a quienes acompañamos."
-        }
-      ],
       "innovK": "Innovación",
       "innovT": "Nuestro enfoque de la innovación",
-      "innov": "Para nosotros, innovar no significa añadir complejidad. Observamos los usos, probamos pronto, aprendemos rápido y mejoramos continuamente. Lo que aprendemos en nuestros proyectos de servicios alimenta nuestros productos, y viceversa.",
       "ambK": "Ambiciones",
-      "ambT": "Hacia dónde vamos",
-      "ambs": [
-        "Hacer de Spark Services un socio de confianza para la transformación digital de las organizaciones.",
-        "Desarrollar un portafolio de productos Spark útiles, disponibles por suscripción.",
-        "Contribuir al surgimiento de soluciones digitales adaptadas a las realidades locales."
-      ]
+      "ambT": "Hacia dónde vamos"
     },
     "ct": {
       "k": "Contacto",
@@ -1062,7 +875,8 @@ window.SPARK_I18N = {
       "hours": "Lun – Vie · 08:00 – 17:00 (ejemplo)",
       "cfg": "Estos datos son ficticios y se configuran en el bloque CONFIG.",
       "socialT": "Redes sociales",
-      "socialNote": "enlaces de demostración"
+      "socialNote": "enlaces de demostración",
+      "whatsappL": "WhatsApp"
     },
     "wp": {
       "k": "Proyectos",
@@ -1269,29 +1083,7 @@ window.SPARK_I18N = {
         }
       ],
       "faqK": "Maswali ya mara kwa mara",
-      "faqT": "Maswali yako, majibu yetu.",
-      "faqs": [
-        {
-          "q": "Mnashughulikia miradi ya aina gani?",
-          "a": "Tovuti, programu za wavuti na simu, uwekaji wa kidijitali, uendeshaji otomatiki na ushauri, kwa mashirika ya ukubwa wowote na pia kwa watu binafsi."
-        },
-        {
-          "q": "Mradi unagharimu kiasi gani?",
-          "a": "Kila mradi ni tofauti. Baada ya mazungumzo ya kwanza, tunaandaa makadirio ya kina kulingana na upeo na muda."
-        },
-        {
-          "q": "Mradi unachukua muda gani?",
-          "a": "Inategemea ugumu wake. Ratiba hupangwa pamoja nawe tangu mwanzo, ikiwa na hatua za kuthibitisha."
-        },
-        {
-          "q": "Je, mnatoa usaidizi baada ya kuzindua?",
-          "a": "Ndiyo. Tunatoa usaidizi: matengenezo, maboresho na mafunzo kwa watumiaji."
-        },
-        {
-          "q": "Je, ninaweza kuanza na mradi mdogo?",
-          "a": "Bila shaka. Tunaweza kuanza na hatua rahisi ya kwanza, kisha kuliendeleza suluhisho."
-        }
-      ]
+      "faqT": "Maswali yako, majibu yetu."
     },
     "form": {
       "k": "Ombi la makadirio",
@@ -1331,56 +1123,15 @@ window.SPARK_I18N = {
     },
     "ab": {
       "k": "Kuhusu sisi",
-      "title": "Spark, cheche inayogeuza changamoto kuwa suluhisho.",
       "storyK": "Sababu ya kuwepo kwetu",
-      "story": "Spark ilizaliwa kutokana na imani rahisi: teknolojia ina thamani pale tu inapotatua tatizo halisi.",
-      "story2": "Jina «Spark» — cheche — linaeleza wakati ambapo wazo linawaka na kufungua njia ya suluhisho. Kauli yetu, «Créer» (kuunda), inakumbusha ahadi yetu: kutoka kwenye wazo hadi zana halisi.",
       "missionT": "Dhamira",
-      "mission": "Spark huunda suluhisho za kidijitali zenye manufaa ili kutatua changamoto za leo.",
       "visionT": "Maono",
-      "vision": "Kuwa mdau anayeongoza katika kuunda suluhisho za kidijitali zinazobadilisha maisha ya kila siku ya mashirika na watu binafsi.",
       "valK": "Maadili yetu",
       "valT": "Kinachoongoza kazi yetu.",
-      "vals": [
-        {
-          "t": "Uvumbuzi",
-          "d": "Kutafuta njia bora zaidi za kufanya mambo."
-        },
-        {
-          "t": "Ubunifu",
-          "d": "Kufikiria majibu mapya na yanayofaa."
-        },
-        {
-          "t": "Manufaa",
-          "d": "Kuunda kile kinachosaidia kweli."
-        },
-        {
-          "t": "Ubora",
-          "d": "Kuzingatia kila undani, kuanzia msimbo hadi uzoefu wa mtumiaji."
-        },
-        {
-          "t": "Kuaminika",
-          "d": "Kutoa suluhisho imara na kutimiza ahadi zetu."
-        },
-        {
-          "t": "Ufikivu",
-          "d": "Kuifanya teknolojia ieleweke na ifikike."
-        },
-        {
-          "t": "Kujitolea",
-          "d": "Kujituma kikamilifu pamoja na wale tunaowasaidia."
-        }
-      ],
       "innovK": "Uvumbuzi",
       "innovT": "Mtazamo wetu kuhusu uvumbuzi",
-      "innov": "Kwetu sisi, kuvumbua hakumaanishi kuongeza ugumu. Tunachunguza jinsi watu wanavyofanya kazi, tunajaribu mapema, tunajifunza haraka na kuboresha daima. Mafunzo kutoka miradi yetu ya huduma huboresha bidhaa zetu, na kinyume chake.",
       "ambK": "Matarajio",
-      "ambT": "Tunakoelekea",
-      "ambs": [
-        "Kuifanya Spark Services kuwa mshirika wa kuaminika katika mageuzi ya kidijitali ya mashirika.",
-        "Kujenga mkusanyiko wa bidhaa za Spark zenye manufaa, zinazopatikana kwa usajili.",
-        "Kuchangia kuibuka kwa suluhisho za kidijitali zinazoendana na hali halisi za ndani."
-      ]
+      "ambT": "Tunakoelekea"
     },
     "ct": {
       "k": "Mawasiliano",
@@ -1409,7 +1160,8 @@ window.SPARK_I18N = {
       "hours": "Jtt – Ijm · 08:00 – 17:00 (mfano)",
       "cfg": "Taarifa hizi ni za kubuni na zinaweza kubadilishwa kwenye sehemu ya CONFIG.",
       "socialT": "Mitandao ya kijamii",
-      "socialNote": "viungo vya maonyesho"
+      "socialNote": "viungo vya maonyesho",
+      "whatsappL": "WhatsApp"
     },
     "wp": {
       "k": "Kazi zetu",
@@ -1616,29 +1368,7 @@ window.SPARK_I18N = {
         }
       ],
       "faqK": "Perguntas frequentes",
-      "faqT": "As suas perguntas, as nossas respostas.",
-      "faqs": [
-        {
-          "q": "Que tipos de projetos acompanham?",
-          "a": "Sites, aplicações web e móveis, digitalização, automação e consultoria, para organizações de todas as dimensões e também para particulares."
-        },
-        {
-          "q": "Quanto custa um projeto?",
-          "a": "Cada projeto é diferente. Após uma primeira conversa, elaboramos um orçamento detalhado de acordo com o âmbito e os prazos."
-        },
-        {
-          "q": "Quanto tempo demora um projeto?",
-          "a": "Depende da complexidade. O calendário é definido consigo desde o início, com etapas de validação."
-        },
-        {
-          "q": "Garantem acompanhamento após a publicação?",
-          "a": "Sim. Oferecemos acompanhamento: manutenção, evoluções e formação dos utilizadores."
-        },
-        {
-          "q": "Posso começar com um pequeno projeto?",
-          "a": "Claro. Podemos começar por uma primeira etapa simples e depois fazer evoluir a solução."
-        }
-      ]
+      "faqT": "As suas perguntas, as nossas respostas."
     },
     "form": {
       "k": "Pedido de orçamento",
@@ -1678,56 +1408,15 @@ window.SPARK_I18N = {
     },
     "ab": {
       "k": "Sobre nós",
-      "title": "Spark, a faísca que transforma um desafio em solução.",
       "storyK": "A nossa razão de ser",
-      "story": "A Spark nasceu de uma convicção simples: a tecnologia só tem valor quando resolve um problema real.",
-      "story2": "O nome «Spark» — faísca — exprime o momento em que uma ideia se acende e abre caminho a uma solução. A nossa assinatura, «Créer» (criar), lembra o nosso compromisso: passar da ideia a ferramentas concretas.",
       "missionT": "Missão",
-      "mission": "A Spark cria soluções digitais úteis para resolver os desafios de hoje.",
       "visionT": "Visão",
-      "vision": "Tornar-se um ator de referência na criação de soluções digitais que transformam o quotidiano das organizações e das pessoas.",
       "valK": "Os nossos valores",
       "valT": "O que orienta o nosso trabalho.",
-      "vals": [
-        {
-          "t": "Inovação",
-          "d": "Procurar melhores formas de fazer."
-        },
-        {
-          "t": "Criatividade",
-          "d": "Imaginar respostas originais e pertinentes."
-        },
-        {
-          "t": "Utilidade",
-          "d": "Criar o que realmente serve."
-        },
-        {
-          "t": "Excelência",
-          "d": "Cuidar de cada detalhe, do código à experiência."
-        },
-        {
-          "t": "Fiabilidade",
-          "d": "Entregar soluções sólidas e cumprir os nossos compromissos."
-        },
-        {
-          "t": "Acessibilidade",
-          "d": "Tornar a tecnologia compreensível e acessível."
-        },
-        {
-          "t": "Compromisso",
-          "d": "Empenhar-nos plenamente ao lado de quem acompanhamos."
-        }
-      ],
       "innovK": "Inovação",
       "innovT": "A nossa abordagem à inovação",
-      "innov": "Para nós, inovar não significa acrescentar complexidade. Observamos os usos, testamos cedo, aprendemos depressa e melhoramos continuamente. O que aprendemos nos projetos de serviços alimenta os nossos produtos, e vice-versa.",
       "ambK": "Ambições",
-      "ambT": "Para onde vamos",
-      "ambs": [
-        "Fazer da Spark Services um parceiro de confiança para a transformação digital das organizações.",
-        "Desenvolver um portefólio de produtos Spark úteis, disponíveis por subscrição.",
-        "Contribuir para o surgimento de soluções digitais adaptadas às realidades locais."
-      ]
+      "ambT": "Para onde vamos"
     },
     "ct": {
       "k": "Contacto",
@@ -1756,7 +1445,8 @@ window.SPARK_I18N = {
       "hours": "Seg – Sex · 08:00 – 17:00 (exemplo)",
       "cfg": "Estes dados são fictícios e configuráveis no bloco CONFIG.",
       "socialT": "Redes sociais",
-      "socialNote": "links de demonstração"
+      "socialNote": "links de demonstração",
+      "whatsappL": "WhatsApp"
     },
     "wp": {
       "k": "Projetos",
@@ -1963,29 +1653,7 @@ window.SPARK_I18N = {
         }
       ],
       "faqK": "Mituna oyo etunamaka mingi",
-      "faqT": "Mituna na yo, biyano na biso.",
-      "faqs": [
-        {
-          "q": "Bolandelaka misala ya lolenge nini?",
-          "a": "Ba sites web, ba applications web mpe mobile, digitalisation, automatisation mpe toli, mpo na ba organisations ya bunene nyonso mpe mpo na bato moko moko."
-        },
-        {
-          "q": "Mosala moko esengaka mbongo boni?",
-          "a": "Mosala moko na moko ekeseni. Nsima ya lisolo ya liboso, tobongisaka devis ya polele na kolanda bonene ya mosala mpe ntango."
-        },
-        {
-          "q": "Mosala ezwaka ntango boni?",
-          "a": "Etali ndenge mosala ezali makasi. Manaka ebongisamaka elongo na yo banda ebandeli, na bitape ya kondimisa."
-        },
-        {
-          "q": "Bolandelaka mosala nsima ya kotia yango na internet?",
-          "a": "Iyo. Topesaka lisungi : kobatela, kobakisa makambo mpe koteya basaleli."
-        },
-        {
-          "q": "Nakoki kobanda na mosala moke?",
-          "a": "Solo. Tokoki kobanda na etape moko ya pete, sima tokolisa solution."
-        }
-      ]
+      "faqT": "Mituna na yo, biyano na biso."
     },
     "form": {
       "k": "Kosenga devis",
@@ -2025,56 +1693,15 @@ window.SPARK_I18N = {
     },
     "ab": {
       "k": "Mpo na biso",
-      "title": "Spark, étincelle oyo ebongolaka mokakatano na solution.",
       "storyK": "Ntina ya kozala na biso",
-      "story": "Spark ebotamaki na kondima moko ya pete : technologie ezali na motuya kaka soki esilisi mokakatano ya solo.",
-      "story2": "Nkombo « Spark » — étincelle — elakisi ntango likanisi ebimi mpe efungoli nzela ya solution. Elembo na biso, « Créer » (kokela), ekundolisaka elako na biso : kouta na likanisi tii na bisaleli ya solo.",
       "missionT": "Mokumba",
-      "mission": "Spark esalaka ba solutions numériques ya litomba mpo na kosilisa mikakatano ya lelo.",
       "visionT": "Emoneli",
-      "vision": "Kokoma moko ya ba acteurs ya liboso na kosala ba solutions numériques oyo ebongolaka bomoi ya mokolo na mokolo ya ba organisations mpe ya bato.",
       "valK": "Makanisi ya ntina",
       "valT": "Oyo ekambaka mosala na biso.",
-      "vals": [
-        {
-          "t": "Innovation",
-          "d": "Koluka banzela ya malamu koleka mpo na kosala makambo."
-        },
-        {
-          "t": "Créativité",
-          "d": "Kokanisa biyano ya sika mpe oyo ebongi."
-        },
-        {
-          "t": "Litomba",
-          "d": "Kosala oyo esalisaka solo."
-        },
-        {
-          "t": "Excellence",
-          "d": "Kokeba na eloko nyonso, banda code tii na ndenge bato basalelaka yango."
-        },
-        {
-          "t": "Kondimama",
-          "d": "Kopesa ba solutions makasi mpe kokokisa bilaka na biso."
-        },
-        {
-          "t": "Accessibilité",
-          "d": "Kosala ete technologie esosolama mpe ezwama na bato nyonso."
-        },
-        {
-          "t": "Komipesa",
-          "d": "Komipesa mobimba pembeni ya baye tosungaka."
-        }
-      ],
       "innovK": "Innovation",
       "innovT": "Ndenge tomonaka innovation",
-      "innov": "Mpo na biso, kosala innovation elakisi te kobakisa makambo ya mindondo. Totalaka ndenge bato basalaka, tomekaka noki, toyekolaka noki mpe tobongisaka ntango nyonso. Oyo toyekolaka na misala ya services ebakisaka biloko na biso, mpe biloko na biso ebakisaka misala.",
       "ambK": "Mikano",
-      "ambT": "Esika tozali kokende",
-      "ambs": [
-        "Kokomisa Spark Services moninga ya kondimama mpo na kobongola ba organisations na numérique.",
-        "Kotonga biloko ya Spark ya litomba, oyo ekozwama na abonnement.",
-        "Kosalisa mpo ete ba solutions numériques oyo ebongi na bomoi ya mboka ebima."
-      ]
+      "ambT": "Esika tozali kokende"
     },
     "ct": {
       "k": "Contact",
@@ -2103,7 +1730,8 @@ window.SPARK_I18N = {
       "hours": "Mok. 1 – Mok. 5 · 08:00 – 17:00 (ndakisa)",
       "cfg": "Ba informations oyo ezali ya lisapo mpe ekoki kobongolama na CONFIG.",
       "socialT": "Ba réseaux sociaux",
-      "socialNote": "ba liens ya démo"
+      "socialNote": "ba liens ya démo",
+      "whatsappL": "WhatsApp"
     },
     "wp": {
       "k": "Misala esalemi",

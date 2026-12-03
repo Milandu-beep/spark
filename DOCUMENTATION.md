@@ -1,201 +1,230 @@
-# SPARK – CRÉER · Documentation du site vitrine
+# SPARK – CRÉER · Documentation
 
-Site vitrine statique (HTML, CSS, JavaScript natif, sans framework ni étape de compilation), multilingue (6 langues), avec une interface d’administration pour piloter le contenu (produits, images, réalisations, services, coordonnées) et une intégration Supabase prête à brancher pour l’authentification admin, le stockage du contenu, les images et les formulaires.
+Site vitrine statique (HTML, CSS, JavaScript natif, sans framework ni étape de compilation), en 6 langues, avec un **espace équipe** (`/admin/`) :
+
+- pilotage du contenu du site : logos, coordonnées, WhatsApp, réseaux sociaux, produits et leurs images, réalisations, services, FAQ, page À propos ;
+- comptes nominatifs pour l’équipe : **administrateurs** et **administrateurs adjoints**, profil complet (nom, prénom, e-mail, téléphone, fonction, photo, présentation), connexion par **identifiant** ou e-mail ;
+- chaque membre ne voit que **son interface** : son tableau de bord, son profil, la messagerie et les sections que l’administrateur lui a autorisées ;
+- **messagerie interne** façon Messenger : discussions à deux, groupes, temps réel, non-lus, présence « en ligne » ;
+- demandes reçues par les formulaires du site.
+
+Tout ce qui est partagé entre plusieurs personnes (comptes, messagerie, publication directe, formulaires) repose sur **Supabase**.
 
 ---
 
 ## 1. Contenu du dossier
 
 ```
-spark-site/
-├── index.html               Accueil
-├── services.html            Spark Services (prestations, méthode, FAQ, formulaire de devis)
-├── produits.html            Spark Products (catalogue, filtres, fiche produit)
-├── a-propos.html            Histoire, mission, vision, valeurs, ambitions
-├── realisations.html        Portfolio filtrable avec fiches projet
-├── contact.html             Formulaire de contact et coordonnées
-├── mentions-legales.html    Page légale (texte à rédiger)
-├── confidentialite.html     Politique de confidentialité (texte à rédiger)
-├── robots.txt               Exclut /admin/ des moteurs de recherche
-├── css/style.css            Toute l’identité visuelle « Creative Tech Premium »
+├── index.html, services.html, produits.html, a-propos.html,
+│   realisations.html, contact.html, mentions-legales.html, confidentialite.html
+├── robots.txt                 Exclut /admin/ des moteurs de recherche
+├── css/style.css              Identité visuelle « Creative Tech Premium »
 ├── js/
-│   ├── config.js            ⚙️ Réglages : clés Supabase, noms de tables, langue par défaut
-│   ├── i18n.js              Textes fixes de l’interface, 6 langues
-│   ├── content.js           Contenu par défaut pilotable par l’admin
-│   ├── store.js             Couche de données (Supabase ou mode démo)
-│   └── app.js               Rendu des pages et interactions
+│   ├── config.js              ⚙️ URL et clé publique Supabase, noms des tables, langue par défaut
+│   ├── i18n.js                Textes fixes de l’interface (menus, boutons, titres de sections…), 6 langues
+│   ├── content.js             Contenu par défaut pilotable par l’admin
+│   ├── store.js               Couche de données (Supabase ou mode démo)
+│   └── app.js                 Rendu des pages et interactions du site
 ├── admin/
-│   ├── index.html           Interface d’administration (URL : /admin/)
-│   ├── admin.css
-│   └── admin.js
-├── assets/img/              Logos, favicon
-├── supabase/schema.sql      Tables, règles de sécurité et bucket d’images
-└── DOCUMENTATION.md         Ce fichier
+│   ├── index.html             Espace équipe (URL : /admin/)
+│   ├── admin.js               Connexion, menu selon le rôle, sections de contenu
+│   ├── core.js                État partagé, champs de formulaire, envoi d’images
+│   ├── team.js                Mon profil, gestion de l’équipe
+│   ├── chat.js                Messagerie interne
+│   └── admin.css
+├── assets/img/                Logos, favicon
+├── supabase/
+│   ├── schema.sql             Tables, règles de sécurité (RLS), bucket d’images, messagerie
+│   └── functions/staff-admin/index.ts   Fonction Edge : créer / supprimer des comptes
+└── DOCUMENTATION.md
 ```
 
-## 2. Fonctionnement en bref
+## 2. Fonctionnement du site public
 
-Chaque page HTML est une coquille légère : `<body data-page="...">` + un conteneur `#app`. Le script `js/app.js` :
+Chaque page HTML est une coquille légère (`<body data-page="...">` + `#app`). `js/app.js` choisit la langue (`?lang=en`, sinon le dernier choix mémorisé, sinon `defaultLang`), charge le contenu (Supabase, sinon modifications locales du mode démo, sinon `js/content.js`) et affiche la page.
 
-1. choisit la langue : paramètre `?lang=en` dans l’URL, sinon le dernier choix mémorisé (localStorage), sinon `defaultLang` ;
-2. charge le contenu via `js/store.js` (Supabase si configuré, sinon modifications locales du mode démo, sinon `js/content.js`) ;
-3. affiche l’en-tête, la page, l’appel à l’action et le pied de page ;
-4. gère les interactions : menu mobile, sélecteur de langue, filtres, fiches produit et projet, FAQ, formulaires, notifications.
-
-Deux sources de textes :
-
-| Fichier | Contient | Modifié par |
+| Source | Contient | Modifié par |
 |---|---|---|
-| `js/i18n.js` | Textes fixes : navigation, titres de sections, boutons, formulaires, FAQ, À propos… | Un développeur (édition du fichier) |
-| `js/content.js` / Supabase | Produits, réalisations, services, logos, image d’accueil, coordonnées, réseaux sociaux | L’interface admin |
-
-Le site s’affiche d’abord avec le contenu par défaut, puis se met à jour dès que le contenu Supabase est reçu.
+| `js/i18n.js` | Textes fixes : menus, titres de sections, boutons, formulaires, mentions légales | Un développeur |
+| Contenu (`js/content.js` ou Supabase) | Logos, coordonnées, WhatsApp, réseaux sociaux, produits, réalisations, services, **FAQ**, **page À propos** (titre, histoire, mission, vision, valeurs, innovation, ambitions) | L’espace équipe |
 
 ## 3. Tester en local
 
-L’admin utilise un module JavaScript : il faut un petit serveur web (pas d’ouverture par double-clic).
+L’espace équipe utilise des modules JavaScript : il faut un petit serveur web (pas d’ouverture par double-clic).
 
 ```bash
-cd spark-site
 python3 -m http.server 8080
-# puis ouvrir http://localhost:8080  et  http://localhost:8080/admin/
+# site : http://localhost:8080     espace équipe : http://localhost:8080/admin/
 ```
 
-Alternatives : `npx serve .`, l’extension « Live Server » de VS Code, etc.
+## 4. Héberger
 
-## 4. Héberger le site
+Déposez le dossier tel quel sur un hébergement statique : GitHub Pages, Netlify, Vercel, Cloudflare Pages ou un hébergement mutualisé. Pas de commande de build. HTTPS obligatoire pour l’espace équipe (fourni par ces hébergeurs).
 
-Le dossier se dépose tel quel sur n’importe quel hébergement statique : Netlify, Vercel, Cloudflare Pages, GitHub Pages, un hébergement mutualisé (FTP dans `public_html`), etc. Aucun serveur applicatif n’est nécessaire.
+**GitHub Pages** : dépôt › *Settings › Pages* › *Deploy from a branch* › `main` / `/ (root)`. Le site est publié à `https://<compte>.github.io/<dépôt>/`.
 
-- **Netlify / Cloudflare Pages / Vercel** : glisser-déposer le dossier, ou le connecter à un dépôt Git. Pas de commande de build, dossier de publication = la racine.
-- **Hébergement mutualisé** : envoyer tout le contenu de `spark-site/` dans le dossier web.
-- **HTTPS** obligatoire pour l’admin en production (fourni gratuitement par ces hébergeurs).
-- Pensez à protéger `/admin/` : avec Supabase, la connexion est obligatoire et toutes les écritures sont vérifiées côté base (voir §6). La page `/admin/` reste accessible mais inutile sans compte admin.
+## 5. Les deux modes de l’espace équipe
 
-## 5. L’interface d’administration (`/admin/`)
+| | Mode démo | Mode Supabase |
+|---|---|---|
+| Activation | `supabaseUrl` **ou** `supabaseAnonKey` vide dans `js/config.js` | les deux renseignés |
+| Connexion | aucune (à n’utiliser que pour tester) | identifiant ou e-mail + mot de passe |
+| Publication | Import / export › Télécharger `content.js`, puis remplacer `js/content.js` | bouton **Publier les modifications** : le site est à jour immédiatement |
+| Images | intégrées au contenu | stockées dans Supabase Storage |
+| Équipe, profils, messagerie | indisponibles (un message l’explique) | disponibles |
+| Formulaires du site | simulés | enregistrés dans « Demandes reçues » |
 
-| Section | Ce qu’on y pilote |
+## 6. Brancher Supabase
+
+### 6.1 Clés
+
+Dans Supabase › *Project Settings › API Keys* :
+
+- **Project URL** (`https://xxxxx.supabase.co`) → `supabaseUrl` dans `js/config.js` ;
+- **Publishable key** (`sb_publishable_…`) → `supabaseAnonKey`. C’est la nouvelle forme de l’ancienne clé « anon public » : elle est faite pour être visible dans le navigateur ; ce sont les règles de sécurité (RLS) qui protègent les données. L’ancienne clé `anon` (qui commence par `eyJ…`) fonctionne aussi.
+- ⚠️ La **Secret key** (`sb_secret_…`) ou l’ancienne `service_role` ne doit **jamais** apparaître dans le site ni dans le dépôt GitHub. Elle n’est utilisée que par la fonction Edge, côté serveur, où Supabase la fournit automatiquement.
+
+### 6.2 Base de données
+
+*SQL Editor › New query* : collez `supabase/schema.sql` et cliquez *Run*. Le script peut être relancé sans risque et met à niveau une base créée avec la première version (ancienne table `admins`). Il crée :
+
+| Élément | Rôle |
 |---|---|
-| Tableau de bord | Compteurs, source du contenu, liste de contrôle avant mise en ligne |
-| Général & coordonnées | Logo principal, icône de marque, image d’accueil facultative, e-mail, téléphone, adresse et horaires (par langue), badge « coordonnées fictives », réseaux sociaux |
-| Produits | Ajouter, modifier, masquer, réordonner, supprimer. Nom, monogramme, couleur, catégorie, identifiant d’URL, **logo**, **visuel**, accroche, avantages, fonctionnalités, prix, période, modalités, dans chaque langue. Badge « Concept · démo » activable |
-| Réalisations | Catégorie, technologies, **image**, style du visuel généré, titre, secteur, description par langue. Badge « Exemple de démonstration » activable |
-| Services | Pictogramme, titre, description courte, détail par langue, visibilité et ordre |
-| Demandes reçues | Messages et demandes de devis envoyés depuis le site ; marquer comme traité, supprimer, répondre par e-mail |
-| Import / export | Télécharger `content.js` / `content.json`, importer un export, revenir au contenu par défaut |
+| `staff` | Profils de l’équipe : identifiant, prénom, nom, e-mail, téléphone, fonction, photo, présentation, rôle, autorisations, compte actif |
+| `site_content` | Le contenu du site (une ligne JSON `main`), lisible par tous, modifiable par les membres autorisés « contenu » |
+| `contact_requests` | Demandes envoyées par les formulaires ; envoi public, lecture par les membres autorisés « demandes » |
+| `chat_conversations`, `chat_members`, `chat_messages` | Messagerie ; chaque membre ne lit que ses conversations |
+| bucket `spark-media` | Images publiques (5 Mo max, PNG/JPG/WebP) ; dossier `avatars/<id>/` réservé à la photo de chaque membre |
+| fonctions | `is_staff`, `is_admin`, `has_perm`, connexion par identifiant, boîte de réception, ouverture de discussions, création de groupes, lecture des messages |
+| groupe « Équipe Spark » | Chaque nouveau membre y est ajouté automatiquement |
+| temps réel | La table `chat_messages` est ajoutée à la publication Realtime |
 
-Règles pratiques :
+Ce schéma a été testé sur PostgreSQL 16 : droits de chaque rôle, protections et messagerie.
 
-- Les pastilles de langue indiquent les traductions complètes (vert) ou incomplètes (orange). **Un champ laissé vide affiche le texte français** : on peut donc traduire progressivement.
-- Un élément ajouté est **masqué** par défaut : cochez « Visible sur le site » quand il est prêt.
-- Les images téléversées sont redimensionnées dans le navigateur (1600 px pour les visuels en WebP, 800 px pour les logos en PNG) avant l’envoi.
-- Sans image, un visuel généré aux couleurs de Spark s’affiche (réalisations) ou le monogramme (produits).
-- Rien n’est publié tant que vous n’avez pas cliqué **Enregistrer** (mode démo) ou **Publier les modifications** (Supabase). Un avertissement apparaît si vous quittez la page avec des modifications en attente.
+### 6.3 Premier administrateur
 
-### Mode démo (sans Supabase)
-
-Actif tant que `supabaseUrl` et `supabaseAnonKey` sont vides dans `js/config.js`.
-
-- Pas d’authentification : à utiliser seulement pour tester ou préparer le contenu.
-- Les modifications sont enregistrées dans le navigateur (localStorage, environ 5 Mo) et visibles uniquement par ce navigateur.
-- Pour publier : **Import / export › Télécharger content.js**, puis remplacer `js/content.js` sur l’hébergement. Les images téléversées sont intégrées au fichier ; pour un site plus léger, déposez plutôt vos images dans `assets/img/` et saisissez leur chemin (ex. `assets/img/produits/gestio.webp`) dans le champ d’adresse de l’image.
-- Les formulaires du site sont simulés ; les envois faits depuis ce navigateur apparaissent dans « Demandes reçues ».
-
-## 6. Brancher Supabase (authentification admin, contenu, images, formulaires)
-
-1. **Créer un projet** sur [supabase.com](https://supabase.com) (région proche de vos visiteurs).
-2. **Créer les tables et règles** : *SQL Editor › New query*, coller le contenu de `supabase/schema.sql`, puis *Run*. Le script crée :
-   - `site_content` : une ligne `main` contenant tout le contenu (JSON). Lecture publique, écriture réservée aux admins ;
-   - `admins` : la liste des comptes autorisés à administrer ;
-   - `contact_requests` : les demandes envoyées par les formulaires. Écriture publique (envoi), lecture/modification réservées aux admins ;
-   - le bucket public `spark-media` pour les images (5 Mo max, PNG/JPG/WebP), écriture réservée aux admins ;
-   - la fonction `is_admin()` utilisée par toutes les règles (RLS).
-3. **Créer le compte admin** : *Authentication › Users › Add user* (e-mail + mot de passe, cocher *Auto Confirm User*). Dans *Authentication › Sign In / Providers*, vous pouvez désactiver les inscriptions publiques (*Allow new users to sign up*) : seuls les comptes que vous créez pourront se connecter.
-4. **Déclarer ce compte comme admin** (SQL Editor) :
+1. *Authentication › Users › Add user* : e-mail + mot de passe, cochez **Auto Confirm User**.
+2. *SQL Editor* (adaptez l’e-mail, l’identifiant, le prénom et le nom) :
    ```sql
-   insert into public.admins (user_id)
-   select id from auth.users where email = 'admin@votre-domaine.com'
-   on conflict do nothing;
+   insert into public.staff (user_id, role, username, first_name, last_name, email)
+   select id, 'admin', 'admin', 'Prénom', 'Nom', email
+   from auth.users where email = 'admin@votre-domaine.com'
+   on conflict (user_id) do update set role = 'admin', active = true;
    ```
-5. **Renseigner `js/config.js`** avec *Project Settings › API* :
-   ```js
-   supabaseUrl: "https://VOTRE-PROJET.supabase.co",
-   supabaseAnonKey: "eyJhbGciOi...",   // clé « anon public »
-   ```
-   ⚠️ Ne jamais mettre la clé `service_role` dans le site : elle contourne toutes les règles de sécurité.
-6. **URL du site** : dans *Authentication › URL Configuration*, indiquez l’adresse de production dans *Site URL*.
-7. **Première publication** : ouvrez `/admin/`, connectez-vous, vérifiez le contenu (repris de `js/content.js`) et cliquez **Publier les modifications**. Le site lit désormais Supabase.
+3. Recommandé : *Authentication › Sign In / Providers* › désactivez **Allow new users to sign up**. Seuls les comptes créés par un administrateur pourront se connecter.
+4. *Authentication › URL Configuration* › **Site URL** : l’adresse de production du site.
 
-Comment c’est sécurisé : la clé `anon` est publique par nature ; ce sont les règles RLS de `schema.sql` qui décident. Un visiteur peut lire le contenu et envoyer un formulaire, rien d’autre. Seul un utilisateur connecté **et** présent dans `admins` peut modifier le contenu, téléverser des images et lire les demandes, même s’il contournait l’interface.
+### 6.4 Fonction Edge « staff-admin » (création des comptes adjoints)
 
-Pour ajouter un autre admin, répétez les étapes 3 et 4. Pour retirer un admin : `delete from public.admins where user_id = '...';`
+Créer un compte de connexion exige la clé secrète : cela se fait donc côté serveur, dans une fonction Edge.
 
-Mot de passe oublié : réinitialisez-le depuis *Authentication › Users* dans le tableau de bord Supabase.
+**Depuis le tableau de bord (sans installation)** : *Edge Functions › Deploy a new function › Via Editor* → nom **`staff-admin`** → collez `supabase/functions/staff-admin/index.ts` → *Deploy*. Puis, dans les réglages de la fonction, désactivez **Verify JWT** (la fonction vérifie elle-même que l’appelant est un administrateur actif).
 
-## 7. Langues
+**Avec la CLI** : `supabase functions deploy staff-admin --no-verify-jwt`.
 
-Six langues : français (défaut), anglais, espagnol, swahili, portugais, lingala. Le choix est mémorisé d’une page et d’une visite à l’autre ; un lien peut forcer une langue (`produits.html?lang=sw`).
+Actions : `create` (compte + profil), `set_password` (nouveau mot de passe), `delete` (suppression ; impossible sur son propre compte ou le dernier administrateur).
 
-- **Modifier un texte fixe** : éditer `js/i18n.js` (même clé dans chaque langue).
-- **Ajouter une langue** : ajouter une entrée dans `window.SPARK_LANGS` (code ISO, abréviation, nom), copier le bloc `fr` de `window.SPARK_I18N` sous le nouveau code et le traduire. Dans l’admin, la langue apparaît automatiquement ; les champs non traduits retombent sur le français.
-- **Langue par défaut** : `defaultLang` dans `js/config.js`.
-- Les traductions swahili et lingala ont été soignées mais **doivent être relues par des locuteurs natifs** avant la mise en ligne (le lingala garde volontairement certains termes techniques en français, comme à Kinshasa).
+### 6.5 Vérification après branchement
 
-## 8. Personnalisation courante
+1. Ouvrez `/admin/` et connectez-vous avec l’**identifiant** (ex. `admin`), puis avec l’e-mail.
+2. *Page À propos* : modifiez un texte, cliquez **Publier**, rechargez `a-propos.html`.
+3. *Produits* : téléversez une image, publiez, vérifiez sur `produits.html`.
+4. *Équipe* › **Ajouter un membre** (rôle adjoint, autorisation « Demandes » seulement).
+5. Dans une fenêtre de navigation privée, connectez-vous avec ce compte : le menu ne montre que Accueil, Messagerie, Demandes reçues et Mon profil.
+6. Échangez des messages entre les deux fenêtres : ils arrivent en temps réel, avec compteur de non-lus.
+7. Envoyez le formulaire de contact du site : la demande apparaît dans *Demandes reçues*.
 
-| Besoin | Où |
+## 7. Rôles et autorisations
+
+| | Administrateur | Adjoint |
+|---|---|---|
+| Accueil personnel, Mon profil, Messagerie | ✅ | ✅ |
+| Contenu du site (général, produits, réalisations, services, FAQ, À propos, images) | ✅ | si autorisation **Contenu** |
+| Demandes reçues | ✅ | si autorisation **Demandes** |
+| Équipe (créer, modifier, désactiver, supprimer des comptes, mots de passe) | ✅ | ❌ |
+| Import / export du contenu | ✅ | ❌ |
+
+- Ces règles sont appliquées **dans la base** (RLS), pas seulement dans l’interface : un adjoint sans autorisation « Contenu » ne peut pas publier, même en contournant l’interface.
+- Un membre peut modifier son prénom, nom, téléphone, fonction, présentation, photo et mot de passe. Son rôle, ses autorisations, son identifiant et son e-mail ne peuvent être changés que par un administrateur.
+- Il reste toujours au moins un administrateur actif : la base refuse de rétrograder, désactiver ou supprimer le dernier.
+- **Désactiver** un compte coupe immédiatement l’accès (contenu, demandes, messagerie, connexion par identifiant) sans le supprimer.
+- L’autorisation « Contenu » porte sur l’ensemble du contenu du site (il est stocké dans une seule ligne JSON) : on ne peut pas, à ce stade, limiter un adjoint aux seuls produits, par exemple.
+
+## 8. Connexion
+
+- Avec l’**identifiant** (ex. `jean.kabila`) ou l’**adresse e-mail**, et le mot de passe.
+- L’identifiant est choisi par l’administrateur à la création : 3 à 30 caractères, minuscules, chiffres, `.`, `_`, `-`.
+- Mot de passe oublié : un administrateur en définit un nouveau (*Équipe › Modifier › Nouveau mot de passe*), puis le membre le change dans *Mon profil*.
+- Un message d’erreur unique (« Identifiant ou mot de passe incorrect ») ne révèle pas si l’identifiant existe.
+
+## 9. Messagerie interne
+
+- **+ Discussion** : discussion à deux avec un collègue (réutilisée si elle existe déjà).
+- **+ Groupe** : nom + membres choisis. Le groupe **Équipe Spark** réunit automatiquement tout le monde.
+- Messages en temps réel, séparateurs par jour, liens cliquables, 50 derniers messages puis « Messages précédents ».
+- Compteur de non-lus dans le menu et dans le titre de l’onglet, notification à l’arrivée d’un message, point vert « en ligne ».
+- **Entrée** envoie, **Maj + Entrée** fait un retour à la ligne.
+- Limites actuelles : pas de pièces jointes, pas de modification de message, pas de notifications quand l’onglet est fermé.
+
+## 10. Pilotage du contenu
+
+| Section | Contenu |
 |---|---|
-| Couleurs, typographies, espacements | Variables en tête de `css/style.css` (`--y`, `--k`, `--off`, `--slate`…) |
-| Logos | Admin › Général (ou remplacer les fichiers de `assets/img/`) |
-| Favicon | `assets/img/favicon.png` et `apple-touch-icon.png` |
-| Coordonnées, réseaux sociaux | Admin › Général |
-| Textes des mentions légales | `legal.body` dans `js/i18n.js` (ou remplacer le contenu de la page) |
-| Titres et descriptions SEO de base | Balises `<title>` / `<meta name="description">` de chaque page HTML (mises à jour automatiquement selon la langue) |
-| Nouvelle catégorie de produits | Ajouter la clé dans `prd.cats` et `prd.catsLong` de chaque langue (`js/i18n.js`) et dans la liste des filtres de `pFilters()` (`js/app.js`) |
+| Général & coordonnées | Logo principal, icône, image d’accueil facultative, e-mail, téléphone, **WhatsApp** (lien direct `wa.me`), adresse et horaires par langue, badge « coordonnées fictives », réseaux sociaux |
+| Produits | Nom, monogramme, couleur, catégorie, identifiant de lien, logo, visuel, accroche, avantages, fonctionnalités, prix, période, modalités ; visible / masqué ; badge « démo » |
+| Réalisations | Catégorie, technologies, image, style du visuel généré, titre, secteur, description ; badge « démonstration » |
+| Services | Pictogramme, titre, description, détail |
+| FAQ | Questions et réponses de la page Services, ordre, visibilité |
+| Page À propos | Titre, raison d’être, mission, vision, innovation, ambitions (une par ligne) et cartes de valeurs |
+| Demandes reçues | Marquer traité, supprimer, répondre par e-mail |
+| Import / export | Sauvegarde `content.json` / `content.js`, import, retour au contenu par défaut |
 
-## 9. Modèle de données (`content.js` / colonne `data` de Supabase)
+Conseils :
+
+- Les pastilles de langue indiquent les traductions complètes (vert) ou incomplètes (orange). **Un champ vide affiche le texte français** : on peut traduire progressivement.
+- Un élément ajouté est **masqué** jusqu’à ce que vous cochiez « Visible sur le site ».
+- Les images sont redimensionnées dans le navigateur avant l’envoi (1600 px en WebP pour les visuels, 800 px en PNG pour les logos, 400 px pour les photos de profil).
+- Rien n’est publié avant **Publier les modifications**. Un avertissement apparaît si vous quittez avec des modifications en attente.
+
+## 11. Langues
+
+Français (défaut), anglais, espagnol, swahili, portugais, lingala. Le choix est mémorisé ; un lien peut imposer une langue (`?lang=sw`).
+
+- Textes fixes : `js/i18n.js` (même clé dans chaque langue).
+- Ajouter une langue : une entrée dans `window.SPARK_LANGS`, puis copier le bloc `fr` de `window.SPARK_I18N` sous le nouveau code et le traduire. L’espace équipe l’affiche automatiquement.
+- Les traductions swahili et lingala doivent être **relues par des locuteurs natifs** avant la mise en ligne.
+
+## 12. Modèle de contenu (version 2)
 
 ```js
 {
-  version: 1,
-  settings: {
-    logoWide, logoIcon, heroImage,          // chemins ou URL d’images
-    email, phone, demoContact,               // demoContact:false retire les badges « fictif »
-    address: { fr, en, ... }, hours: { fr, en, ... },
-    socials: [ { label, url } ]
-  },
-  services: [ { id, icon, visible, i18n: { fr: { t, d, x }, en: {...}, ... } } ],
+  version: 2,
+  settings: { logoWide, logoIcon, heroImage, email, phone, whatsapp, demoContact,
+              address: { fr, en, … }, hours: { fr, en, … }, socials: [ { label, url } ] },
+  services: [ { id, icon, visible, i18n: { fr: { t, d, x }, … } } ],
   products: [ { id, name, mono, color, cat, logo, image, visible, demo,
-                i18n: { fr: { tag, ben:[], feat:[], plan, price, per }, ... } } ],
-  projects: [ { id, cat, theme, stack, image, visible, demo,
-                i18n: { fr: { t, s, d }, ... } } ]
+                i18n: { fr: { tag, ben: [], feat: [], plan, price, per }, … } } ],
+  projects: [ { id, cat, theme, stack, image, visible, demo, i18n: { fr: { t, s, d }, … } } ],
+  faq:      [ { id, visible, i18n: { fr: { q, a }, … } } ],
+  about:    { i18n: { fr: { title, story, story2, mission, vision, innov, ambs: [] }, … },
+              values: [ { id, visible, i18n: { fr: { t, d }, … } } ] }
 }
 ```
 
-- `cat` produit : `gestion` | `saas` | `mobile` ; `cat` projet : `web` | `app` | `digit` | `auto`.
-- `id` sert dans les liens : `produits.html#gestio`, `realisations.html#p3`, `services.html#svc-web`.
-- L’ordre des tableaux est l’ordre d’affichage.
+Un contenu publié avec la version 1 (sans `faq` ni `about`) est complété automatiquement par les valeurs par défaut.
 
-## 10. Formulaires
+## 13. Sécurité : l’essentiel
 
-Le formulaire de devis (page Services) et le formulaire de contact enregistrent la demande :
+- Le dépôt GitHub est **public** : n’y mettez jamais la clé secrète ni de mot de passe.
+- Les droits sont vérifiés par la base de données (RLS), quel que soit l’outil utilisé.
+- Les formulaires publics sont ouverts à l’envoi : avant une forte audience, ajoutez un anti-spam (Cloudflare Turnstile ou hCaptcha via une fonction Edge).
+- La connexion par identifiant permet de savoir quelle adresse e-mail correspond à un identifiant d’équipe : choisissez des mots de passe solides (l’administrateur en génère par défaut).
 
-- **avec Supabase** dans la table `contact_requests`, consultable dans *Admin › Demandes reçues* ;
-- **en mode démo** dans le navigateur (simulation).
+## 14. Limites connues et prochaines étapes
 
-Pistes avant une forte audience : ajouter une protection anti-spam (Cloudflare Turnstile ou hCaptcha via une Edge Function Supabase) et une notification e-mail à chaque demande (Database Webhook ou Edge Function vers un service d’e-mail).
-
-## 11. Accessibilité, performance, SEO
-
-- HTML sémantique, navigation au clavier, focus visible, libellés de formulaires, `aria-current`, `aria-expanded`, `aria-pressed`, contrastes AA (le gris ardoise est assombri en `#526075` pour les petits textes), lien d’évitement « Aller au contenu ».
-- Animations discrètes, désactivées si l’utilisateur a demandé « réduire les animations ».
-- Aucune bibliothèque côté site public (environ 180 Ko de JS non compressé, dont l’essentiel est le texte des 6 langues ; 40 Ko environ une fois compressé par l’hébergeur). Images chargées à la demande (`loading="lazy"`).
-- Le contenu est rendu en JavaScript : les moteurs principaux (Google, Bing) l’indexent, mais pour un SEO maximal on pourra plus tard pré-générer les pages (script de build ou framework statique). Les balises `<title>`, `description` et Open Graph de base sont en place ; `/admin/` est exclu via `robots.txt` et `noindex`.
-
-## 12. Limites connues et prochaines étapes
-
-- Produits, tarifs, projets et coordonnées sont **fictifs** et signalés comme tels ; à remplacer avant la mise en ligne.
-- Les mentions légales et la politique de confidentialité sont des emplacements réservés à rédiger.
-- Les images remplacées dans Supabase Storage ne sont pas supprimées automatiquement (nettoyage possible dans *Storage › spark-media*).
-- Pas de gestion d’historique des versions du contenu : utilisez *Import / export* pour garder des sauvegardes.
-- Le bouton « Être informé du lancement » d’un produit est une simulation (à relier à une table d’inscriptions ou à un outil d’e-mailing).
+- Produits, tarifs, projets et coordonnées sont fictifs et signalés comme tels.
+- Mentions légales et politique de confidentialité à rédiger.
+- Pas d’historique des versions du contenu : utilisez *Import / export* pour des sauvegardes.
+- Les images remplacées dans Storage ne sont pas supprimées automatiquement.
+- Le bouton « Être informé du lancement » d’un produit est simulé.
+- Messagerie : pas de pièces jointes, pas de notifications quand l’onglet est fermé.

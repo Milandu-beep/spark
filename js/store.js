@@ -16,18 +16,24 @@
     if (!data || typeof data !== "object") return def;
     var out = Object.assign({}, def, data);
     out.settings = Object.assign({}, def.settings, data.settings || {});
-    ["services", "products", "projects"].forEach(function (k) {
+    ["services", "products", "projects", "faq"].forEach(function (k) {
       if (!Array.isArray(out[k])) out[k] = def[k];
     });
+    var ab = data.about && typeof data.about === "object" ? data.about : {};
+    out.about = {
+      i18n: ab.i18n && typeof ab.i18n === "object" ? ab.i18n : def.about.i18n,
+      values: Array.isArray(ab.values) ? ab.values : def.about.values
+    };
     return out;
   }
 
-  function restHeaders(token) {
-    return {
-      apikey: C.supabaseAnonKey,
-      Authorization: "Bearer " + (token || C.supabaseAnonKey),
-      "Content-Type": "application/json"
-    };
+  /* Les nouvelles clés « sb_publishable_… » ne sont pas des JWT : on les envoie
+     uniquement dans l’en-tête apikey. Les anciennes clés « anon » (JWT) aussi
+     dans Authorization. */
+  function restHeaders() {
+    var h = { apikey: C.supabaseAnonKey, "Content-Type": "application/json" };
+    if (!/^sb_/.test(C.supabaseAnonKey)) h.Authorization = "Bearer " + C.supabaseAnonKey;
+    return h;
   }
 
   async function loadContent() {

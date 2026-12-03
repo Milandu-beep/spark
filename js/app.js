@@ -121,6 +121,14 @@
     });
   }
 
+  function faqs() {
+    return (S.content.faq || []).filter(function (f) { return f.visible !== false; }).map(function (f) { return L(f.i18n); }).filter(function (f) { return f.q; });
+  }
+  function about() { return L(S.content.about && S.content.about.i18n); }
+  function values() {
+    return ((S.content.about && S.content.about.values) || []).filter(function (v) { return v.visible !== false; }).map(function (v) { return L(v.i18n); });
+  }
+
   /* --------------------------- composants --------------------------- */
   function kicker(k) { return '<p class="kicker">' + esc(k) + "</p>"; }
 
@@ -266,7 +274,7 @@
     var adv = '<section class="sec sec--dark rv"><div class="wrap">' + kicker(t.sp.advK) + '<h2 class="h2 h2--s">' + esc(t.sp.advT) + '</h2><div class="grid g240 mt-l">' +
       t.sp.advs.map(function (a) { return '<div class="adv"><span class="okdot">' + CHK("#111", 18, 2.8) + "</span><h3>" + esc(a.t) + "</h3><p>" + esc(a.d) + "</p></div>"; }).join("") + "</div></div></section>";
     var faq = '<section class="sec sec--off rv"><div class="wrap split"><div style="flex:1 1 340px">' + kicker(t.sp.faqK) + '<h2 class="h2 h2--s">' + esc(t.sp.faqT) + '</h2><a class="btn btn-d mt-m" href="contact.html">' + esc(t.pp.askBtn) + '</a></div><div class="faq" style="flex:1.6 1 480px">' +
-      t.sp.faqs.map(function (f, i) {
+      faqs().map(function (f, i) {
         var open = i === 0;
         return '<div class="faq__item"><h3 style="font:inherit;letter-spacing:0"><button class="faq__q" type="button" id="fq' + i + '" aria-expanded="' + open + '" aria-controls="fa' + i + '" data-faq="' + i + '">' + esc(f.q) + '<span class="faq__ic">' + PLUS + '</span></button></h3><div class="faq__a" id="fa' + i + '" role="region" aria-labelledby="fq' + i + '"' + (open ? "" : " hidden") + ">" + esc(f.a) + "</div></div>";
       }).join("") + "</div></div></section>";
@@ -357,14 +365,14 @@
   }
 
   function pageAbout() {
-    var t = T(), st = S.content.settings;
-    var hero = '<section class="phero phero--logo"><div class="wrap phero__in"><div><p class="eyebrow">' + esc(t.ab.k) + "</p><h1>" + esc(t.ab.title) + '</h1></div><img src="' + esc(safeUrl(st.logoIcon)) + '" alt="" width="200" height="200"></div></section>';
-    var story = '<section class="sec sec--off rv"><div class="wrap split"><div style="flex:1 1 300px">' + kicker(t.ab.storyK) + '</div><div style="flex:2 1 520px"><p class="story-lead">' + esc(t.ab.story) + '</p><p class="body-l" style="margin-top:24px">' + esc(t.ab.story2) + "</p></div></div></section>";
-    var mv = '<section class="sec sec--white rv"><div class="wrap mv"><div style="background:var(--y)"><p class="k">' + esc(t.ab.missionT) + "</p><blockquote>« " + esc(t.ab.mission) + ' »</blockquote></div><div style="background:var(--k);color:#F5F5F2"><p class="k" style="color:var(--y)">' + esc(t.ab.visionT) + "</p><blockquote>« " + esc(t.ab.vision) + " »</blockquote></div></div></section>";
+    var t = T(), st = S.content.settings, ab = about();
+    var hero = '<section class="phero phero--logo"><div class="wrap phero__in"><div><p class="eyebrow">' + esc(t.ab.k) + "</p><h1>" + esc(ab.title) + '</h1></div><img src="' + esc(safeUrl(st.logoIcon)) + '" alt="" width="200" height="200"></div></section>';
+    var story = '<section class="sec sec--off rv"><div class="wrap split"><div style="flex:1 1 300px">' + kicker(t.ab.storyK) + '</div><div style="flex:2 1 520px"><p class="story-lead">' + esc(ab.story) + '</p><p class="body-l" style="margin-top:24px">' + esc(ab.story2) + "</p></div></div></section>";
+    var mv = '<section class="sec sec--white rv"><div class="wrap mv"><div style="background:var(--y)"><p class="k">' + esc(t.ab.missionT) + "</p><blockquote>« " + esc(ab.mission) + ' »</blockquote></div><div style="background:var(--k);color:#F5F5F2"><p class="k" style="color:var(--y)">' + esc(t.ab.visionT) + "</p><blockquote>« " + esc(ab.vision) + " »</blockquote></div></div></section>";
     var vals = '<section class="sec sec--off rv"><div class="wrap">' + kicker(t.ab.valK) + '<h2 class="h2 h2--s">' + esc(t.ab.valT) + '</h2><div class="grid g220 mt-l">' +
-      t.ab.vals.map(function (v, i) { return '<div class="val card"><p class="num">' + pad2(i + 1) + "</p><h3>" + esc(v.t) + '</h3><span class="bar"></span><p>' + esc(v.d) + "</p></div>"; }).join("") + "</div></div></section>";
-    var inno = '<section class="sec sec--dark rv"><div class="wrap split"><div>' + kicker(t.ab.innovK) + '<h2 class="h2 h2--s">' + esc(t.ab.innovT) + '</h2><p class="body-l" style="color:#C9C9C4;margin-top:20px">' + esc(t.ab.innov) + "</p></div><div>" + kicker(t.ab.ambK) + '<h2 class="h2 h2--s">' + esc(t.ab.ambT) + '</h2><ol class="amb">' +
-      t.ab.ambs.map(function (a, i) { return "<li><b>" + pad2(i + 1) + "</b><span>" + esc(a) + "</span></li>"; }).join("") + "</ol></div></div></section>";
+      values().map(function (v, i) { return '<div class="val card"><p class="num">' + pad2(i + 1) + "</p><h3>" + esc(v.t) + '</h3><span class="bar"></span><p>' + esc(v.d) + "</p></div>"; }).join("") + "</div></div></section>";
+    var inno = '<section class="sec sec--dark rv"><div class="wrap split"><div>' + kicker(t.ab.innovK) + '<h2 class="h2 h2--s">' + esc(t.ab.innovT) + '</h2><p class="body-l" style="color:#C9C9C4;margin-top:20px">' + esc(ab.innov) + "</p></div><div>" + kicker(t.ab.ambK) + '<h2 class="h2 h2--s">' + esc(t.ab.ambT) + '</h2><ol class="amb">' +
+      (ab.ambs || []).map(function (a, i) { return "<li><b>" + pad2(i + 1) + "</b><span>" + esc(a) + "</span></li>"; }).join("") + "</ol></div></div></section>";
     return hero + story + mv + vals + inno;
   }
 
@@ -396,6 +404,7 @@
       '<aside class="info"><div class="head-row" style="align-items:center"><h2 style="flex:0 1 auto">' + esc(t.ct.infoT) + "</h2>" + (demo ? '<span class="badge badge--y">' + esc(t.ct.fake) + "</span>" : "") + "</div>" +
       "<dl><div><dt>" + esc(t.ct.emailL) + '</dt><dd><a href="mailto:' + esc(st.email) + '">' + esc(st.email) + "</a></dd></div>" +
       "<div><dt>" + esc(t.ct.phoneL) + '</dt><dd><a href="tel:' + esc(String(st.phone).replace(/[^+\d]/g, "")) + '">' + esc(st.phone) + "</a></dd></div>" +
+      (st.whatsapp ? "<div><dt>" + esc(t.ct.whatsappL) + '</dt><dd><a href="https://wa.me/' + esc(String(st.whatsapp).replace(/\D/g, "")) + '" target="_blank" rel="noopener noreferrer">' + esc(st.whatsapp) + "</a></dd></div>" : "") +
       "<div><dt>" + esc(t.ct.addrL) + "</dt><dd>" + esc(txt(st.address) || t.ct.addr) + "</dd></div>" +
       "<div><dt>" + esc(t.ct.hoursL) + "</dt><dd>" + esc(txt(st.hours) || t.ct.hours) + "</dd></div></dl>" +
       (demo ? '<p class="small">' + esc(t.ct.cfg) + "</p>" : "") +
@@ -452,7 +461,7 @@
   function updateMeta() {
     var t = T();
     var titles = { home: "SPARK – Créer · " + t.hero.t1 + " " + t.hero.t2, legal: t.legal.legalT + " · SPARK – Créer", privacy: t.legal.privacyT + " · SPARK – Créer" };
-    var descs = { home: t.hero.lead, services: t.sp.lead, products: t.pp.lead, about: t.ab.story, work: t.work.lead, contact: t.ct.lead, legal: t.legal.body, privacy: t.legal.body };
+    var descs = { home: t.hero.lead, services: t.sp.lead, products: t.pp.lead, about: about().story, work: t.work.lead, contact: t.ct.lead, legal: t.legal.body, privacy: t.legal.body };
     document.documentElement.lang = S.lang;
     document.title = titles[PAGE] || (t.nav[PAGE] + " · SPARK – Créer");
     var m = document.querySelector('meta[name="description"]');

@@ -1,6 +1,6 @@
-/* Contenu par défaut (modifiable via /admin, ou en remplaçant ce fichier par un export de l’admin) — généré depuis la maquette SPARK. Voir DOCUMENTATION.md */
+/* Contenu par défaut, modifiable via /admin (ou en remplaçant ce fichier par un export de l’admin) — voir DOCUMENTATION.md */
 window.SPARK_DEFAULT_CONTENT = {
-  "version": 1,
+  "version": 2,
   "settings": {
     "logoWide": "assets/img/logo-wide.png",
     "logoIcon": "assets/img/logo-icon.png",
@@ -39,7 +39,8 @@ window.SPARK_DEFAULT_CONTENT = {
         "label": "YouTube",
         "url": ""
       }
-    ]
+    ],
+    "whatsapp": ""
   },
   "services": [
     {
@@ -1118,5 +1119,451 @@ window.SPARK_DEFAULT_CONTENT = {
         }
       }
     }
-  ]
+  ],
+  "faq": [
+    {
+      "id": "q1",
+      "visible": true,
+      "i18n": {
+        "fr": {
+          "q": "Quels types de projets accompagnez-vous ?",
+          "a": "Sites web, applications web et mobiles, digitalisation, automatisation et conseil, pour des organisations de toutes tailles comme pour des particuliers."
+        },
+        "en": {
+          "q": "What kinds of projects do you take on?",
+          "a": "Websites, web and mobile applications, digitalisation, automation and consulting, for organisations of all sizes as well as individuals."
+        },
+        "es": {
+          "q": "¿Qué tipos de proyectos acompañan?",
+          "a": "Sitios web, aplicaciones web y móviles, digitalización, automatización y asesoría, para organizaciones de todos los tamaños y también para particulares."
+        },
+        "sw": {
+          "q": "Mnashughulikia miradi ya aina gani?",
+          "a": "Tovuti, programu za wavuti na simu, uwekaji wa kidijitali, uendeshaji otomatiki na ushauri, kwa mashirika ya ukubwa wowote na pia kwa watu binafsi."
+        },
+        "pt": {
+          "q": "Que tipos de projetos acompanham?",
+          "a": "Sites, aplicações web e móveis, digitalização, automação e consultoria, para organizações de todas as dimensões e também para particulares."
+        },
+        "ln": {
+          "q": "Bolandelaka misala ya lolenge nini?",
+          "a": "Ba sites web, ba applications web mpe mobile, digitalisation, automatisation mpe toli, mpo na ba organisations ya bunene nyonso mpe mpo na bato moko moko."
+        }
+      }
+    },
+    {
+      "id": "q2",
+      "visible": true,
+      "i18n": {
+        "fr": {
+          "q": "Combien coûte un projet ?",
+          "a": "Chaque projet est différent. Après un premier échange, nous établissons un devis détaillé selon le périmètre et les délais."
+        },
+        "en": {
+          "q": "How much does a project cost?",
+          "a": "Every project is different. After a first conversation, we prepare a detailed quote based on scope and timeline."
+        },
+        "es": {
+          "q": "¿Cuánto cuesta un proyecto?",
+          "a": "Cada proyecto es diferente. Tras una primera conversación, elaboramos un presupuesto detallado según el alcance y los plazos."
+        },
+        "sw": {
+          "q": "Mradi unagharimu kiasi gani?",
+          "a": "Kila mradi ni tofauti. Baada ya mazungumzo ya kwanza, tunaandaa makadirio ya kina kulingana na upeo na muda."
+        },
+        "pt": {
+          "q": "Quanto custa um projeto?",
+          "a": "Cada projeto é diferente. Após uma primeira conversa, elaboramos um orçamento detalhado de acordo com o âmbito e os prazos."
+        },
+        "ln": {
+          "q": "Mosala moko esengaka mbongo boni?",
+          "a": "Mosala moko na moko ekeseni. Nsima ya lisolo ya liboso, tobongisaka devis ya polele na kolanda bonene ya mosala mpe ntango."
+        }
+      }
+    },
+    {
+      "id": "q3",
+      "visible": true,
+      "i18n": {
+        "fr": {
+          "q": "Combien de temps faut-il pour réaliser un projet ?",
+          "a": "Cela dépend de la complexité. Le calendrier est défini avec vous dès le départ, avec des étapes de validation."
+        },
+        "en": {
+          "q": "How long does a project take?",
+          "a": "It depends on complexity. The schedule is set with you from the start, with validation milestones."
+        },
+        "es": {
+          "q": "¿Cuánto tiempo lleva un proyecto?",
+          "a": "Depende de la complejidad. El calendario se define contigo desde el principio, con etapas de validación."
+        },
+        "sw": {
+          "q": "Mradi unachukua muda gani?",
+          "a": "Inategemea ugumu wake. Ratiba hupangwa pamoja nawe tangu mwanzo, ikiwa na hatua za kuthibitisha."
+        },
+        "pt": {
+          "q": "Quanto tempo demora um projeto?",
+          "a": "Depende da complexidade. O calendário é definido consigo desde o início, com etapas de validação."
+        },
+        "ln": {
+          "q": "Mosala ezwaka ntango boni?",
+          "a": "Etali ndenge mosala ezali makasi. Manaka ebongisamaka elongo na yo banda ebandeli, na bitape ya kondimisa."
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "visible": true,
+      "i18n": {
+        "fr": {
+          "q": "Assurez-vous le suivi après la mise en ligne ?",
+          "a": "Oui. Nous proposons un accompagnement : maintenance, évolutions et formation des utilisateurs."
+        },
+        "en": {
+          "q": "Do you provide support after launch?",
+          "a": "Yes. We offer ongoing support: maintenance, improvements and user training."
+        },
+        "es": {
+          "q": "¿Ofrecen seguimiento tras la puesta en línea?",
+          "a": "Sí. Ofrecemos acompañamiento: mantenimiento, mejoras y formación de los usuarios."
+        },
+        "sw": {
+          "q": "Je, mnatoa usaidizi baada ya kuzindua?",
+          "a": "Ndiyo. Tunatoa usaidizi: matengenezo, maboresho na mafunzo kwa watumiaji."
+        },
+        "pt": {
+          "q": "Garantem acompanhamento após a publicação?",
+          "a": "Sim. Oferecemos acompanhamento: manutenção, evoluções e formação dos utilizadores."
+        },
+        "ln": {
+          "q": "Bolandelaka mosala nsima ya kotia yango na internet?",
+          "a": "Iyo. Topesaka lisungi : kobatela, kobakisa makambo mpe koteya basaleli."
+        }
+      }
+    },
+    {
+      "id": "q5",
+      "visible": true,
+      "i18n": {
+        "fr": {
+          "q": "Puis-je commencer avec un petit projet ?",
+          "a": "Bien sûr. Nous pouvons démarrer par une première étape simple, puis faire évoluer la solution."
+        },
+        "en": {
+          "q": "Can I start with a small project?",
+          "a": "Of course. We can begin with a simple first step, then grow the solution."
+        },
+        "es": {
+          "q": "¿Puedo empezar con un proyecto pequeño?",
+          "a": "Por supuesto. Podemos empezar con una primera etapa sencilla y luego hacer evolucionar la solución."
+        },
+        "sw": {
+          "q": "Je, ninaweza kuanza na mradi mdogo?",
+          "a": "Bila shaka. Tunaweza kuanza na hatua rahisi ya kwanza, kisha kuliendeleza suluhisho."
+        },
+        "pt": {
+          "q": "Posso começar com um pequeno projeto?",
+          "a": "Claro. Podemos começar por uma primeira etapa simples e depois fazer evoluir a solução."
+        },
+        "ln": {
+          "q": "Nakoki kobanda na mosala moke?",
+          "a": "Solo. Tokoki kobanda na etape moko ya pete, sima tokolisa solution."
+        }
+      }
+    }
+  ],
+  "about": {
+    "i18n": {
+      "fr": {
+        "title": "Spark, l’étincelle qui transforme un défi en solution.",
+        "story": "Spark est né d’une conviction simple : la technologie n’a de valeur que lorsqu’elle résout un problème réel.",
+        "story2": "Le nom « Spark » — l’étincelle — exprime ce moment où une idée se déclenche et ouvre la voie à une solution. Notre signature, « Créer », rappelle notre engagement : passer de l’idée à des outils concrets.",
+        "mission": "Spark crée des solutions numériques utiles pour résoudre les défis d’aujourd’hui.",
+        "vision": "Devenir un acteur de référence dans la création de solutions numériques qui transforment le quotidien des organisations et des individus.",
+        "innov": "Pour nous, innover ne signifie pas ajouter de la complexité. Nous observons les usages, testons tôt, apprenons vite et améliorons en continu. Les enseignements de nos projets de services nourrissent nos produits, et inversement.",
+        "ambs": [
+          "Faire de Spark Services un partenaire de confiance pour la transformation numérique des organisations.",
+          "Développer un portefeuille de produits Spark utiles, accessibles par abonnement.",
+          "Contribuer à faire émerger des solutions numériques adaptées aux réalités locales."
+        ]
+      },
+      "en": {
+        "title": "Spark, the spark that turns a challenge into a solution.",
+        "story": "Spark was born from a simple conviction: technology only has value when it solves a real problem.",
+        "story2": "The name “Spark” expresses the moment an idea ignites and opens the way to a solution. Our signature, “Créer” (to create), reflects our commitment: moving from ideas to concrete tools.",
+        "mission": "Spark creates useful digital solutions to solve today’s challenges.",
+        "vision": "To become a leading player in creating digital solutions that transform the daily lives of organisations and individuals.",
+        "innov": "For us, innovating does not mean adding complexity. We observe how people work, test early, learn fast and improve continuously. Lessons from our service projects feed our products, and vice versa.",
+        "ambs": [
+          "Make Spark Services a trusted partner for the digital transformation of organisations.",
+          "Build a portfolio of useful Spark products, available by subscription.",
+          "Help bring about digital solutions adapted to local realities."
+        ]
+      },
+      "es": {
+        "title": "Spark, la chispa que convierte un reto en solución.",
+        "story": "Spark nació de una convicción sencilla: la tecnología solo tiene valor cuando resuelve un problema real.",
+        "story2": "El nombre «Spark» —chispa— expresa el momento en que una idea se enciende y abre el camino a una solución. Nuestra firma, «Créer» (crear), recuerda nuestro compromiso: pasar de la idea a herramientas concretas.",
+        "mission": "Spark crea soluciones digitales útiles para resolver los retos de hoy.",
+        "vision": "Convertirse en un actor de referencia en la creación de soluciones digitales que transforman el día a día de las organizaciones y de las personas.",
+        "innov": "Para nosotros, innovar no significa añadir complejidad. Observamos los usos, probamos pronto, aprendemos rápido y mejoramos continuamente. Lo que aprendemos en nuestros proyectos de servicios alimenta nuestros productos, y viceversa.",
+        "ambs": [
+          "Hacer de Spark Services un socio de confianza para la transformación digital de las organizaciones.",
+          "Desarrollar un portafolio de productos Spark útiles, disponibles por suscripción.",
+          "Contribuir al surgimiento de soluciones digitales adaptadas a las realidades locales."
+        ]
+      },
+      "sw": {
+        "title": "Spark, cheche inayogeuza changamoto kuwa suluhisho.",
+        "story": "Spark ilizaliwa kutokana na imani rahisi: teknolojia ina thamani pale tu inapotatua tatizo halisi.",
+        "story2": "Jina «Spark» — cheche — linaeleza wakati ambapo wazo linawaka na kufungua njia ya suluhisho. Kauli yetu, «Créer» (kuunda), inakumbusha ahadi yetu: kutoka kwenye wazo hadi zana halisi.",
+        "mission": "Spark huunda suluhisho za kidijitali zenye manufaa ili kutatua changamoto za leo.",
+        "vision": "Kuwa mdau anayeongoza katika kuunda suluhisho za kidijitali zinazobadilisha maisha ya kila siku ya mashirika na watu binafsi.",
+        "innov": "Kwetu sisi, kuvumbua hakumaanishi kuongeza ugumu. Tunachunguza jinsi watu wanavyofanya kazi, tunajaribu mapema, tunajifunza haraka na kuboresha daima. Mafunzo kutoka miradi yetu ya huduma huboresha bidhaa zetu, na kinyume chake.",
+        "ambs": [
+          "Kuifanya Spark Services kuwa mshirika wa kuaminika katika mageuzi ya kidijitali ya mashirika.",
+          "Kujenga mkusanyiko wa bidhaa za Spark zenye manufaa, zinazopatikana kwa usajili.",
+          "Kuchangia kuibuka kwa suluhisho za kidijitali zinazoendana na hali halisi za ndani."
+        ]
+      },
+      "pt": {
+        "title": "Spark, a faísca que transforma um desafio em solução.",
+        "story": "A Spark nasceu de uma convicção simples: a tecnologia só tem valor quando resolve um problema real.",
+        "story2": "O nome «Spark» — faísca — exprime o momento em que uma ideia se acende e abre caminho a uma solução. A nossa assinatura, «Créer» (criar), lembra o nosso compromisso: passar da ideia a ferramentas concretas.",
+        "mission": "A Spark cria soluções digitais úteis para resolver os desafios de hoje.",
+        "vision": "Tornar-se um ator de referência na criação de soluções digitais que transformam o quotidiano das organizações e das pessoas.",
+        "innov": "Para nós, inovar não significa acrescentar complexidade. Observamos os usos, testamos cedo, aprendemos depressa e melhoramos continuamente. O que aprendemos nos projetos de serviços alimenta os nossos produtos, e vice-versa.",
+        "ambs": [
+          "Fazer da Spark Services um parceiro de confiança para a transformação digital das organizações.",
+          "Desenvolver um portefólio de produtos Spark úteis, disponíveis por subscrição.",
+          "Contribuir para o surgimento de soluções digitais adaptadas às realidades locais."
+        ]
+      },
+      "ln": {
+        "title": "Spark, étincelle oyo ebongolaka mokakatano na solution.",
+        "story": "Spark ebotamaki na kondima moko ya pete : technologie ezali na motuya kaka soki esilisi mokakatano ya solo.",
+        "story2": "Nkombo « Spark » — étincelle — elakisi ntango likanisi ebimi mpe efungoli nzela ya solution. Elembo na biso, « Créer » (kokela), ekundolisaka elako na biso : kouta na likanisi tii na bisaleli ya solo.",
+        "mission": "Spark esalaka ba solutions numériques ya litomba mpo na kosilisa mikakatano ya lelo.",
+        "vision": "Kokoma moko ya ba acteurs ya liboso na kosala ba solutions numériques oyo ebongolaka bomoi ya mokolo na mokolo ya ba organisations mpe ya bato.",
+        "innov": "Mpo na biso, kosala innovation elakisi te kobakisa makambo ya mindondo. Totalaka ndenge bato basalaka, tomekaka noki, toyekolaka noki mpe tobongisaka ntango nyonso. Oyo toyekolaka na misala ya services ebakisaka biloko na biso, mpe biloko na biso ebakisaka misala.",
+        "ambs": [
+          "Kokomisa Spark Services moninga ya kondimama mpo na kobongola ba organisations na numérique.",
+          "Kotonga biloko ya Spark ya litomba, oyo ekozwama na abonnement.",
+          "Kosalisa mpo ete ba solutions numériques oyo ebongi na bomoi ya mboka ebima."
+        ]
+      }
+    },
+    "values": [
+      {
+        "id": "v1",
+        "visible": true,
+        "i18n": {
+          "fr": {
+            "t": "Innovation",
+            "d": "Chercher de meilleures façons de faire."
+          },
+          "en": {
+            "t": "Innovation",
+            "d": "Looking for better ways of doing things."
+          },
+          "es": {
+            "t": "Innovación",
+            "d": "Buscar mejores formas de hacer las cosas."
+          },
+          "sw": {
+            "t": "Uvumbuzi",
+            "d": "Kutafuta njia bora zaidi za kufanya mambo."
+          },
+          "pt": {
+            "t": "Inovação",
+            "d": "Procurar melhores formas de fazer."
+          },
+          "ln": {
+            "t": "Innovation",
+            "d": "Koluka banzela ya malamu koleka mpo na kosala makambo."
+          }
+        }
+      },
+      {
+        "id": "v2",
+        "visible": true,
+        "i18n": {
+          "fr": {
+            "t": "Créativité",
+            "d": "Imaginer des réponses originales et pertinentes."
+          },
+          "en": {
+            "t": "Creativity",
+            "d": "Imagining original, relevant answers."
+          },
+          "es": {
+            "t": "Creatividad",
+            "d": "Imaginar respuestas originales y pertinentes."
+          },
+          "sw": {
+            "t": "Ubunifu",
+            "d": "Kufikiria majibu mapya na yanayofaa."
+          },
+          "pt": {
+            "t": "Criatividade",
+            "d": "Imaginar respostas originais e pertinentes."
+          },
+          "ln": {
+            "t": "Créativité",
+            "d": "Kokanisa biyano ya sika mpe oyo ebongi."
+          }
+        }
+      },
+      {
+        "id": "v3",
+        "visible": true,
+        "i18n": {
+          "fr": {
+            "t": "Utilité",
+            "d": "Créer ce qui sert vraiment."
+          },
+          "en": {
+            "t": "Usefulness",
+            "d": "Creating what truly serves."
+          },
+          "es": {
+            "t": "Utilidad",
+            "d": "Crear lo que realmente sirve."
+          },
+          "sw": {
+            "t": "Manufaa",
+            "d": "Kuunda kile kinachosaidia kweli."
+          },
+          "pt": {
+            "t": "Utilidade",
+            "d": "Criar o que realmente serve."
+          },
+          "ln": {
+            "t": "Litomba",
+            "d": "Kosala oyo esalisaka solo."
+          }
+        }
+      },
+      {
+        "id": "v4",
+        "visible": true,
+        "i18n": {
+          "fr": {
+            "t": "Excellence",
+            "d": "Soigner chaque détail, du code à l’expérience."
+          },
+          "en": {
+            "t": "Excellence",
+            "d": "Caring for every detail, from code to experience."
+          },
+          "es": {
+            "t": "Excelencia",
+            "d": "Cuidar cada detalle, del código a la experiencia."
+          },
+          "sw": {
+            "t": "Ubora",
+            "d": "Kuzingatia kila undani, kuanzia msimbo hadi uzoefu wa mtumiaji."
+          },
+          "pt": {
+            "t": "Excelência",
+            "d": "Cuidar de cada detalhe, do código à experiência."
+          },
+          "ln": {
+            "t": "Excellence",
+            "d": "Kokeba na eloko nyonso, banda code tii na ndenge bato basalelaka yango."
+          }
+        }
+      },
+      {
+        "id": "v5",
+        "visible": true,
+        "i18n": {
+          "fr": {
+            "t": "Fiabilité",
+            "d": "Livrer des solutions solides et tenir nos engagements."
+          },
+          "en": {
+            "t": "Reliability",
+            "d": "Delivering solid solutions and keeping our commitments."
+          },
+          "es": {
+            "t": "Fiabilidad",
+            "d": "Entregar soluciones sólidas y cumplir nuestros compromisos."
+          },
+          "sw": {
+            "t": "Kuaminika",
+            "d": "Kutoa suluhisho imara na kutimiza ahadi zetu."
+          },
+          "pt": {
+            "t": "Fiabilidade",
+            "d": "Entregar soluções sólidas e cumprir os nossos compromissos."
+          },
+          "ln": {
+            "t": "Kondimama",
+            "d": "Kopesa ba solutions makasi mpe kokokisa bilaka na biso."
+          }
+        }
+      },
+      {
+        "id": "v6",
+        "visible": true,
+        "i18n": {
+          "fr": {
+            "t": "Accessibilité",
+            "d": "Rendre la technologie compréhensible et accessible."
+          },
+          "en": {
+            "t": "Accessibility",
+            "d": "Making technology understandable and accessible."
+          },
+          "es": {
+            "t": "Accesibilidad",
+            "d": "Hacer la tecnología comprensible y accesible."
+          },
+          "sw": {
+            "t": "Ufikivu",
+            "d": "Kuifanya teknolojia ieleweke na ifikike."
+          },
+          "pt": {
+            "t": "Acessibilidade",
+            "d": "Tornar a tecnologia compreensível e acessível."
+          },
+          "ln": {
+            "t": "Accessibilité",
+            "d": "Kosala ete technologie esosolama mpe ezwama na bato nyonso."
+          }
+        }
+      },
+      {
+        "id": "v7",
+        "visible": true,
+        "i18n": {
+          "fr": {
+            "t": "Engagement",
+            "d": "S’investir pleinement aux côtés de ceux que nous accompagnons."
+          },
+          "en": {
+            "t": "Commitment",
+            "d": "Fully investing ourselves alongside those we support."
+          },
+          "es": {
+            "t": "Compromiso",
+            "d": "Implicarnos plenamente junto a quienes acompañamos."
+          },
+          "sw": {
+            "t": "Kujitolea",
+            "d": "Kujituma kikamilifu pamoja na wale tunaowasaidia."
+          },
+          "pt": {
+            "t": "Compromisso",
+            "d": "Empenhar-nos plenamente ao lado de quem acompanhamos."
+          },
+          "ln": {
+            "t": "Komipesa",
+            "d": "Komipesa mobimba pembeni ya baye tosungaka."
+          }
+        }
+      }
+    ]
+  }
 };
