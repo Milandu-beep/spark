@@ -95,7 +95,7 @@
     return C.defaultLang;
   }
 
-  var AR = '<svg class="ar" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var AR = ""; /* plus de flèche décorative sur les boutons (v4) */
   function CHK(color, size, w) { return '<svg width="' + (size || 16) + '" height="' + (size || 16) + '" viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="' + (w || 2.6) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'; }
   var GLOBE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>';
   var CHEV = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
@@ -165,7 +165,7 @@
       ? '<button class="lnk" type="button" data-project="' + esc(p.id) + '">' + esc(t.work.view) + AR + "</button>"
       : '<a class="lnk" href="realisations.html#' + encodeURIComponent(p.id) + '">' + esc(t.work.view) + AR + "</a>";
     return '<article class="wk card' + (S.project === p.id ? " is-sel" : "") + '">' + thumb(p) +
-      '<div class="wk__body"><p class="wk__meta">' + esc(p.catLabel) + (p.s ? " · " + esc(p.s) : "") + "</p><h3>" + esc(p.t) + '</h3><p class="d">' + esc(p.d) + "</p>" + action + "</div></article>";
+      '<div class="wk__body"><p class="wk__meta"><span>' + esc(p.catLabel) + (p.s ? '</span><span>' + esc(p.s) : "") + "</span></p><h3>" + esc(p.t) + '</h3><p class="d">' + esc(p.d) + "</p>" + action + "</div></article>";
   }
 
   function wFilters() {
@@ -216,37 +216,37 @@
       '<div class="btns"><a class="btn btn-y" href="services.html">' + esc(t.hero.b1) + AR + '</a><a class="btn btn-o" href="produits.html">' + esc(t.hero.b2) + "</a></div></div>" +
       '<div class="hero__vis">' + (safeUrl(st.heroImage) ? '<img class="vis__img" src="' + esc(safeUrl(st.heroImage)) + '" alt="">' : heroVisual()) + "</div></div></section>";
 
-    var who = '<section class="sec sec--off rv"><div class="wrap split"><div>' + kicker(t.who.k) + '<h2 class="h2">' + esc(t.who.title) + "</h2></div>" +
+    var who = '<section class="sec sec--off"><div class="wrap split"><div>' + kicker(t.who.k) + '<h2 class="h2">' + esc(t.who.title) + "</h2></div>" +
       '<div><p class="body-l">' + esc(t.who.body) + '</p><div class="who-links">' +
       '<a class="who-link card" href="services.html"><span class="tag tag--k">Services</span><span>' + esc(t.who.s) + "</span>" + AR + "</a>" +
       '<a class="who-link card" href="produits.html"><span class="tag tag--y">Products</span><span>' + esc(t.who.p) + "</span>" + AR + "</a></div></div></div></section>";
 
-    var acts = '<section class="sec sec--white rv"><div class="wrap">' + kicker(t.act.k) + '<h2 class="h2" style="max-width:760px">' + esc(t.act.title) + "</h2>" +
+    var acts = '<section class="sec sec--white"><div class="wrap">' + kicker(t.act.k) + '<h2 class="h2" style="max-width:760px">' + esc(t.act.title) + "</h2>" +
       '<div class="tree"><div class="tree__root"><img src="' + esc(safeUrl(st.logoIcon)) + '" alt="">' + esc(t.act.root) + '</div><div class="tree__stem" aria-hidden="true"></div><div class="tree__fork" aria-hidden="true"></div></div>' +
       '<div class="acts">' +
       '<article class="act act--dark card"><p class="act__k">' + esc(t.act.b1) + "</p>" + ILL_SERVICES + '<h3>Spark Services</h3><p class="act__label">' + esc(t.act.sLabel) + '</p><p class="act__body">' + esc(t.act.sBody) + '</p><a class="lnk" href="services.html">' + esc(t.act.sLink) + AR + "</a></article>" +
       '<article class="act act--y card"><p class="act__k">' + esc(t.act.b2) + "</p>" + ILL_PRODUCTS + '<h3>Spark Products</h3><p class="act__label">' + esc(t.act.pLabel) + '</p><p class="act__body">' + esc(t.act.pBody) + '</p><a class="lnk" href="produits.html">' + esc(t.act.pLink) + AR + "</a></article>" +
       '</div><p class="acts-note">' + esc(t.act.note) + "</p></div></section>";
 
-    var svc = '<section class="sec sec--off rv"><div class="wrap"><div class="head-row"><div>' + kicker(t.svc.k) + '<h2 class="h2">' + esc(t.svc.title) + '</h2><p class="lead">' + esc(t.svc.lead) + '</p></div><a class="btn btn-d" href="services.html">' + esc(t.svc.all) + "</a></div>" +
+    var svc = '<section class="sec sec--off"><div class="wrap"><div class="head-row"><div>' + kicker(t.svc.k) + '<h2 class="h2">' + esc(t.svc.title) + '</h2><p class="lead">' + esc(t.svc.lead) + '</p></div><a class="btn btn-d" href="services.html">' + esc(t.svc.all) + "</a></div>" +
       '<div class="grid g250 mt-l">' + services().map(function (s) {
         return '<article class="svc card"><div class="svc__top"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + esc(s.icon) + '"/></svg></span><span class="num">' + s.n + "</span></div><h3>" + esc(s.t) + "</h3><p>" + esc(s.d) + '</p><a class="lnk" href="services.html#svc-' + encodeURIComponent(s.id) + '">' + esc(t.svc.more) + AR + "</a></article>";
       }).join("") + "</div></div></section>";
 
     var prods = products();
-    var prd = '<section class="sec sec--dark rv"><div class="wrap"><div class="head-row"><div>' + kicker(t.prd.k) + '<h2 class="h2">' + esc(t.prd.title) + '</h2><p class="lead">' + esc(t.prd.lead) + '</p></div><a class="btn btn-o" href="produits.html">' + esc(t.prd.all) + "</a></div>" +
+    var prd = '<section class="sec sec--dark"><div class="wrap"><div class="head-row"><div>' + kicker(t.prd.k) + '<h2 class="h2">' + esc(t.prd.title) + '</h2><p class="lead">' + esc(t.prd.lead) + '</p></div><a class="btn btn-o" href="produits.html">' + esc(t.prd.all) + "</a></div>" +
       '<div class="grid g260 mt-l">' + (prods.length ? prods.map(function (p) {
         var img = safeUrl(p.image);
         return '<article class="prd prd--dark card">' + (img ? '<img class="prd__media" src="' + esc(img) + '" alt="" loading="lazy">' : "") +
           '<div class="prd__top">' + ptile(p) + (p.demo !== false ? '<span class="badge badge--line">' + esc(t.prd.badge) + "</span>" : "") + "</div>" +
-          "<div><h3>" + esc(p.name) + '</h3><p class="prd__meta">' + esc(p.catLabel) + " · " + esc(t.prd.by) + '</p></div><p class="prd__tag">' + esc(p.tag) + "</p>" +
+          "<div><h3>" + esc(p.name) + '</h3><p class="prd__meta"><span>' + esc(p.catLabel) + "</span><span>" + esc(t.prd.by) + '</span></p></div><p class="prd__tag">' + esc(p.tag) + "</p>" +
           '<ul class="ticks">' + p.ben.map(function (b) { return "<li>" + CHK("#FFC928") + "<span>" + esc(b) + "</span></li>"; }).join("") + "</ul>" +
           '<a class="btn btn-o btn-sm" href="produits.html#' + encodeURIComponent(p.id) + '">' + esc(t.prd.discover) + "</a></article>";
       }).join("") : emptyBox()) + "</div></div></section>";
 
-    var appr = '<section class="sec sec--off rv"><div class="wrap">' + kicker(t.appr.k) + '<h2 class="h2" style="max-width:760px">' + esc(t.appr.title) + "</h2>" + stepsList() + "</div></section>";
+    var appr = '<section class="sec sec--off"><div class="wrap">' + kicker(t.appr.k) + '<h2 class="h2" style="max-width:760px">' + esc(t.appr.title) + "</h2>" + stepsList() + "</div></section>";
 
-    var work = '<section class="sec sec--white rv"><div class="wrap"><div class="head-row"><div>' + kicker(t.work.k) + '<h2 class="h2">' + esc(t.work.title) + '</h2><p class="lead">' + esc(t.work.lead) + '</p></div><a class="btn btn-d" href="realisations.html">' + esc(t.work.more) + "</a></div>" +
+    var work = '<section class="sec sec--white"><div class="wrap"><div class="head-row"><div>' + kicker(t.work.k) + '<h2 class="h2">' + esc(t.work.title) + '</h2><p class="lead">' + esc(t.work.lead) + '</p></div><a class="btn btn-d" href="realisations.html">' + esc(t.work.more) + "</a></div>" +
       '<div class="mt-m" id="wfilters">' + wFilters() + '</div><div class="grid g300 mt-m" id="wgrid">' + workGridHtml("home") + "</div></div></section>";
 
     return hero + who + acts + svc + prd + appr + work;
@@ -255,11 +255,11 @@
   function heroVisual() {
     var t = T(), st = S.content.settings;
     return '<div class="vis" aria-hidden="true">' +
-      '<div class="vis-c vis-c--1"><p class="vis-k">01 · ' + esc(t.hero.v1k) + '</p><p class="vis-t">' + esc(t.hero.v1) + '</p><div class="vis-scatter"><i style="width:46px;transform:rotate(-5deg)"></i><i style="width:22px;transform:rotate(8deg)"></i><i style="width:60px;transform:rotate(3deg)"></i><i style="width:30px;transform:rotate(-9deg)"></i><i style="width:38px;transform:rotate(6deg)"></i></div></div>' +
+      '<div class="vis-c vis-c--1"><p class="vis-k"><b>01</b>' + esc(t.hero.v1k) + '</p><p class="vis-t">' + esc(t.hero.v1) + '</p><div class="vis-scatter"><i style="width:46px;transform:rotate(-5deg)"></i><i style="width:22px;transform:rotate(8deg)"></i><i style="width:60px;transform:rotate(3deg)"></i><i style="width:30px;transform:rotate(-9deg)"></i><i style="width:38px;transform:rotate(6deg)"></i></div></div>' +
       '<div class="vis-link"></div>' +
-      '<div class="vis-c vis-c--2"><img src="' + esc(safeUrl(st.logoIcon)) + '" alt=""><div><p class="vis-k">02 · ' + esc(t.hero.v2k) + '</p><p class="vis-t">' + esc(t.hero.v2) + "</p></div></div>" +
+      '<div class="vis-c vis-c--2"><img src="' + esc(safeUrl(st.logoIcon)) + '" alt=""><div><p class="vis-k"><b>02</b>' + esc(t.hero.v2k) + '</p><p class="vis-t">' + esc(t.hero.v2) + "</p></div></div>" +
       '<div class="vis-link vis-link--y"></div>' +
-      '<div class="vis-c vis-c--3"><div class="vis-row"><p class="vis-k">03 · ' + esc(t.hero.v3k) + '</p><span class="vis-ok">' + CHK("#111", 14, 3) + '</span></div><p class="vis-t">' + esc(t.hero.v3) + '</p><div class="vis-bars"><i style="height:30%"></i><i style="height:45%"></i><i style="height:40%"></i><i class="k" style="height:62%"></i><i class="k" style="height:70%"></i><i class="k" style="height:84%"></i><i class="y" style="height:100%"></i></div></div></div>';
+      '<div class="vis-c vis-c--3"><div class="vis-row"><p class="vis-k"><b>03</b>' + esc(t.hero.v3k) + '</p><span class="vis-ok">' + CHK("#111", 14, 3) + '</span></div><p class="vis-t">' + esc(t.hero.v3) + '</p><div class="vis-bars"><i style="height:30%"></i><i style="height:45%"></i><i style="height:40%"></i><i class="k" style="height:62%"></i><i class="k" style="height:70%"></i><i class="k" style="height:84%"></i><i class="y" style="height:100%"></i></div></div></div>';
   }
 
   function phero(k, title, lead, extra, cls) {
@@ -269,17 +269,17 @@
   function pageServices() {
     var t = T();
     var hero = phero(t.sp.k, t.sp.title, t.sp.lead, '<div class="btns"><a class="btn btn-y" href="#devis">' + esc(t.sp.b1) + '</a><a class="btn btn-o" href="#prestations">' + esc(t.sp.b2) + "</a></div>");
-    var philo = '<section class="sec sec--off rv"><div class="wrap split"><div>' + kicker(t.sp.philoK) + '<h2 class="h2 h2--s">' + esc(t.sp.philoT) + '</h2></div><p class="body-l">' + esc(t.sp.philoB) + "</p></div></section>";
-    var dom = '<section class="sec sec--white rv"><div class="wrap">' + kicker(t.sp.domK) + '<h2 class="h2 h2--s">' + esc(t.sp.domT) + '</h2><div class="grid g240 mt-l">' +
+    var philo = '<section class="sec sec--off"><div class="wrap split"><div>' + kicker(t.sp.philoK) + '<h2 class="h2 h2--s">' + esc(t.sp.philoT) + '</h2></div><p class="body-l">' + esc(t.sp.philoB) + "</p></div></section>";
+    var dom = '<section class="sec sec--white"><div class="wrap">' + kicker(t.sp.domK) + '<h2 class="h2 h2--s">' + esc(t.sp.domT) + '</h2><div class="grid g240 mt-l">' +
       t.sp.doms.map(function (d) { return '<div class="dom"><span class="bar"></span><h3>' + esc(d.t) + "</h3><p>" + esc(d.d) + "</p></div>"; }).join("") + "</div></div></section>";
     var det = '<section class="sec sec--off" id="prestations" style="scroll-margin-top:76px"><div class="wrap">' + kicker(t.sp.detK) + '<h2 class="h2 h2--s">' + esc(t.sp.detT) + '</h2><div class="grid g340 mt-l">' +
       services().map(function (s) {
         return '<article class="svc svc--detail" id="svc-' + esc(s.id) + '"><div class="svc__top"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + esc(s.icon) + '"/></svg></span><h3>' + esc(s.t) + '</h3><span class="num">' + s.n + '</span></div><p class="d">' + esc(s.d) + '</p><p class="x">' + esc(s.x) + '</p><a class="lnk" href="#devis">' + esc(t.sp.b1) + AR + "</a></article>";
       }).join("") + "</div></div></section>";
-    var meth = '<section class="sec sec--white rv"><div class="wrap">' + kicker(t.sp.methK) + '<h2 class="h2 h2--s" style="max-width:760px">' + esc(t.appr.title) + "</h2>" + stepsList() + "</div></section>";
-    var adv = '<section class="sec sec--dark rv"><div class="wrap">' + kicker(t.sp.advK) + '<h2 class="h2 h2--s">' + esc(t.sp.advT) + '</h2><div class="grid g240 mt-l">' +
+    var meth = '<section class="sec sec--white"><div class="wrap">' + kicker(t.sp.methK) + '<h2 class="h2 h2--s" style="max-width:760px">' + esc(t.appr.title) + "</h2>" + stepsList() + "</div></section>";
+    var adv = '<section class="sec sec--dark"><div class="wrap">' + kicker(t.sp.advK) + '<h2 class="h2 h2--s">' + esc(t.sp.advT) + '</h2><div class="grid g240 mt-l">' +
       t.sp.advs.map(function (a) { return '<div class="adv"><span class="okdot">' + CHK("#111", 18, 2.8) + "</span><h3>" + esc(a.t) + "</h3><p>" + esc(a.d) + "</p></div>"; }).join("") + "</div></div></section>";
-    var faq = '<section class="sec sec--off rv"><div class="wrap split"><div style="flex:1 1 340px">' + kicker(t.sp.faqK) + '<h2 class="h2 h2--s">' + esc(t.sp.faqT) + '</h2><a class="btn btn-d mt-m" href="contact.html">' + esc(t.pp.askBtn) + '</a></div><div class="faq" style="flex:1.6 1 480px">' +
+    var faq = '<section class="sec sec--off"><div class="wrap split"><div style="flex:1 1 340px">' + kicker(t.sp.faqK) + '<h2 class="h2 h2--s">' + esc(t.sp.faqT) + '</h2><a class="btn btn-d mt-m" href="contact.html">' + esc(t.pp.askBtn) + '</a></div><div class="faq" style="flex:1.6 1 480px">' +
       faqs().map(function (f, i) {
         var open = i === 0;
         return '<div class="faq__item"><h3 style="font:inherit;letter-spacing:0"><button class="faq__q" type="button" id="fq' + i + '" aria-expanded="' + open + '" aria-controls="fa' + i + '" data-faq="' + i + '">' + esc(f.q) + '<span class="faq__ic">' + PLUS + '</span></button></h3><div class="faq__a" id="fa' + i + '" role="region" aria-labelledby="fq' + i + '"' + (open ? "" : " hidden") + ">" + esc(f.a) + "</div></div>";
@@ -346,7 +346,7 @@
       var img = safeUrl(p.image);
       return '<article class="prd prd--light card' + (sel ? " is-sel" : "") + '">' + (img ? '<img class="prd__media" src="' + esc(img) + '" alt="" loading="lazy">' : "") +
         '<div class="prd__top">' + ptile(p) + '<span class="badge badge--off">' + esc(p.catShort) + "</span></div>" +
-        "<div><h3>" + esc(p.name) + '</h3><p class="prd__meta">' + esc(t.prd.by) + (p.demo !== false ? " · " + esc(t.prd.badge) : "") + '</p></div><p class="prd__tag">' + esc(p.tag) + "</p>" +
+        "<div><h3>" + esc(p.name) + '</h3><p class="prd__meta"><span>' + esc(t.prd.by) + "</span>" + (p.demo !== false ? "<span>" + esc(t.prd.badge) + "</span>" : "") + '</p></div><p class="prd__tag">' + esc(p.tag) + "</p>" +
         '<button class="btn btn-d btn-sm" type="button" data-product="' + esc(p.id) + '" aria-pressed="' + !!sel + '">' + esc(t.pp.sel) + "</button></article>";
     }).join("") : emptyBox()) +
       '<article class="prd prd--next"><span class="ptile ptile--next">' + PLUS + "</span><h3 style=\"font-size:19px;font-weight:600\">" + esc(t.pp.nextT) + '</h3><p class="prd__tag" style="color:var(--muted);flex:1">' + esc(t.pp.nextB) + '</p><a class="btn btn-o btn-sm" href="contact.html">' + esc(t.pp.nextBtn) + "</a></article>";
@@ -356,10 +356,10 @@
     if (!p) return emptyBox();
     var img = safeUrl(p.image);
     var mock = '<div class="fiche__mock" aria-hidden="true"><div style="display:grid;gap:8px;align-content:start"><i style="height:10px;width:70%;background:' + esc(p.color) + '"></i><i></i><i style="width:80%"></i><i style="width:60%"></i></div><div style="display:grid;gap:8px"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><i style="height:44px;background:#fff;border:1px solid #E4E4DE"></i><i style="height:44px;background:#fff;border:1px solid #E4E4DE"></i><i style="height:44px;background:#FFC928"></i></div><i style="height:58px;background:#fff;border:1px solid #E4E4DE"></i></div></div>';
-    return kicker(t.pp.sel + " · " + p.name) +
+    return kicker(p.name) +
       '<div class="fiche"><div class="fiche__id" style="background:' + esc(p.color) + '">' +
       '<div class="prd__top" style="flex-wrap:wrap">' + ptile(p, "fiche__tile") + (p.demo !== false ? '<span class="badge badge--k">' + esc(t.prd.badge) + "</span>" : "") + "</div>" +
-      "<div><h2>" + esc(p.name) + '</h2><p style="font-size:14px;margin-top:8px;color:rgba(245,245,242,.85)">' + esc(p.catLabel) + " · " + esc(t.prd.by) + '</p></div><p style="font-size:18px;line-height:1.6;max-width:520px">' + esc(p.tag) + "</p>" +
+      "<div><h2>" + esc(p.name) + '</h2><p style="font-size:14px;margin-top:8px;color:rgba(245,245,242,.85)">' + esc(p.catLabel) + ", " + esc(t.prd.by) + '</p></div><p style="font-size:18px;line-height:1.6;max-width:520px">' + esc(p.tag) + "</p>" +
       (img ? '<img class="fiche__img" src="' + esc(img) + '" alt="' + esc(p.name) + '">' : mock) + "</div>" +
       '<div class="fiche__side"><div class="panel"><h3>' + esc(t.pp.feat) + '</h3><ul class="feat">' +
       p.feat.map(function (f) { return '<li><span class="chk">' + CHK("#111", 12, 3) + "</span><span>" + esc(f) + "</span></li>"; }).join("") +
@@ -373,11 +373,11 @@
   function pageAbout() {
     var t = T(), st = S.content.settings, ab = about();
     var hero = '<section class="phero phero--logo"><div class="wrap phero__in"><div><p class="eyebrow">' + esc(t.ab.k) + "</p><h1>" + esc(ab.title) + '</h1></div><img src="' + esc(safeUrl(st.logoIcon)) + '" alt="" width="200" height="200"></div></section>';
-    var story = '<section class="sec sec--off rv"><div class="wrap split"><div style="flex:1 1 300px">' + kicker(t.ab.storyK) + '</div><div style="flex:2 1 520px"><p class="story-lead">' + esc(ab.story) + '</p><p class="body-l" style="margin-top:24px">' + esc(ab.story2) + "</p></div></div></section>";
-    var mv = '<section class="sec sec--white rv"><div class="wrap mv"><div style="background:var(--y)"><p class="k">' + esc(t.ab.missionT) + "</p><blockquote>« " + esc(ab.mission) + ' »</blockquote></div><div style="background:var(--k);color:#F5F5F2"><p class="k" style="color:var(--y)">' + esc(t.ab.visionT) + "</p><blockquote>« " + esc(ab.vision) + " »</blockquote></div></div></section>";
-    var vals = '<section class="sec sec--off rv"><div class="wrap">' + kicker(t.ab.valK) + '<h2 class="h2 h2--s">' + esc(t.ab.valT) + '</h2><div class="grid g220 mt-l">' +
+    var story = '<section class="sec sec--off"><div class="wrap split"><div style="flex:1 1 300px">' + kicker(t.ab.storyK) + '</div><div style="flex:2 1 520px"><p class="story-lead">' + esc(ab.story) + '</p><p class="body-l" style="margin-top:24px">' + esc(ab.story2) + "</p></div></div></section>";
+    var mv = '<section class="sec sec--white"><div class="wrap mv"><div style="background:var(--y)"><p class="k">' + esc(t.ab.missionT) + "</p><blockquote>« " + esc(ab.mission) + ' »</blockquote></div><div style="background:var(--k);color:#F5F5F2"><p class="k" style="color:var(--y)">' + esc(t.ab.visionT) + "</p><blockquote>« " + esc(ab.vision) + " »</blockquote></div></div></section>";
+    var vals = '<section class="sec sec--off"><div class="wrap">' + kicker(t.ab.valK) + '<h2 class="h2 h2--s">' + esc(t.ab.valT) + '</h2><div class="grid g220 mt-l">' +
       values().map(function (v, i) { return '<div class="val card"><p class="num">' + pad2(i + 1) + "</p><h3>" + esc(v.t) + '</h3><span class="bar"></span><p>' + esc(v.d) + "</p></div>"; }).join("") + "</div></div></section>";
-    var inno = '<section class="sec sec--dark rv"><div class="wrap split"><div>' + kicker(t.ab.innovK) + '<h2 class="h2 h2--s">' + esc(t.ab.innovT) + '</h2><p class="body-l" style="color:#C9C9C4;margin-top:20px">' + esc(ab.innov) + "</p></div><div>" + kicker(t.ab.ambK) + '<h2 class="h2 h2--s">' + esc(t.ab.ambT) + '</h2><ol class="amb">' +
+    var inno = '<section class="sec sec--dark"><div class="wrap split"><div>' + kicker(t.ab.innovK) + '<h2 class="h2 h2--s">' + esc(t.ab.innovT) + '</h2><p class="body-l" style="color:#C9C9C4;margin-top:20px">' + esc(ab.innov) + "</p></div><div>" + kicker(t.ab.ambK) + '<h2 class="h2 h2--s">' + esc(t.ab.ambT) + '</h2><ol class="amb">' +
       (ab.ambs || []).map(function (a, i) { return "<li><b>" + pad2(i + 1) + "</b><span>" + esc(a) + "</span></li>"; }).join("") + "</ol></div></div></section>";
     return hero + story + mv + vals + inno;
   }
@@ -414,7 +414,7 @@
       "<div><dt>" + esc(t.ct.addrL) + "</dt><dd>" + esc(txt(st.address) || t.ct.addr) + "</dd></div>" +
       "<div><dt>" + esc(t.ct.hoursL) + "</dt><dd>" + esc(txt(st.hours) || t.ct.hours) + "</dd></div></dl>" +
       (demo ? '<p class="small">' + esc(t.ct.cfg) + "</p>" : "") +
-      '<h3 style="font-size:16px;font-weight:600;margin-top:28px">' + esc(t.ct.socialT) + '</h3><div class="btns" style="gap:8px;margin-top:12px">' + socials + "</div></aside></div></section>";
+      (socials ? '<h3 style="font-size:16px;font-weight:600;margin-top:28px">' + esc(t.ct.socialT) + '</h3><div class="socs">' + socials + "</div>" : "") + "</aside></div></section>";
   }
 
   function pageLegal(kind) {
@@ -424,29 +424,33 @@
       '<section class="sec sec--white"><div class="wrap legal"><p>' + esc(t.legal.body) + '</p><a class="btn btn-d mt-m" href="index.html">' + esc(t.ui.backHome) + "</a></div></section>";
   }
 
+  /* Réseaux sociaux : seuls ceux qui ont un lien (renseigné dans l’admin) apparaissent. */
+  function socialList() {
+    var map = S.content.settings.social || {};
+    return (window.SparkStore.SOCIALS || []).filter(function (n) { return safeUrl(map[n.id]); });
+  }
   function socialButtons() {
-    var t = T();
-    return (S.content.settings.socials || []).map(function (s, i) {
-      var url = safeUrl(s.url);
-      return url ? '<a class="chipd" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.label) + "</a>"
-        : '<button class="chipd" type="button" data-toast="social" title="' + esc(t.ct.socialNote) + '">' + esc(s.label) + "</button>";
+    var map = S.content.settings.social || {};
+    return socialList().map(function (n) {
+      return '<a class="soc" href="' + esc(safeUrl(map[n.id])) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(n.label) + '" title="' + esc(n.label) + '" style="--brand:#' + n.color + '">' +
+        '<img src="' + esc(window.SparkStore.socialIcon(n, "F5F5F2")) + '" alt="" width="20" height="20" loading="lazy" onerror="this.replaceWith(document.createTextNode(\'' + n.label.slice(0, 2) + '\'))"></a>';
     }).join("");
   }
 
   function cta() {
     var t = T();
-    return '<section class="cta sec--yellow rv"><div class="wrap cta__in"><div><h2>' + esc(t.cta.title) + "</h2><p>" + esc(t.cta.body) + '</p></div><div class="btns"><a class="btn btn-d" href="services.html#devis">' + esc(t.cta.b1) + AR + '</a><a class="btn btn-o" href="produits.html">' + esc(t.cta.b2) + "</a></div></div></section>";
+    return '<section class="cta sec--yellow"><div class="wrap cta__in"><div><h2>' + esc(t.cta.title) + "</h2><p>" + esc(t.cta.body) + '</p></div><div class="btns"><a class="btn btn-d" href="services.html#devis">' + esc(t.cta.b1) + AR + '</a><a class="btn btn-o" href="produits.html">' + esc(t.cta.b2) + "</a></div></div></section>";
   }
 
   function footer() {
     var t = T(), st = S.content.settings, demo = demoContact();
     return '<footer class="ftr"><div class="wrap ftr__in"><div class="ftr__cols">' +
-      '<div class="ftr__brand"><img src="' + esc(safeUrl(st.logoWide)) + '" alt="SPARK – Créer" width="167" height="60"><p>' + esc(t.foot.about) + '</p><p class="ftr__cap">' + esc(t.foot.social) + '</p><div class="btns" style="gap:8px;margin-top:10px">' + socialButtons() + "</div></div>" +
+      '<div class="ftr__brand"><img src="' + esc(safeUrl(st.logoWide)) + '" alt="SPARK – Créer" width="167" height="60"><p>' + esc(t.foot.about) + "</p>" + (socialList().length ? '<p class="ftr__cap">' + esc(t.foot.social) + '</p><div class="socs">' + socialButtons() + "</div>" : "") + "</div>" +
       '<nav class="ftr__col" aria-label="' + esc(t.foot.nav) + '"><h4>' + esc(t.foot.nav) + '</h4><div class="ftr__links">' + PAGES.map(function (p) { return '<a class="flk" href="' + p[1] + '">' + esc(t.nav[p[0]]) + "</a>"; }).join("") + "</div></nav>" +
       '<div class="ftr__col"><h4>' + esc(t.foot.svc) + '</h4><div class="ftr__links">' + services().slice(0, 5).map(function (s) { return '<a class="flk" href="services.html#svc-' + encodeURIComponent(s.id) + '">' + esc(s.t) + "</a>"; }).join("") + "</div></div>" +
       '<div class="ftr__col"><h4>' + esc(t.foot.prd) + '</h4><div class="ftr__links">' + products().map(function (p) { return '<a class="flk" href="produits.html#' + encodeURIComponent(p.id) + '">' + esc(p.name) + "</a>"; }).join("") + "</div></div>" +
       '<div class="ftr__col"><h4>' + esc(t.foot.contact) + "</h4>" + (demo ? '<p class="badge badge--k" style="margin-top:14px;background:#2B2B2B">' + esc(t.foot.fake) + "</p>" : "") +
-      '<p style="font-size:14.5px;margin-top:12px;word-break:break-word">' + esc(st.email) + '</p><p style="font-size:14.5px;margin-top:6px">' + esc(st.phone) + '</p><a class="flk" href="contact.html" style="color:var(--y);font-weight:600;margin-top:6px">' + esc(t.nav.cta) + " →</a></div></div>" +
+      '<p style="font-size:14.5px;margin-top:12px;word-break:break-word">' + esc(st.email) + '</p><p style="font-size:14.5px;margin-top:6px">' + esc(st.phone) + '</p><a class="flk" href="contact.html" style="color:var(--y);font-weight:600;margin-top:6px">' + esc(t.nav.cta) + "</a></div></div>" +
       '<div class="ftr__bottom"><p>© ' + new Date().getFullYear() + " SPARK – Créer. " + esc(t.foot.rights) + (S.content.settings.demoContact !== false ? ' <span class="muted">' + esc(t.foot.mock) + "</span>" : "") + '</p><div class="ftr__legal"><a class="flk" href="mentions-legales.html">' + esc(t.foot.legal) + '</a><a class="flk" href="confidentialite.html">' + esc(t.foot.privacy) + "</a></div></div></div></footer>";
   }
 

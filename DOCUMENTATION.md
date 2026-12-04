@@ -27,8 +27,10 @@ Tout ce qui est partagé entre plusieurs personnes (comptes, messagerie, publica
 │   └── app.js                 Rendu des pages et interactions du site
 ├── admin/
 │   ├── index.html             Espace équipe (URL : /admin/)
-│   ├── admin.js               Connexion, menu selon le rôle, sections de contenu
-│   ├── core.js                État partagé, champs de formulaire, envoi d’images
+│   ├── admin.js               Connexion, menu selon le rôle, publication, historique
+│   ├── content.js             Contenu du site : cartes, fenêtres d’aperçu et de modification, réseaux sociaux
+│   ├── translate.js           Traduction automatique gratuite (MyMemory)
+│   ├── core.js                État partagé, fenêtres, confirmations, champs, envoi d’images
 │   ├── team.js                Mon profil, gestion de l’équipe
 │   ├── chat.js                Messagerie interne
 │   └── admin.css
@@ -202,12 +204,16 @@ Actions : `create` (compte + profil, mot de passe provisoire à changer à la 1r
 - **Sur téléphone** : menu en tiroir (bouton ☰ en haut à gauche), fermé d’un geste sur le fond ou avec Échap.
 - **Jamais de page blanche** : écran de chargement aux couleurs de Spark au démarrage (site et espace équipe), puis blocs de chargement animés à la place de chaque zone en attente.
 - **Avatars** : initiales colorées par défaut ; photo de profil depuis *Mon profil* ou l’écran de bienvenue.
+- **Lecture d’abord, modification en fenêtre** : aucune page n’affiche de formulaire ouvert. Chaque rubrique (produits, réalisations, services, FAQ, valeurs, coordonnées, membres) s’affiche en cartes ou en lignes repliées ; un clic ouvre sa **fenêtre** (aperçu, langues, auteur de la dernière modification) avec le bouton **Modifier**. Dans la fenêtre de modification, **Appliquer** enregistre dans le brouillon, **Annuler** ou Échap ne change rien. La carte modifiée s’allume brièvement en jaune.
+- **Mon profil façon WhatsApp** : grande photo ronde ; un clic dessus propose *Voir la photo*, *Changer la photo*, *Supprimer la photo*. Chaque information (nom, infos, téléphone, fonction) s’édite seule via le crayon. E-mail, identifiant et accès sont en lecture (gérés par un administrateur).
+- **Confirmations** : déconnexion (« Voulez-vous vraiment vous déconnecter ? »), suppressions, restauration et retour au contenu par défaut passent par une boîte de confirmation de l’interface (plus de fenêtre du navigateur).
+- **Sur téléphone**, les fenêtres s’ouvrent depuis le bas de l’écran.
 
 ## 11. Pilotage du contenu
 
 | Section | Contenu |
 |---|---|
-| Général & coordonnées | Logo principal, icône, image d’accueil facultative, e-mail, téléphone, **WhatsApp** (lien direct `wa.me`), adresse et horaires par langue, badge « coordonnées fictives », réseaux sociaux |
+| Général & coordonnées | Logo principal, icône, image d’accueil facultative, e-mail, téléphone, **WhatsApp** (lien direct `wa.me`), adresse et horaires (traduits automatiquement), badge « coordonnées fictives », réseaux sociaux |
 | Produits | Nom, monogramme, couleur, catégorie, identifiant de lien, logo, visuel, accroche, avantages, fonctionnalités, prix, période, modalités ; visible / masqué ; badge « démo » |
 | Réalisations | Catégorie, technologies, image, style du visuel généré, titre, secteur, description ; badge « démonstration » |
 | Services | Pictogramme, titre, description, détail |
@@ -216,9 +222,13 @@ Actions : `create` (compte + profil, mot de passe provisoire à changer à la 1r
 | Demandes reçues | Marquer traité, supprimer, répondre par e-mail |
 | Import / export | Sauvegarde `content.json` / `content.js`, import, retour au contenu par défaut |
 
+### Réseaux sociaux
+
+Douze réseaux sont prévus : Facebook, Instagram, X, LinkedIn, TikTok, YouTube, WhatsApp, Telegram, Threads, Snapchat, Pinterest, GitHub. Cliquez sur une tuile, collez l’adresse de la page (le `https://` est ajouté si besoin) puis **Enregistrer** : la tuile passe en « Actif » et, après publication, **l’icône apparaît automatiquement** dans le pied de page et sur la page Contact. Sans lien, le réseau n’est pas affiché sur le site. *Retirer le lien* le masque à nouveau. Les icônes proviennent de la bibliothèque libre Simple Icons (`cdn.simpleicons.org`).
+
 Conseils :
 
-- Les pastilles de langue indiquent les traductions complètes (vert) ou incomplètes (orange). **Un champ vide affiche le texte français** : on peut traduire progressivement.
+- Les pastilles de langue (FR, EN, ES, SW, PT, LN) indiquent les traductions complètes (noires) ou à faire (contour gris). **Un champ vide affiche le texte français** sur le site.
 - Un élément ajouté est **masqué** jusqu’à ce que vous cochiez « Visible sur le site ».
 - Les images sont redimensionnées dans le navigateur avant l’envoi (1600 px en WebP pour les visuels, 800 px en PNG pour les logos, 400 px pour les photos de profil).
 - Rien n’est publié avant **Publier les modifications**. Un avertissement apparaît si vous quittez avec des modifications en attente.
@@ -231,13 +241,24 @@ Français (défaut), anglais, espagnol, swahili, portugais, lingala. Le choix es
 - Ajouter une langue : une entrée dans `window.SPARK_LANGS`, puis copier le bloc `fr` de `window.SPARK_I18N` sous le nouveau code et le traduire. L’espace équipe l’affiche automatiquement.
 - Les traductions swahili et lingala doivent être **relues par des locuteurs natifs** avant la mise en ligne.
 
-## 13. Modèle de contenu (version 2)
+### Traduction automatique des contenus
+
+On écrit **en français** (onglet « Français (source) » de la fenêtre de modification). À **Appliquer**, chaque champ français modifié est retraduit en **anglais, espagnol, portugais et swahili** ; le message de confirmation indique les langues traduites.
+
+- **Service** : MyMemory (gratuit, sans clé ni compte). Limite : 50 000 caractères par jour et par adresse e-mail de la personne connectée (5 000 sans e-mail), largement suffisant pour l’usage courant.
+- **Corrections manuelles respectées** : si vous modifiez un champ dans une autre langue, il est marqué « corrigé à la main » et **n’est plus écrasé** par les traductions suivantes de ce champ.
+- **Lingala** : le service ne le prend pas en charge. Le champ est vidé quand le français change, la pastille LN passe à « à traduire » et le site affiche le français en attendant la saisie manuelle.
+- **Service indisponible** (hors connexion, quota atteint) : les champs concernés sont vidés plutôt que de garder une ancienne traduction devenue fausse ; le site affiche le français et la pastille signale la langue à traduire.
+- Traduction automatique = premier jet : faites relire les pages importantes.
+
+## 13. Modèle de contenu (version 3)
 
 ```js
 {
-  version: 2,
+  version: 3,
   settings: { logoWide, logoIcon, heroImage, email, phone, whatsapp, demoContact,
-              address: { fr, en, … }, hours: { fr, en, … }, socials: [ { label, url } ] },
+              address: { fr, en, … }, hours: { fr, en, … },
+              social: { facebook: "https://…", x: "https://…", … } },   // réseau sans lien = masqué
   services: [ { id, icon, visible, i18n: { fr: { t, d, x }, … } } ],
   products: [ { id, name, mono, color, cat, logo, image, visible, demo,
                 i18n: { fr: { tag, ben: [], feat: [], plan, price, per }, … } } ],
@@ -248,7 +269,7 @@ Français (défaut), anglais, espagnol, swahili, portugais, lingala. Le choix es
 }
 ```
 
-Un contenu publié avec la version 1 (sans `faq` ni `about`) est complété automatiquement par les valeurs par défaut. Chaque élément modifié porte aussi `_by` (identifiant de l’auteur) et `_at` (date).
+Un contenu publié avec la version 1 (sans `faq` ni `about`) est complété automatiquement par les valeurs par défaut ; l’ancienne liste `socials` est convertie automatiquement en `social`. Chaque élément modifié porte aussi `_by` (identifiant de l’auteur), `_at` (date) et, si besoin, `_manual` (champs corrigés à la main par langue).
 
 ## 14. Sécurité : l’essentiel
 

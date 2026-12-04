@@ -55,7 +55,7 @@ const AV_COLORS = ["#1F4E79", "#2F5D50", "#8A3B2B", "#4B3F72", "#7A5C12", "#3D4B
 export function avatar(p, size = 40, online) {
   const u = p && p.avatar_url;
   const col = AV_COLORS[(p && p.user_id ? p.user_id.charCodeAt(0) + p.user_id.charCodeAt(1) : 0) % AV_COLORS.length];
-  return `<span class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.38)}px;background:${col}">${u ? `<img src="${esc(previewUrl(u))}" alt="">` : esc(initials(p))}${online ? '<i class="av__on" title="En ligne"></i>' : ""}</span>`;
+  return `<span class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size * 0.38)}px;background:${col}">${u ? `<img src="${esc(previewUrl(u))}" alt="" onerror="this.replaceWith(this.dataset.i)" data-i="${esc(initials(p))}">` : esc(initials(p))}${online ? '<i class="av__on" title="En ligne"></i>' : ""}</span>`;
 }
 
 let toastTimer;
@@ -122,7 +122,7 @@ export const nextId = () => "f" + uid++;
 
 export function field(path, label, opts = {}) {
   const id = nextId();
-  const v = getP(A.draft, path);
+  const v = readP(path);
   const attrs = `id="${id}" data-bind="${path}"${opts.slug ? ` data-slug="${opts.coll}:${opts.index}"` : ""}${opts.max ? ` maxlength="${opts.max}"` : ""}${opts.ph ? ` placeholder="${esc(opts.ph)}"` : ""}`;
   let input;
   if (opts.type === "textarea") input = `<textarea class="fld" ${attrs} rows="${opts.rows || 3}">${esc(v || "")}</textarea>`;
@@ -140,7 +140,7 @@ export function colorField(path, label, value) {
   return `<div><label class="l" for="${id}">${esc(label)}</label><div class="color"><input type="color" id="${id}" data-bind="${path}" value="${esc(value || "#333333")}"><input class="fld" type="text" value="${esc(value || "")}" aria-label="${esc(label)} (hexadécimal)" data-bind="${path}" data-hex maxlength="7"></div></div>`;
 }
 export function imgField(path, label, hint, kind) {
-  const v = getP(A.draft, path) || "";
+  const v = readP(path) || "";
   const pv = previewUrl(v);
   const isData = v.startsWith("data:");
   return `<div><span class="l">${esc(label)}</span><div class="imgf">
@@ -191,6 +191,22 @@ export const ICON = {
   more: "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z M19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z M5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z",
   send: "M22 2 11 13 M22 2l-7 20-4-9-9-4z",
   key: "M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4",
+  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
+  chev: "M9 6l6 6-6 6",
+  check: "M20 6 9 17l-5-5",
+  close: "M18 6 6 18 M6 6l12 12",
+  pencil: "M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
+  lock: "M5 11h14v10H5z M8 11V7a4 4 0 0 1 8 0v4",
+  phone: "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z",
+  mail: "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M22 6l-10 7L2 6",
+  at: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.9 7.9",
+  briefcase: "M2 7h20v14H2z M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16",
+  eye: "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  eyeoff: "M17.9 17.9A10.1 10.1 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.1-5.9 M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2 M1 1l22 22",
+  trash: "M3 6h18 M8 6V4h8v2 M19 6l-1 14H6L5 6",
+  globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z",
+  link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+  plus: "M12 5v14 M5 12h14",
   camera: "M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"
 };
 export const icon = (name, size = 20) => `<svg class="ic-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[name] || ""}"/></svg>`;
@@ -219,3 +235,71 @@ export const ACTION_LABELS = {
   "team.create": "a créé le compte de", "team.update": "a modifié le profil de", "team.password": "a défini un mot de passe provisoire pour",
   "team.delete": "a supprimé le compte de", "profile.update": "a mis à jour son profil", "profile.password": "a changé son mot de passe"
 };
+
+
+/* ------------------------------ copie de travail ------------------------------ */
+/* Dans une fenêtre de modification, les champs pointent vers « @.chemin » :
+   une copie de l’élément, qui n’est appliquée au contenu qu’à la validation. */
+export const EDIT = { obj: null, ctx: null };
+export const readP = (path) => (path.startsWith("@.") ? getP(EDIT.obj, path.slice(2)) : getP(A.draft, path));
+export const writeP = (path, v) => (path.startsWith("@.") ? (EDIT.obj ? setP(EDIT.obj, path.slice(2), v) : undefined) : setP(A.draft, path, v));
+export const clone = (o) => JSON.parse(JSON.stringify(o));
+
+/* ------------------------------ fenêtres ------------------------------ */
+export const MODAL = document.createElement("div");
+MODAL.id = "modal-root";
+document.body.appendChild(MODAL);
+let lastFocus = null;
+let lastPt = null;
+document.addEventListener("pointerdown", (e) => { lastPt = [e.clientX, e.clientY]; }, true);
+document.addEventListener("keydown", () => { lastPt = null; }, true);
+
+export function openModal({ title, body, footer = "", size = "md", kind = "" }) {
+  if (!MODAL.firstChild) lastFocus = document.activeElement;
+  const fresh = !MODAL.firstChild;
+  MODAL.innerHTML = `<div class="mdl${fresh ? " mdl--in" : ""} ${kind}" role="dialog" aria-modal="true" aria-labelledby="mdl-t">
+    <div class="mdl__bg" data-act="modal-close"></div>
+    <div class="mdl__panel mdl__panel--${size}">
+      <header class="mdl__head"><h2 id="mdl-t">${title}</h2><button class="mdl__x" type="button" data-act="modal-close" aria-label="Fermer">${icon("close", 20)}</button></header>
+      <div class="mdl__body">${body}</div>
+      ${footer ? `<footer class="mdl__foot">${footer}</footer>` : ""}
+    </div></div>`;
+  document.body.classList.add("has-modal");
+  const panel = MODAL.querySelector(".mdl__panel");
+  if (fresh && lastPt && panel) { const r = panel.getBoundingClientRect(); panel.style.setProperty("--ox", (lastPt[0] - r.left) + "px"); panel.style.setProperty("--oy", (lastPt[1] - r.top) + "px"); }
+  const f = MODAL.querySelector(".mdl__body input:not([type=hidden]):not([type=file]), .mdl__body textarea, .mdl__body select, .mdl__foot .btn-d, .mdl__foot .btn-y, .mdl__x");
+  if (f) f.focus({ preventScroll: true });
+}
+export const modalOpen = () => !!MODAL.firstChild;
+export function closeModal() {
+  MODAL.innerHTML = "";
+  EDIT.obj = null; EDIT.ctx = null;
+  document.body.classList.remove("has-modal");
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+}
+
+/* Boîte de confirmation (remplace confirm()) : renvoie une promesse true/false. */
+export function confirmDialog({ title, text = "", ok = "Confirmer", cancel = "Annuler", danger = false }) {
+  return new Promise((resolve) => {
+    const el = document.createElement("div");
+    el.className = "cfm";
+    el.innerHTML = `<div class="cfm__bg"></div><div class="cfm__box" role="alertdialog" aria-modal="true" aria-labelledby="cfm-t" aria-describedby="cfm-d">
+      <h2 id="cfm-t">${esc(title)}</h2>${text ? `<p id="cfm-d">${esc(text)}</p>` : ""}
+      <div class="cfm__btns"><button class="btn" type="button" data-r="0">${esc(cancel)}</button><button class="btn ${danger ? "btn-danger-solid" : "btn-d"}" type="button" data-r="1">${esc(ok)}</button></div></div>`;
+    const prev = document.activeElement;
+    const done = (v) => { el.remove(); document.removeEventListener("keydown", onKey, true); if (prev && document.contains(prev)) prev.focus({ preventScroll: true }); resolve(v); };
+    const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); done(false); } };
+    el.addEventListener("click", (e) => { const b = e.target.closest("[data-r]"); if (b) done(b.dataset.r === "1"); else if (e.target.classList.contains("cfm__bg")) done(false); });
+    document.addEventListener("keydown", onKey, true);
+    document.body.appendChild(el);
+    el.querySelector('[data-r="1"]').focus();
+  });
+}
+
+/* Ligne d’information façon « fiche » (lecture seule, avec crayon facultatif). */
+export function infoRow(ic, label, value, act, extra = "") {
+  const empty = value == null || value === "";
+  const inner = `<span class="irow__ic">${icon(ic, 20)}</span><span class="irow__txt"><small>${esc(label)}</small><span class="${empty ? "irow__empty" : ""}">${empty ? "Non renseigné" : esc(value)}</span></span>`;
+  return act ? `<button class="irow" type="button" data-act="${act}" ${extra}>${inner}<span class="irow__edit">${icon("pencil", 18)}</span></button>`
+    : `<div class="irow irow--ro">${inner}<span class="irow__lock" title="Non modifiable ici">${icon("lock", 16)}</span></div>`;
+}

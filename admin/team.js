@@ -1,9 +1,9 @@
 /* =====================================================================
    SPARK – Admin · Mon profil et gestion de l’équipe
    ===================================================================== */
-import { S, esc, toast, fmtDate, fullName, avatar, storeImage, fnError, isDemo, isAdmin, needSupabase, nextId, hooks, skeleton, DIR, logActivity, icon } from "./core.js";
+import { S, esc, toast, fmtDate, fullName, avatar, storeImage, fnError, isDemo, isAdmin, needSupabase, nextId, hooks, skeleton, DIR, logActivity, icon, openModal, closeModal, confirmDialog, infoRow } from "./core.js";
 
-export const T = { members: null, resets: [], showCreate: false, editing: null, pwFor: null };
+export const T = { members: null, resets: [] };
 const PERM_LABELS = { content: "Contenu du site (pages, produits, images…)", requests: "Demandes reçues (devis et contact)" };
 const ROLE_LABELS = { admin: "Administrateur", adjoint: "Administrateur adjoint" };
 
@@ -44,26 +44,64 @@ function inp(name, label, value, opts = {}) {
 export function viewProfile() {
   if (isDemo()) return needSupabase("Mon profil", "Chaque membre de l’équipe y gère son nom, prénom, téléphone, fonction, photo de profil et son mot de passe.");
   const m = S.me;
-  return `<div class="profile-head card">
-      ${avatar(m, 88)}
-      <div style="flex:1;min-width:0"><h2 style="font-size:22px">${esc(fullName(m))}</h2>
-        <p class="sub">@${esc(m.username || "—")} · ${esc(ROLE_LABELS[m.role])}${m.job_title ? " · " + esc(m.job_title) : ""}</p>
-        <div class="row" style="margin-top:12px"><label class="btn btn-sm upl">${icon("camera", 16)} ${m.avatar_url ? "Changer la photo" : "Ajouter une photo"}<input type="file" accept="image/png,image/jpeg,image/webp" data-avatar="me"></label>
-        ${m.avatar_url ? `<button class="btn btn-sm btn-danger" type="button" data-act="avatar-clear">Retirer la photo</button>` : ""}</div></div>
-    </div>
-    <form class="card" id="profile-form" novalidate><h2>Informations personnelles</h2><div class="sect">
-      <div class="grid2">${inp("first_name", "Prénom", m.first_name, { max: 80, req: true, ac: "given-name" })}${inp("last_name", "Nom", m.last_name, { max: 80, req: true, ac: "family-name" })}</div>
-      <div class="grid2">${inp("phone", "Numéro de téléphone", m.phone, { type: "tel", max: 40, ac: "tel" })}${inp("job_title", "Fonction", m.job_title, { max: 80, ac: "organization-title" })}</div>
-      <div class="grid2">${inp("email", "Adresse e-mail", m.email, { ro: true, hint: "Modifiable par un administrateur." })}${inp("username", "Identifiant de connexion", m.username, { ro: true, hint: "Vous pouvez vous connecter avec cet identifiant ou votre e-mail." })}</div>
-      ${inp("bio", "Présentation courte", m.bio, { type: "textarea", max: 600 })}
-      <div><span class="l">Accès</span><p class="sub">${esc(ROLE_LABELS[m.role])} — ${m.role === "admin" ? "tous les droits" : (m.permissions || []).map((p) => esc(PERM_LABELS[p])).join(" · ") || "messagerie uniquement"}</p></div>
-      <div><button class="btn btn-d" type="submit">Enregistrer mon profil</button></div>
-    </div></form>
-    <form class="card" id="password-form" novalidate><h2>Mot de passe</h2><div class="sect">
-      <div class="grid2">${inp("password", "Nouveau mot de passe", "", { type: "password", req: true, ac: "new-password", hint: "8 caractères minimum." })}${inp("confirm", "Confirmer", "", { type: "password", req: true, ac: "new-password" })}</div>
-      <div><button class="btn" type="submit">Changer le mot de passe</button></div>
-    </div></form>
-    <div class="card"><h2>Session</h2><p class="sub">Déconnectez-vous sur les ordinateurs partagés.</p><div class="row" style="margin-top:12px"><button class="btn btn-danger" type="button" data-act="logout">Se déconnecter</button></div></div>`;
+  const access = m.role === "admin" ? "Tous les droits" : (m.permissions || []).map((p) => PERM_SHORT[p]).join(", ") || "Messagerie uniquement";
+  return `<div class="wa">
+    <section class="wa__hero">
+      <button class="wa__photo" type="button" data-act="photo-menu" aria-label="Photo de profil : voir ou changer">${avatar(m, 168)}<span class="wa__cam">${icon("camera", 20)}</span></button>
+      <h2 class="wa__name">${esc(fullName(m))}</h2>
+      <p class="wa__role">${esc(ROLE_LABELS[m.role])}${m.job_title ? ", " + esc(m.job_title) : ""}</p>
+    </section>
+    <section class="wa__group" aria-label="Informations">
+      ${infoRow("user", "Nom", fullName(m), "pf-edit", 'data-f="name"')}
+      ${infoRow("info", "Infos", m.bio, "pf-edit", 'data-f="bio"')}
+      ${infoRow("phone", "Téléphone", m.phone, "pf-edit", 'data-f="phone"')}
+      ${infoRow("briefcase", "Fonction", m.job_title, "pf-edit", 'data-f="job_title"')}
+    </section>
+    <section class="wa__group" aria-label="Compte">
+      ${infoRow("mail", "E-mail", m.email)}
+      ${infoRow("at", "Identifiant de connexion", m.username ? "@" + m.username : "")}
+      ${infoRow("shield", "Accès", access)}
+      <p class="wa__note">E-mail, identifiant et accès sont gérés par un administrateur.</p>
+    </section>
+    <section class="wa__group" aria-label="Sécurité">
+      <button class="irow" type="button" data-act="pf-password"><span class="irow__ic">${icon("key", 20)}</span><span class="irow__txt"><span>Changer le mot de passe</span></span><span class="irow__edit">${icon("chev", 18)}</span></button>
+      <button class="irow irow--danger" type="button" data-act="logout"><span class="irow__ic">${icon("logout", 20)}</span><span class="irow__txt"><span>Se déconnecter</span></span></button>
+    </section></div>`;
+}
+const PERM_SHORT = { content: "contenu du site", requests: "demandes reçues" };
+
+/* Petites fenêtres d’édition du profil, une information à la fois. */
+const PF = {
+  name: { title: "Votre nom", body: (m) => `<div class="grid2">${inp("first_name", "Prénom", m.first_name, { max: 80, req: true, ac: "given-name" })}${inp("last_name", "Nom", m.last_name, { max: 80, req: true, ac: "family-name" })}</div><p class="hint">Visible par l’équipe dans la messagerie et l’historique.</p>` },
+  bio: { title: "Infos", body: (m) => `${inp("bio", "Une phrase sur vous", m.bio, { type: "textarea", max: 140 })}<p class="hint">140 caractères maximum. Visible par l’équipe.</p>` },
+  phone: { title: "Téléphone", body: (m) => inp("phone", "Numéro de téléphone", m.phone, { type: "tel", max: 40, ac: "tel", hint: "Format international conseillé, ex. +243 …" }) },
+  job_title: { title: "Fonction", body: (m) => inp("job_title", "Votre fonction", m.job_title, { max: 80, ac: "organization-title", hint: "Ex. Responsable commercial" }) }
+};
+function profileField(f) {
+  const d = PF[f];
+  openModal({ title: d.title, size: "sm", kind: "mdl--edit",
+    body: `<form id="pf-form" data-f="${f}" class="eform" novalidate>${d.body(S.me)}</form>`,
+    footer: `<span class="foot__sp"></span><button class="btn" type="button" data-act="modal-close">Annuler</button><button class="btn btn-y" type="submit" form="pf-form">Enregistrer</button>` });
+}
+function photoMenu() {
+  const m = S.me;
+  openModal({ title: "Photo de profil", size: "sm",
+    body: `<div class="photo-sheet">${m.avatar_url ? `<button class="photo-sheet__img" type="button" data-act="photo-view" aria-label="Voir la photo en grand">${avatar(m, 220)}</button>` : `<div class="photo-sheet__img">${avatar(m, 220)}</div>`}
+      <div class="sheet">
+        ${m.avatar_url ? `<button class="sheet__row" type="button" data-act="photo-view">${icon("eye", 20)} Voir la photo</button>` : ""}
+        <label class="sheet__row">${icon("camera", 20)} ${m.avatar_url ? "Changer la photo" : "Ajouter une photo"}<input class="sr-file" type="file" accept="image/png,image/jpeg,image/webp" data-avatar="me"></label>
+        ${m.avatar_url ? `<button class="sheet__row sheet__row--danger" type="button" data-act="avatar-clear">${icon("trash", 20)} Supprimer la photo</button>` : ""}
+      </div></div>` });
+}
+function photoView() {
+  const m = S.me;
+  openModal({ title: esc(fullName(m)), size: "photo", kind: "mdl--photo",
+    body: `<img class="photo-full" src="${esc(m.avatar_url)}" alt="Photo de profil de ${esc(fullName(m))}">` });
+}
+function passwordModal() {
+  openModal({ title: "Changer le mot de passe", size: "sm", kind: "mdl--edit",
+    body: `<form id="password-form" class="eform" novalidate>${inp("password", "Nouveau mot de passe", "", { type: "password", req: true, ac: "new-password", hint: "8 caractères minimum ; mélangez lettres, chiffres et symboles." })}${inp("confirm", "Confirmer le mot de passe", "", { type: "password", req: true, ac: "new-password" })}</form>`,
+    footer: `<span class="foot__sp"></span><button class="btn" type="button" data-act="modal-close">Annuler</button><button class="btn btn-y" type="submit" form="password-form">Changer le mot de passe</button>` });
 }
 
 /* ------------------------------ Équipe (admins) ------------------------------ */
@@ -81,52 +119,62 @@ const genPassword = () => {
   return Array.from(r, (n) => a[n % a.length]).join("") + "!7";
 };
 
-function createForm() {
-  return `<form class="card" id="team-create" novalidate><h2>Nouveau membre</h2><p class="sub">Le compte est créé immédiatement. Transmettez l’identifiant et le mot de passe provisoire à la personne de façon sûre ; elle pourra le changer dans « Mon profil ».</p><div class="sect">
-      <div class="grid2">${inp("first_name", "Prénom", "", { req: true, max: 80 })}${inp("last_name", "Nom", "", { req: true, max: 80 })}</div>
-      <div class="grid2">${inp("email", "Adresse e-mail", "", { type: "email", req: true, max: 200 })}${inp("username", "Identifiant de connexion", "", { req: true, max: 30, pattern: "[a-z0-9][a-z0-9._\\-]{2,29}", hint: "Ex. jean.kabila — minuscules, chiffres, . _ -" })}</div>
-      <div class="grid2">${inp("phone", "Numéro de téléphone", "", { type: "tel", max: 40 })}${inp("job_title", "Fonction", "", { max: 80 })}</div>
-      <div class="grid2">${roleSelect("role", "adjoint")}<div><span class="l">Autorisations (adjoint)</span>${permChecks("", ["content", "requests"], false)}<p class="hint">Tout le monde a accès à la messagerie et à son profil.</p></div></div>
-      <div class="row" style="align-items:flex-end"><div style="flex:1 1 260px">${inp("password", "Mot de passe provisoire", genPassword(), { req: true, max: 72, hint: "8 caractères minimum." })}</div><button class="btn" type="button" data-act="gen-pass">Générer</button></div>
-      <div class="row"><button class="btn btn-d" type="submit">Créer le compte</button><button class="btn" type="button" data-act="team-cancel">Annuler</button></div>
-    </div></form>`;
-}
-
-function editForm(m) {
-  const self = m.user_id === S.user.id;
-  return `<form class="item__body" id="member-form" data-uid="${esc(m.user_id)}" novalidate>
+function memberForm(m) {
+  const isNew = !m, self = m && m.user_id === S.user.id;
+  m = m || { role: "adjoint", permissions: ["content", "requests"], active: true };
+  return `<form id="${isNew ? "team-create" : "member-form"}" class="eform" data-uid="${esc(m.user_id || "")}" novalidate>
+      ${isNew ? `<p class="hint">Le compte est créé immédiatement. Transmettez l’identifiant et le mot de passe provisoire de façon sûre : la personne devra le changer à sa première connexion.</p>` : ""}
       <div class="grid2">${inp("first_name", "Prénom", m.first_name, { req: true, max: 80 })}${inp("last_name", "Nom", m.last_name, { req: true, max: 80 })}</div>
+      <div class="grid2">${inp("email", isNew ? "Adresse e-mail" : "Adresse e-mail (profil)", m.email, { type: "email", req: isNew, max: 200, hint: isNew ? "" : "L’e-mail de connexion se change dans Supabase › Authentication." })}${inp("username", "Identifiant de connexion", m.username, { req: isNew, max: 30, pattern: "[a-z0-9][a-z0-9._\\-]{2,29}", hint: "Ex. jean.kabila : minuscules, chiffres, . _ -" })}</div>
       <div class="grid2">${inp("phone", "Numéro de téléphone", m.phone, { type: "tel", max: 40 })}${inp("job_title", "Fonction", m.job_title, { max: 80 })}</div>
-      <div class="grid2">${inp("email", "Adresse e-mail (profil)", m.email, { type: "email", max: 200, hint: "L’e-mail de connexion se change dans Supabase › Authentication." })}${inp("username", "Identifiant de connexion", m.username, { max: 30, pattern: "[a-z0-9][a-z0-9._\\-]{2,29}" })}</div>
-      <div class="grid2">${roleSelect("role", m.role)}<div><span class="l">Autorisations (adjoint)</span>${permChecks("", m.permissions, m.role === "admin")}</div></div>
-      <label class="check"><input type="checkbox" name="active"${m.active ? " checked" : ""}${self ? " disabled" : ""}> Compte actif ${self ? "(vous ne pouvez pas désactiver votre propre compte)" : "— décocher bloque l’accès sans supprimer le compte"}</label>
-      <div class="row"><button class="btn btn-d" type="submit">Enregistrer</button>
-        <button class="btn" type="button" data-act="member-pass" data-uid="${esc(m.user_id)}">Nouveau mot de passe…</button>
-        ${self ? "" : `<button class="btn btn-danger" type="button" data-act="member-del" data-uid="${esc(m.user_id)}">Supprimer le compte</button>`}</div>
-      ${T.pwFor === m.user_id ? `<div class="row" style="align-items:flex-end"><div style="flex:1 1 260px">${inp("new_password", "Nouveau mot de passe", genPassword(), { max: 72 })}</div><button class="btn btn-y" type="button" data-act="member-pass-save" data-uid="${esc(m.user_id)}">Définir ce mot de passe</button></div>` : ""}
+      <div class="grid2">${roleSelect("role", m.role)}<div><span class="l">Autorisations (adjoint)</span>${permChecks("", m.permissions, m.role === "admin")}<p class="hint">Tout le monde a accès à la messagerie et à son profil.</p></div></div>
+      ${isNew ? `<div class="row" style="align-items:flex-end"><div style="flex:1 1 220px">${inp("password", "Mot de passe provisoire", genPassword(), { req: true, max: 72, hint: "8 caractères minimum." })}</div><button class="btn" type="button" data-act="gen-pass">Générer</button></div>`
+        : `<label class="check"><input type="checkbox" name="active"${m.active ? " checked" : ""}${self ? " disabled" : ""}> Compte actif${self ? " (vous ne pouvez pas désactiver votre propre compte)" : " : décocher bloque l’accès sans supprimer le compte"}</label>`}
     </form>`;
+}
+function memberView(uid) {
+  const m = T.members.find((x) => x.user_id === uid);
+  if (!m) return;
+  const self = uid === S.user.id;
+  const access = m.role === "admin" ? "Tous les droits" : (m.permissions || []).map((p) => PERM_SHORT[p]).join(", ") || "Messagerie uniquement";
+  const pending = T.resets.some((r) => r.user_id === uid);
+  openModal({ title: "Fiche du membre", size: "md",
+    body: `<div class="wa wa--modal"><section class="wa__hero">${m.avatar_url ? `<span class="wa__photo">${avatar(m, 120)}</span>` : avatar(m, 120)}<h2 class="wa__name">${esc(fullName(m))}${self ? " (vous)" : ""}</h2>
+        <p class="wa__role">${esc(ROLE_LABELS[m.role])}${m.job_title ? ", " + esc(m.job_title) : ""}</p>
+        <div class="ccard__chips" style="justify-content:center">${m.active ? `<span class="pill pill--ok">Actif</span>` : `<span class="pill pill--off">Désactivé</span>`}${m.must_change_password ? `<span class="pill pill--warn">Mot de passe provisoire</span>` : ""}${pending ? `<span class="pill pill--warn">Mot de passe oublié</span>` : ""}</div></section>
+      <section class="wa__group">${[["at", "Identifiant", m.username ? "@" + m.username : ""], ["mail", "E-mail", m.email], ["phone", "Téléphone", m.phone], ["briefcase", "Fonction", m.job_title], ["shield", "Accès", access]].map(([ic, l, v]) => infoRow(ic, l, v, "member-edit", `data-uid="${esc(uid)}"`)).join("")}${infoRow("info", "Infos (écrites par la personne)", m.bio)}${infoRow("history", "Dernière connexion", m.last_seen_at ? fmtDate(m.last_seen_at) : "Jamais connecté")}</section></div>`,
+    footer: `${self ? "" : `<button class="btn btn-danger" type="button" data-act="member-del" data-uid="${esc(uid)}">${icon("trash", 16)} Supprimer</button>`}<span class="foot__sp"></span>
+      <button class="btn" type="button" data-act="member-pass" data-uid="${esc(uid)}">${icon("key", 16)} Nouveau mot de passe</button>
+      <button class="btn btn-d" type="button" data-act="member-edit" data-uid="${esc(uid)}">${icon("pencil", 16)} Modifier</button>` });
+}
+function memberEdit(uid) {
+  const m = uid ? T.members.find((x) => x.user_id === uid) : null;
+  const id = m ? "member-form" : "team-create";
+  openModal({ title: m ? "Modifier " + esc(fullName(m)) : "Nouveau membre", size: "lg", kind: "mdl--edit", body: memberForm(m),
+    footer: `<span class="foot__sp"></span><button class="btn" type="button" data-act="${m ? "member-open" : "modal-close"}" data-uid="${esc(uid || "")}">Annuler</button><button class="btn btn-y" type="submit" form="${id}">${m ? "Enregistrer" : "Créer le compte"}</button>` });
+}
+function memberPass(uid) {
+  const m = T.members.find((x) => x.user_id === uid);
+  openModal({ title: "Mot de passe provisoire", size: "sm", kind: "mdl--edit",
+    body: `<form id="member-pass-form" class="eform" data-uid="${esc(uid)}" novalidate><p class="hint">Vérifiez d’abord l’identité de ${esc(fullName(m))} (appel, message). Ce mot de passe devra être changé à la prochaine connexion.</p>
+      <div class="row" style="align-items:flex-end"><div style="flex:1 1 200px">${inp("password", "Nouveau mot de passe", genPassword(), { max: 72, req: true })}</div><button class="btn" type="button" data-act="gen-pass">Générer</button></div></form>`,
+    footer: `<span class="foot__sp"></span><button class="btn" type="button" data-act="member-open" data-uid="${esc(uid)}">Annuler</button><button class="btn btn-y" type="submit" form="member-pass-form">Définir ce mot de passe</button>` });
 }
 
 export function viewTeam() {
   if (isDemo()) return needSupabase("Équipe", "L’administrateur crée des comptes d’administrateurs adjoints (nom, prénom, e-mail, téléphone, fonction, identifiant), choisit leurs autorisations, peut les désactiver ou les supprimer.");
   if (!isAdmin()) return `<p class="empty">Réservé aux administrateurs.</p>`;
   if (T.members === null) { loadTeam().then(() => hooks.renderView()); return skeleton("list", 4); }
-  const list = T.members.map((m) => {
-    const open = T.editing === m.user_id;
-    return `<div class="item${open ? " open" : ""}"><div class="item__head">${avatar(m, 44)}
-      <div class="item__title"><b>${esc(fullName(m))}${m.user_id === S.user.id ? " (vous)" : ""}</b><span>@${esc(m.username || "—")} · ${esc(m.job_title || ROLE_LABELS[m.role])} · ${esc(m.email || "")}${m.phone ? " · " + esc(m.phone) : ""}</span></div>
-      <span class="pill${m.role === "admin" ? " pill--k" : ""}">${esc(ROLE_LABELS[m.role])}</span>
-      ${m.active ? "" : `<span class="pill pill--off">Désactivé</span>`}${m.must_change_password ? `<span class="pill pill--warn">Mot de passe provisoire</span>` : ""}
-      <span class="hint" style="margin:0;min-width:120px;text-align:right">${m.last_seen_at ? "Vu " + esc(fmtDate(m.last_seen_at)) : "Jamais connecté"}</span>
-      <button class="btn btn-sm${open ? " btn-d" : ""}" type="button" data-act="member-edit" data-uid="${esc(m.user_id)}" aria-expanded="${open}">${open ? "Fermer" : "Modifier"}</button>
-    </div>${open ? editForm(m) : ""}</div>`;
-  }).join("");
+  const list = T.members.map((m) => `<button class="mrow" type="button" data-act="member-open" data-uid="${esc(m.user_id)}">${avatar(m, 48)}
+      <span class="mrow__txt"><b>${esc(fullName(m))}${m.user_id === S.user.id ? " (vous)" : ""}</b><small>${esc(m.job_title || ROLE_LABELS[m.role])}${m.username ? ", @" + esc(m.username) : ""}</small></span>
+      <span class="mrow__end">${m.role === "admin" ? `<span class="pill pill--k">Admin</span>` : `<span class="pill">Adjoint</span>`}${m.active ? "" : `<span class="pill pill--off">Désactivé</span>`}${m.must_change_password ? `<span class="pill pill--warn">Provisoire</span>` : ""}
+      <small>${m.last_seen_at ? "Vu " + esc(fmtDate(m.last_seen_at)) : "Jamais connecté"}</small></span></button>`).join("");
   const seen = new Set();
   const resets = T.resets.filter((r) => !seen.has(r.user_id) && seen.add(r.user_id));
-  const banner = resets.length ? `<div class="banner banner--warn">${icon("key")}<div><b>${resets.length} demande(s) de mot de passe oublié.</b> ${resets.map((r) => `<button class="btn btn-sm" type="button" data-act="reset-help" data-uid="${esc(r.user_id)}">${esc(fullName(DIR[r.user_id]))} · ${esc(fmtDate(r.created_at))}</button>`).join(" ")}<p class="hint" style="margin:6px 0 0">Vérifiez l’identité de la personne (appel, message), puis attribuez-lui un mot de passe provisoire : elle devra le changer à la connexion.</p></div></div>` : "";
-  return banner + `<div class="row" style="justify-content:space-between;margin-bottom:16px"><p class="hint" style="margin:0;max-width:640px">${T.members.length} membre(s). Les adjoints voient uniquement leur tableau de bord, leur profil, la messagerie et les sections autorisées.</p>
-      ${T.showCreate ? "" : `<button class="btn btn-d" type="button" data-act="team-new">+ Ajouter un membre</button>`}</div>
-    ${T.showCreate ? createForm() : ""}<div class="list" style="margin-top:16px">${list}</div>`;
+  const banner = resets.length ? `<div class="banner banner--warn">${icon("key")}<div><b>${resets.length} demande(s) de mot de passe oublié.</b> ${resets.map((r) => `<button class="btn btn-sm" type="button" data-act="member-pass" data-uid="${esc(r.user_id)}">${esc(fullName(DIR[r.user_id]))}, ${esc(fmtDate(r.created_at))}</button>`).join(" ")}<p class="hint" style="margin:6px 0 0">Vérifiez l’identité de la personne, puis attribuez-lui un mot de passe provisoire : elle devra le changer à la connexion.</p></div></div>` : "";
+  return banner + `<div class="listhead"><p class="hint">${T.members.length} membre(s). Cliquez sur un membre pour voir sa fiche. Les adjoints voient uniquement leur tableau de bord, leur profil, la messagerie et les sections autorisées.</p>
+      <button class="btn btn-d" type="button" data-act="team-new">${icon("plus", 18)} Ajouter un membre</button></div>
+    <div class="mlist">${list}</div>`;
 }
 
 /* ------------------------------ actions ------------------------------ */
@@ -139,58 +187,67 @@ const formPerms = (form) => Array.from(form.querySelectorAll('input[name="perm"]
 
 export async function onClick(act, b) {
   switch (act) {
-    case "team-new": T.showCreate = true; hooks.renderView(); document.querySelector("#team-create input")?.focus(); return true;
-    case "team-cancel": T.showCreate = false; hooks.renderView(); return true;
-    case "gen-pass": { const f = b.closest("form").querySelector('[name="password"]'); f.value = genPassword(); f.type = "text"; return true; }
-    case "member-edit": T.editing = T.editing === b.dataset.uid ? null : b.dataset.uid; T.pwFor = null; hooks.renderView(); return true;
-    case "member-pass": T.pwFor = b.dataset.uid; hooks.renderView(); return true;
-    case "reset-help": T.editing = b.dataset.uid; T.pwFor = b.dataset.uid; hooks.renderView(); document.querySelector("#member-form")?.scrollIntoView({ behavior: "smooth", block: "center" }); return true;
-    case "member-pass-save": {
-      const pw = b.closest("form").querySelector('[name="new_password"]').value;
-      try { await invoke({ action: "set_password", user_id: b.dataset.uid, password: pw }); T.pwFor = null; hooks.renderView(); toast("Mot de passe provisoire défini. Communiquez-le de façon sûre : il devra être changé à la connexion."); await loadTeam(); hooks.renderView(); }
-      catch (e) { toast(e.message, true); }
-      return true;
-    }
+    case "photo-menu": photoMenu(); return true;
+    case "photo-view": photoView(); return true;
+    case "pf-edit": profileField(b.dataset.f); return true;
+    case "pf-password": passwordModal(); return true;
+    case "team-new": memberEdit(null); return true;
+    case "gen-pass": { const f = b.closest(".mdl__body, form").querySelector('[name="password"]'); f.value = genPassword(); f.type = "text"; return true; }
+    case "member-open": memberView(b.dataset.uid); return true;
+    case "member-edit": memberEdit(b.dataset.uid); return true;
+    case "member-pass": memberPass(b.dataset.uid); return true;
     case "member-del": {
       const m = T.members.find((x) => x.user_id === b.dataset.uid);
-      if (!confirm(`Supprimer définitivement le compte de ${fullName(m)} ? Ses messages resteront visibles sans nom.`)) return true;
-      try { await invoke({ action: "delete", user_id: b.dataset.uid }); T.editing = null; await loadTeam(); hooks.renderView(); toast("Compte supprimé."); }
+      if (!(await confirmDialog({ title: `Supprimer le compte de ${fullName(m)} ?`, text: "La personne ne pourra plus se connecter. Ses messages restent visibles sans nom. Cette action est définitive.", ok: "Supprimer le compte", danger: true }))) return true;
+      try { await invoke({ action: "delete", user_id: b.dataset.uid }); closeModal(); await loadTeam(); hooks.renderView(); toast("Compte supprimé."); }
       catch (e) { toast(e.message, true); }
       return true;
     }
-    case "avatar-clear": await saveMe({ avatar_url: null }); return true;
+    case "avatar-clear": {
+      if (!(await confirmDialog({ title: "Supprimer votre photo de profil ?", text: "Vos initiales s’afficheront à la place.", ok: "Supprimer", danger: true }))) return true;
+      if (await saveMe({ avatar_url: null }, "Photo supprimée.")) closeModal();
+      return true;
+    }
   }
   return false;
 }
 
-async function saveMe(patch) {
+async function saveMe(patch, msg) {
   const { error } = await S.sb.from("staff").update(patch).eq("user_id", S.user.id);
   if (error) { toast("Enregistrement impossible : " + error.message, true); return false; }
-  await refreshMe(); await loadTeam(); hooks.renderShell(); toast("Profil enregistré.");
+  await refreshMe(); await loadTeam(); hooks.renderShell(); toast(msg || "Profil enregistré.");
   return true;
 }
 
 export async function onSubmit(form) {
-  if (!["profile-form", "password-form", "team-create", "member-form"].includes(form.id)) return false;
+  if (!["pf-form", "password-form", "team-create", "member-form", "member-pass-form"].includes(form.id)) return false;
   if (!form.checkValidity()) { form.reportValidity(); return true; }
   const v = (n) => (form.elements[n] ? form.elements[n].value.trim() : "");
-  const btn = form.querySelector('[type="submit"]'); if (btn) btn.disabled = true;
+  const btn = document.querySelector(`[type="submit"][form="${form.id}"]`) || form.querySelector('[type="submit"]'); if (btn) btn.disabled = true;
   try {
-    if (form.id === "profile-form") {
-      if (await saveMe({ first_name: v("first_name"), last_name: v("last_name"), phone: v("phone") || null, job_title: v("job_title") || null, bio: v("bio") || null })) logActivity("profile.update", fullName(S.me));
+    if (form.id === "pf-form") {
+      const f = form.dataset.f;
+      const patch = f === "name" ? { first_name: v("first_name"), last_name: v("last_name") } : { [f]: v(f) || null };
+      if (await saveMe(patch)) { logActivity("profile.update", fullName(S.me)); closeModal(); }
+    }
+    if (form.id === "member-pass-form") {
+      if (v("password").length < 8) return toast("8 caractères minimum.", true), true;
+      await invoke({ action: "set_password", user_id: form.dataset.uid, password: v("password") });
+      closeModal(); toast("Mot de passe provisoire défini. Communiquez-le de façon sûre : il devra être changé à la connexion.");
+      await loadTeam(); hooks.renderView();
     }
     if (form.id === "password-form") {
       if (v("password").length < 8) return toast("8 caractères minimum.", true), true;
       if (v("password") !== v("confirm")) return toast("Les deux mots de passe ne correspondent pas.", true), true;
       const { error } = await S.sb.auth.updateUser({ password: v("password") });
       if (error) toast("Changement impossible : " + error.message, true);
-      else { form.reset(); toast("Mot de passe changé."); logActivity("profile.password", fullName(S.me)); if (S.me.must_change_password) await S.sb.from("staff").update({ must_change_password: false }).eq("user_id", S.user.id); }
+      else { closeModal(); toast("Mot de passe changé."); logActivity("profile.password", fullName(S.me)); if (S.me.must_change_password) await S.sb.from("staff").update({ must_change_password: false }).eq("user_id", S.user.id); }
     }
     if (form.id === "team-create") {
       const role = v("role");
       await invoke({ action: "create", first_name: v("first_name"), last_name: v("last_name"), email: v("email"), username: v("username").toLowerCase(),
         phone: v("phone"), job_title: v("job_title"), role, permissions: role === "admin" ? ["content", "requests"] : formPerms(form), password: v("password") });
-      T.showCreate = false; await loadTeam(); hooks.renderView(); toast("Compte créé pour " + v("first_name") + ".");
+      closeModal(); await loadTeam(); hooks.renderView(); toast("Compte créé pour " + v("first_name") + ".");
     }
     if (form.id === "member-form") {
       const role = v("role");
@@ -199,7 +256,7 @@ export async function onSubmit(form) {
       if (form.elements.active && !form.elements.active.disabled) patch.active = form.elements.active.checked;
       const { error } = await S.sb.from("staff").update(patch).eq("user_id", form.dataset.uid);
       if (error) toast("Enregistrement impossible : " + (/unique/i.test(error.message) ? "identifiant déjà utilisé." : error.message), true);
-      else { logActivity("team.update", `${patch.first_name} ${patch.last_name} (@${patch.username || ""})`, { user_id: form.dataset.uid }); if (form.dataset.uid === S.user.id) await refreshMe(); T.editing = null; await loadTeam(); hooks.renderShell(); toast("Membre mis à jour."); }
+      else { logActivity("team.update", `${patch.first_name} ${patch.last_name} (@${patch.username || ""})`, { user_id: form.dataset.uid }); if (form.dataset.uid === S.user.id) await refreshMe(); await loadTeam(); hooks.renderShell(); memberView(form.dataset.uid); toast("Membre mis à jour."); }
     }
   } catch (e) { toast(e.message, true); }
   finally { if (btn && document.body.contains(btn)) btn.disabled = false; }
@@ -212,7 +269,7 @@ export async function onChange(el) {
     return true;
   }
   if (el.dataset.avatar && el.files[0]) {
-    try { toast("Envoi de la photo…"); const url = await storeImage(el.files[0], "avatar", "avatars/" + S.user.id); await saveMe({ avatar_url: url }); }
+    try { toast("Envoi de la photo…"); const url = await storeImage(el.files[0], "avatar", "avatars/" + S.user.id); if (await saveMe({ avatar_url: url }, "Photo de profil mise à jour.")) closeModal(); }
     catch (e) { toast(e.message, true); }
     return true;
   }

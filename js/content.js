@@ -1,6 +1,6 @@
 /* Contenu par défaut, modifiable via /admin (ou en remplaçant ce fichier par un export de l’admin) — voir DOCUMENTATION.md */
 window.SPARK_DEFAULT_CONTENT = {
-  "version": 2,
+  "version": 3,
   "settings": {
     "logoWide": "assets/img/logo-wide.png",
     "logoIcon": "assets/img/logo-icon.png",
@@ -15,32 +15,15 @@ window.SPARK_DEFAULT_CONTENT = {
       "ln": "[Adresse ekoyebisama]"
     },
     "hours": {
-      "fr": "Lun – Ven · 08:00 – 17:00 (exemple)",
-      "en": "Mon – Fri · 08:00 – 17:00 (example)",
-      "es": "Lun – Vie · 08:00 – 17:00 (ejemplo)",
-      "sw": "Jtt – Ijm · 08:00 – 17:00 (mfano)",
-      "pt": "Seg – Sex · 08:00 – 17:00 (exemplo)",
-      "ln": "Mok. 1 – Mok. 5 · 08:00 – 17:00 (ndakisa)"
+      "fr": "Lun – Ven, 08:00 – 17:00 (exemple)",
+      "en": "Mon – Fri, 08:00 – 17:00 (example)",
+      "es": "Lun – Vie, 08:00 – 17:00 (ejemplo)",
+      "sw": "Jtt – Ijm, 08:00 – 17:00 (mfano)",
+      "pt": "Seg – Sex, 08:00 – 17:00 (exemplo)",
+      "ln": "Mok. 1 – Mok. 5, 08:00 – 17:00 (ndakisa)"
     },
-    "socials": [
-      {
-        "label": "LinkedIn",
-        "url": ""
-      },
-      {
-        "label": "Facebook",
-        "url": ""
-      },
-      {
-        "label": "Instagram",
-        "url": ""
-      },
-      {
-        "label": "YouTube",
-        "url": ""
-      }
-    ],
-    "whatsapp": ""
+    "whatsapp": "",
+    "social": {}
   },
   "services": [
     {
@@ -803,7 +786,7 @@ window.SPARK_DEFAULT_CONTENT = {
       "id": "p1",
       "cat": "web",
       "theme": 0,
-      "stack": "Next.js · Tailwind CSS",
+      "stack": "Next.js, Tailwind CSS",
       "image": "",
       "visible": true,
       "i18n": {
@@ -843,7 +826,7 @@ window.SPARK_DEFAULT_CONTENT = {
       "id": "p2",
       "cat": "web",
       "theme": 1,
-      "stack": "Next.js · Headless CMS",
+      "stack": "Next.js, Headless CMS",
       "image": "",
       "visible": true,
       "i18n": {
@@ -883,7 +866,7 @@ window.SPARK_DEFAULT_CONTENT = {
       "id": "p3",
       "cat": "app",
       "theme": 2,
-      "stack": "React Native · Node.js",
+      "stack": "React Native, Node.js",
       "image": "",
       "visible": true,
       "i18n": {
@@ -923,7 +906,7 @@ window.SPARK_DEFAULT_CONTENT = {
       "id": "p4",
       "cat": "app",
       "theme": 0,
-      "stack": "React · PostgreSQL",
+      "stack": "React, PostgreSQL",
       "image": "",
       "visible": true,
       "i18n": {
@@ -963,7 +946,7 @@ window.SPARK_DEFAULT_CONTENT = {
       "id": "p5",
       "cat": "digit",
       "theme": 1,
-      "stack": "Web forms · PostgreSQL",
+      "stack": "Web forms, PostgreSQL",
       "image": "",
       "visible": true,
       "i18n": {
@@ -1003,7 +986,7 @@ window.SPARK_DEFAULT_CONTENT = {
       "id": "p6",
       "cat": "digit",
       "theme": 2,
-      "stack": "PWA · Offline sync",
+      "stack": "PWA, Offline sync",
       "image": "",
       "visible": true,
       "i18n": {
@@ -1043,7 +1026,7 @@ window.SPARK_DEFAULT_CONTENT = {
       "id": "p7",
       "cat": "auto",
       "theme": 0,
-      "stack": "n8n · REST API",
+      "stack": "n8n, REST API",
       "image": "",
       "visible": true,
       "i18n": {
@@ -1083,7 +1066,7 @@ window.SPARK_DEFAULT_CONTENT = {
       "id": "p8",
       "cat": "auto",
       "theme": 1,
-      "stack": "Python · Dashboards",
+      "stack": "Python, Dashboards",
       "image": "",
       "visible": true,
       "i18n": {

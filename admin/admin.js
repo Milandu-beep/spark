@@ -14,30 +14,14 @@ import {
   C, LANGS, I18N, Store, S, A, hooks, isDemo, isAdmin, can,
   esc, getP, setP, uniqueId, previewUrl, blankLangs, fmtDate, fullName, avatar,
   toast, markDirty, updateState, storeImage, icon, skeleton, DIR, nameOf, logActivity, ACTION_LABELS,
-  field, select, check, colorField, imgField, langBar, langBox
+  readP, writeP, EDIT, MODAL, closeModal, modalOpen, confirmDialog
 } from "./core.js";
+import * as Content from "./content.js";
 import * as Team from "./team.js";
 import * as Chat from "./chat.js";
 
 const ROOT = document.getElementById("admin");
 const RECOVERY_IN_URL = /type=recovery/.test(location.hash + location.search);
-
-const CAT_OPTS = Object.entries(I18N.fr.prd.catsLong);
-const WCAT_OPTS = Object.entries(I18N.fr.work.cats);
-const THEME_OPTS = [["0", "Sombre"], ["1", "Clair"], ["2", "Jaune"]];
-const ICONS = [
-  ["Écran (site web)", "M3 4h18v12H3z M8 20h8 M12 16v4"],
-  ["Fenêtre (application web)", "M3 3h18v18H3z M3 9h18 M9 21V9"],
-  ["Téléphone (mobile)", "M7 2h10v20H7z M11 18h2"],
-  ["Document (digitalisation)", "M14 2H6v20h12V6z M14 2v4h4 M9 13h6 M9 17h4"],
-  ["Flèche circulaire (automatisation)", "M21 12a9 9 0 1 1-3-6.7 M21 3v6h-6"],
-  ["Blocs (sur mesure)", "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M16.5 13v7 M13 16.5h7"],
-  ["Bulle (conseil)", "M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"],
-  ["Courbe (visibilité)", "M3 17l6-6 4 4 8-8 M15 7h6v6"],
-  ["Bouclier (sécurité)", "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"],
-  ["Base de données", "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"],
-  ["Formation (chapeau)", "M2 9l10-5 10 5-10 5z M6 11v5c3 2 9 2 12 0v-5"]
-];
 
 /* Menu : [id, libellé, groupe, icône, condition d’accès] */
 const TABS = [
@@ -280,8 +264,8 @@ function renderView() {
   const v = document.getElementById("view");
   if (!v) return;
   const views = {
-    dash: viewDash, general: viewGeneral, products: () => viewList("products"), projects: () => viewList("projects"),
-    services: () => viewList("services"), faq: () => viewList("faq"), about: viewAbout, requests: viewRequests, history: viewHistory,
+    dash: viewDash, general: Content.viewGeneral, products: () => Content.viewList("products"), projects: () => Content.viewList("projects"),
+    services: () => Content.viewList("services"), faq: () => Content.viewList("faq"), about: Content.viewAbout, requests: viewRequests, history: viewHistory,
     team: Team.viewTeam, profile: Team.viewProfile, chat: Chat.viewChat, journal: viewJournal
   };
   if (CONTENT_VIEWS.includes(A.view) && !A.draft) { v.innerHTML = skeleton("list", 4); return; }
@@ -299,13 +283,13 @@ hooks.refreshBadges = refreshBadges;
 const ITEM_RE = /^(products|projects|services|faq|about\.values)\.(\d+)\./;
 /* Note l’auteur et la date sur l’élément modifié (produit, réalisation, réglages…). */
 function touch(path) {
+  if (path.startsWith("@.")) return;
   const stamp = { _by: S.user ? S.user.id : null, _at: new Date().toISOString() };
   const m = path.match(ITEM_RE);
   if (m) { const item = getP(A.draft, m[1])[Number(m[2])]; if (item) Object.assign(item, stamp); return; }
   if (path.startsWith("settings.")) Object.assign(A.draft.settings, stamp);
   else if (path.startsWith("about.")) Object.assign(A.draft.about, stamp);
 }
-const byLine = (x) => (x && x._at ? `<span class="byline">Modifié${x._by ? " par " + esc(nameOf(x._by)) : ""} · ${esc(fmtDate(x._at))}</span>` : "");
 
 /* Résumé lisible de ce qui change entre la dernière publication et le brouillon. */
 function changesSummary() {
@@ -357,121 +341,6 @@ function viewDash() {
       </ul></div>`;
   }
   return hello + `<div class="stats">${tiles.join("")}</div>` + checklist;
-}
-
-function viewGeneral() {
-  const s = A.draft.settings, L = A.editLang;
-  return `<p class="byline-top">${byLine(s)}</p>
-    <div class="card"><h2>Identité visuelle</h2><p class="sub">Logos affichés dans l’en-tête, le pied de page et les visuels.</p><div class="sect">
-      ${imgField("settings.logoWide", "Logo principal (horizontal)", "PNG sur fond noir ou transparent, environ 500×180 px.", "logo")}
-      ${imgField("settings.logoIcon", "Icône de marque (carrée)", "PNG carré, 256×256 px minimum.", "logo")}
-      ${imgField("settings.heroImage", "Image d’accueil (facultative)", "Remplace l’illustration du haut de la page d’accueil. Format 4:3, 1600×1200 px. Laissez vide pour garder l’illustration.", "photo")}
-    </div></div>
-    <div class="card"><h2>Coordonnées</h2><p class="sub">Affichées sur la page Contact et dans le pied de page.</p><div class="sect">
-      <div class="grid3">${field("settings.email", "Adresse e-mail", { type: "email" })}${field("settings.phone", "Téléphone", { type: "tel" })}${field("settings.whatsapp", "WhatsApp (facultatif)", { type: "tel", ph: "+243 …", hint: "Numéro au format international ; crée un lien direct." })}</div>
-      ${check("settings.demoContact", "Afficher le badge « Coordonnées fictives — maquette »", s.demoContact !== false)}
-      <div class="box-lang">${langBar(null)}<p>Adresse et horaires · ${esc((LANGS.find((x) => x.code === L) || {}).label)}</p>
-        ${field("settings.address." + L, "Adresse")}${field("settings.hours." + L, "Horaires")}</div>
-    </div></div>
-    <div class="card"><h2>Réseaux sociaux</h2><p class="sub">Sans adresse, le bouton affiche « lien de démonstration ».</p><div class="sect">
-      ${(s.socials || []).map((so, i) => `<div class="row" style="align-items:flex-end">
-        <div style="flex:1 1 160px">${field(`settings.socials.${i}.label`, "Nom")}</div>
-        <div style="flex:3 1 280px">${field(`settings.socials.${i}.url`, "Adresse (https://…)", { type: "url", ph: "https://" })}</div>
-        <button class="btn btn-danger" type="button" data-act="del-social" data-i="${i}">Supprimer</button></div>`).join("")}
-      <div><button class="btn" type="button" data-act="add-social">+ Ajouter un réseau</button></div>
-    </div></div>`;
-}
-
-function viewAbout() {
-  return `<p class="byline-top">${byLine(A.draft.about)}</p>
-    <div class="card"><h2>Textes de la page</h2><p class="sub">Titre, histoire, mission, vision, approche de l’innovation et ambitions.</p><div class="sect">
-      ${langBox("about", A.draft.about.i18n, [["title", "Titre de la page", "text"], ["story", "Raison d’être (phrase d’accroche)", "textarea"], ["story2", "Raison d’être (suite)", "textarea"], ["mission", "Mission", "textarea"], ["vision", "Vision", "textarea"], ["innov", "Approche de l’innovation", "textarea"], ["ambs", "Ambitions (une par ligne)", "lines"]])}
-    </div></div>
-    <div class="card"><div class="row" style="justify-content:space-between"><div><h2>Valeurs</h2><p class="sub">Cartes affichées dans la section « Nos valeurs ».</p></div><button class="btn btn-d" type="button" data-act="add" data-coll="about.values">+ Ajouter une valeur</button></div>
-      <div class="list" style="margin-top:16px">${A.draft.about.values.map((x, i) => itemCard("about.values", x, i)).join("") || `<p class="empty">Aucune valeur.</p>`}</div></div>`;
-}
-
-const LIST_META = {
-  products: { add: "Ajouter un produit", hint: "L’ordre ci-dessous est celui du site. Un nouvel élément est masqué jusqu’à ce que vous cochiez « Visible »." },
-  projects: { add: "Ajouter une réalisation", hint: "Ajoutez une image réelle pour remplacer le visuel généré. Décochez « démonstration » pour un projet réel." },
-  services: { add: "Ajouter un service", hint: "Les services alimentent la page d’accueil, la page Services, le formulaire de devis et le pied de page." },
-  faq: { add: "Ajouter une question", hint: "Questions fréquentes de la page Services. La première est ouverte par défaut." }
-};
-
-function viewList(coll) {
-  const m = LIST_META[coll], arr = getP(A.draft, coll);
-  return `<div class="row" style="justify-content:space-between;margin-bottom:16px"><p class="hint" style="margin:0;max-width:640px">${esc(m.hint)}</p><button class="btn btn-d" type="button" data-act="add" data-coll="${coll}">+ ${esc(m.add)}</button></div>
-    <div class="list">${arr.length ? arr.map((x, i) => itemCard(coll, x, i)).join("") : `<p class="empty">Aucun élément.</p>`}</div>`;
-}
-
-function itemCard(coll, x, i) {
-  const open = A.open[coll] === i;
-  const fr = (x.i18n && x.i18n.fr) || {};
-  const len = getP(A.draft, coll).length;
-  const title = coll === "products" ? x.name : coll === "faq" ? fr.q : fr.t || x.id;
-  const sub = coll === "products" ? (I18N.fr.prd.catsLong[x.cat] || x.cat) : coll === "projects" ? (I18N.fr.work.cats[x.cat] || x.cat) + " · " + (fr.s || "") : coll === "faq" ? fr.a : fr.d || "";
-  const img = previewUrl(coll === "products" ? x.logo || x.image : x.image);
-  let thumb;
-  if (coll === "services") thumb = `<span class="item__thumb" style="background:#111"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFC928" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${esc(x.icon)}"/></svg></span>`;
-  else if (coll === "faq" || coll === "about.values") thumb = `<span class="item__thumb" style="background:#111;color:#FFC928">${coll === "faq" ? "?" : String(i + 1).padStart(2, "0")}</span>`;
-  else thumb = `<span class="item__thumb" style="background:${esc(x.color || "#E7E7E1")}">${img ? `<img src="${esc(img)}" alt="">` : coll === "products" ? esc(x.mono) : ""}</span>`;
-  const form = coll === "products" ? productForm(x, i) : coll === "projects" ? projectForm(x, i) : coll === "services" ? serviceForm(x, i) : coll === "faq" ? faqForm(x, i) : valueForm(x, i);
-  return `<div class="item${open ? " open" : ""}"><div class="item__head">${thumb}
-      <div class="item__title"><b>${esc(title || "(sans titre)")}</b><span>${esc(sub || "")}</span>${byLine(x)}</div>
-      ${x.visible === false ? `<span class="pill pill--off">Masqué</span>` : ""}${(coll === "products" || coll === "projects") && x.demo !== false ? `<span class="pill">Démo</span>` : ""}
-      <button class="btn btn-ic" type="button" data-act="move" data-coll="${coll}" data-i="${i}" data-d="-1" aria-label="Monter"${i === 0 ? " disabled" : ""}>↑</button>
-      <button class="btn btn-ic" type="button" data-act="move" data-coll="${coll}" data-i="${i}" data-d="1" aria-label="Descendre"${i === len - 1 ? " disabled" : ""}>↓</button>
-      <button class="btn btn-sm${open ? " btn-d" : ""}" type="button" data-act="toggle" data-coll="${coll}" data-i="${i}" aria-expanded="${open}">${open ? "Fermer" : "Modifier"}</button>
-      <button class="btn btn-sm btn-danger" type="button" data-act="del" data-coll="${coll}" data-i="${i}">Supprimer</button>
-    </div>${open ? `<div class="item__body">${form}</div>` : ""}</div>`;
-}
-
-function productForm(p, i) {
-  const b = `products.${i}`;
-  return `<div class="grid3">
-      ${field(b + ".name", "Nom du produit")}
-      ${field(b + ".mono", "Monogramme", { max: 3, hint: "2 lettres, affichées sans logo." })}
-      ${colorField(b + ".color", "Couleur du produit", p.color)}
-      ${select(b + ".cat", "Catégorie", p.cat, CAT_OPTS)}
-      ${field(b + ".id", "Identifiant (lien)", { slug: true, coll: "products", index: i, hint: "produits.html#" + p.id })}
-    </div>
-    <div class="row">${check(b + ".visible", "Visible sur le site", p.visible !== false)}${check(b + ".demo", "Badge « Concept · démo » et tarif fictif", p.demo !== false)}</div>
-    ${imgField(b + ".logo", "Logo du produit (remplace le monogramme)", "Carré, 256×256 px minimum.", "logo")}
-    ${imgField(b + ".image", "Visuel du produit", "Capture d’écran ou visuel 16:10, 1600×1000 px conseillé. Affiché sur les cartes et la fiche.", "photo")}
-    ${langBox(b, p.i18n, [["tag", "Accroche", "textarea"], ["ben", "Avantages (un par ligne)", "lines"], ["feat", "Fonctionnalités (une par ligne)", "lines"], ["price", "Prix affiché (ex. 19 $ ou Sur devis)", "text"], ["per", "Période (ex. / mois)", "text"], ["plan", "Modalités d’abonnement", "textarea"]])}`;
-}
-function projectForm(p, i) {
-  const b = `projects.${i}`;
-  return `<div class="grid3">
-      ${select(b + ".cat", "Catégorie", p.cat, WCAT_OPTS)}
-      ${select(b + ".theme", "Style du visuel généré", String(p.theme || 0), THEME_OPTS, "Utilisé quand il n’y a pas d’image.")}
-      ${field(b + ".stack", "Technologies")}
-      ${field(b + ".id", "Identifiant (lien)", { slug: true, coll: "projects", index: i, hint: "realisations.html#" + p.id })}
-    </div>
-    <div class="row">${check(b + ".visible", "Visible sur le site", p.visible !== false)}${check(b + ".demo", "Badge « Exemple de démonstration »", p.demo !== false)}</div>
-    ${imgField(b + ".image", "Image du projet", "Capture 16:10, 1600×1000 px conseillé.", "photo")}
-    ${langBox(b, p.i18n, [["t", "Titre", "text"], ["s", "Secteur", "text"], ["d", "Description", "textarea"]])}`;
-}
-function serviceForm(s, i) {
-  const b = `services.${i}`;
-  const known = ICONS.some((x) => x[1] === s.icon);
-  return `<div class="grid2">
-      ${select(b + ".icon", "Pictogramme", known ? s.icon : "", (known ? [] : [["", "Personnalisé"]]).concat(ICONS.map(([l, d]) => [d, l])))}
-      ${field(b + ".icon", "Tracé SVG personnalisé (avancé)", { hint: "Attribut « d » d’une icône 24×24 (style Lucide)." })}
-      ${field(b + ".id", "Identifiant (lien)", { slug: true, coll: "services", index: i, hint: "services.html#svc-" + s.id })}
-    </div>
-    <div class="row">${check(b + ".visible", "Visible sur le site", s.visible !== false)}</div>
-    ${langBox(b, s.i18n, [["t", "Titre", "text"], ["d", "Description courte", "textarea"], ["x", "Détail (page Services)", "textarea"]])}`;
-}
-function faqForm(f, i) {
-  const b = `faq.${i}`;
-  return `<div class="row">${check(b + ".visible", "Visible sur le site", f.visible !== false)}</div>
-    ${langBox(b, f.i18n, [["q", "Question", "text"], ["a", "Réponse", "textarea"]])}`;
-}
-function valueForm(v, i) {
-  const b = `about.values.${i}`;
-  return `<div class="row">${check(b + ".visible", "Visible sur le site", v.visible !== false)}</div>
-    ${langBox(b, v.i18n, [["t", "Valeur", "text"], ["d", "Description", "textarea"]])}`;
 }
 
 function viewRequests() {
@@ -568,14 +437,22 @@ async function handleUpload(input) {
   try {
     const url = await storeImage(file, input.dataset.kind, path.split(".")[0]);
     if (!S.sb && url.length > 800000) toast("Image volumineuse : en mode démo, le stockage du navigateur est limité (environ 5 Mo au total).");
-    setP(A.draft, path, url);
+    writeP(path, url);
+    if (path.startsWith("@.")) { refreshImg(path, url); toast("Image chargée. Cliquez sur « Appliquer » pour la garder."); return; }
     touch(path);
     markDirty(); renderView();
     const m = path.match(ITEM_RE);
     const label = m ? (TABS.find((t) => t[0] === m[1])?.[1] || m[1]) + " › " + (getP(A.draft, m[1])[Number(m[2])].name || getP(A.draft, m[1])[Number(m[2])].i18n?.fr?.t || "") : "Général";
     logActivity("image.upload", label, { path, url: S.sb ? url : null });
     toast("Image mise à jour. N’oubliez pas de " + (S.sb ? "publier." : "enregistrer."));
-  } catch (e) { toast(e.message, true); renderView(); }
+  } catch (e) { toast(e.message, true); if (path.startsWith("@.")) refreshImg(path, readP(path)); else renderView(); }
+}
+function refreshImg(path, v) {
+  const pv = document.querySelector(`[data-pv="${CSS.escape(path)}"]`);
+  const u = previewUrl(v);
+  if (pv) pv.innerHTML = u ? `<img src="${esc(u)}" alt="">` : "Aucune image";
+  const inp = document.querySelector(`input[data-img][data-bind="${CSS.escape(path)}"]`);
+  if (inp) inp.value = v && !String(v).startsWith("data:") ? v : "";
 }
 
 async function save() {
@@ -608,32 +485,20 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 
-function addItem(coll) {
-  const arr = getP(A.draft, coll);
-  const stamp = { _by: S.user ? S.user.id : null, _at: new Date().toISOString() };
-  if (coll === "products") arr.push(Object.assign({ id: uniqueId(coll, "nouveau-produit"), name: "Nouveau produit", mono: "Np", color: "#1F4E79", cat: "saas", logo: "", image: "", visible: false, demo: true, i18n: blankLangs({ tag: "", ben: [], feat: [], plan: "", price: "", per: "" }) }, stamp));
-  if (coll === "projects") arr.push(Object.assign({ id: uniqueId(coll, "nouveau-projet"), cat: "web", theme: 0, stack: "", image: "", visible: false, demo: false, i18n: blankLangs({ t: "Nouveau projet", s: "", d: "" }) }, stamp));
-  if (coll === "services") arr.push(Object.assign({ id: uniqueId(coll, "nouveau-service"), icon: ICONS[0][1], visible: false, i18n: blankLangs({ t: "Nouveau service", d: "", x: "" }) }, stamp));
-  if (coll === "faq") arr.push(Object.assign({ id: uniqueId(coll, "question"), visible: false, i18n: blankLangs({ q: "Nouvelle question", a: "" }) }, stamp));
-  if (coll === "about.values") arr.push(Object.assign({ id: uniqueId(coll, "valeur"), visible: false, i18n: blankLangs({ t: "Nouvelle valeur", d: "" }) }, stamp));
-  A.open[coll] = arr.length - 1;
-  A.editLang = "fr";
-  markDirty(); renderShell();
-  document.querySelectorAll(".item.open").forEach((el, i, all) => { if (i === all.length - 1) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
-}
-
 /* ------------------------------ événements ------------------------------ */
 function go(view) {
-  if (A.dirty && CONTENT_VIEWS.includes(A.view) && !CONTENT_VIEWS.includes(view) && !confirm("Des modifications ne sont pas encore publiées. Changer de section quand même ? (elles restent en brouillon tant que la page est ouverte)")) return;
+  if (modalOpen()) closeModal();
   A.view = view; UI.navOpen = false;
   if (view === "journal") UI.journal = null;
   renderShell(); window.scrollTo(0, 0);
 }
 
-ROOT.addEventListener("click", async (e) => {
+async function onClick(e) {
   const b = e.target.closest("[data-act]");
   if (!b || b.disabled) return;
   const act = b.dataset.act, coll = b.dataset.coll, i = Number(b.dataset.i);
+  if (act === "modal-close") { closeModal(); return; }
+  if (await Content.onClick(act, b)) return;
   if (await Team.onClick(act, b)) return;
   if (!isDemo() && await Chat.onClick(act, b)) return;
   switch (act) {
@@ -644,30 +509,21 @@ ROOT.addEventListener("click", async (e) => {
     case "auth-mode": renderAuth(null, b.dataset.mode); break;
     case "pw-toggle": { const inp = b.parentElement.querySelector("input"); inp.type = inp.type === "password" ? "text" : "password"; break; }
     case "save": save(); break;
-    case "logout":
-      if (A.dirty && !confirm("Des modifications ne sont pas publiées. Se déconnecter quand même ?")) return;
+    case "logout": {
+      const ok = await confirmDialog({ title: "Voulez-vous vraiment vous déconnecter ?", text: A.dirty ? "Des modifications ne sont pas encore publiées : elles seront perdues." : "Vous devrez saisir à nouveau votre identifiant et votre mot de passe.", ok: "Se déconnecter", danger: A.dirty });
+      if (!ok) return;
       A.dirty = false; S.user = null; await S.sb.auth.signOut(); location.replace(location.pathname); break;
-    case "lang": A.editLang = b.dataset.l; renderView(); break;
-    case "toggle": A.open[coll] = A.open[coll] === i ? null : i; renderView(); break;
-    case "add": addItem(coll); break;
-    case "move": {
-      const arr = getP(A.draft, coll), j = i + Number(b.dataset.d);
-      if (j < 0 || j >= arr.length) return;
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-      if (A.open[coll] === i) A.open[coll] = j; else if (A.open[coll] === j) A.open[coll] = i;
-      markDirty(); renderView(); break;
     }
-    case "del":
-      if (!confirm("Supprimer cet élément ? (définitif après " + (S.sb ? "publication" : "enregistrement") + ")")) return;
-      getP(A.draft, coll).splice(i, 1); A.open[coll] = null; markDirty(); renderShell(); break;
-    case "clear-img": setP(A.draft, b.dataset.path, ""); touch(b.dataset.path); markDirty(); renderView(); break;
-    case "add-social": A.draft.settings.socials = (A.draft.settings.socials || []).concat([{ label: "", url: "" }]); touch("settings.socials"); markDirty(); renderView(); break;
-    case "del-social": A.draft.settings.socials.splice(i, 1); touch("settings.socials"); markDirty(); renderView(); break;
+    case "clear-img": {
+      const pth = b.dataset.path; writeP(pth, "");
+      if (pth.startsWith("@.")) { refreshImg(pth, ""); b.remove(); break; }
+      touch(pth); markDirty(); renderView(); break;
+    }
     case "reload-req": A.requests = null; renderView(); break;
     case "req-status": { const r = A.requests.find((x) => String(x.id) === b.dataset.id); updateRequest(b.dataset.id, { status: r && r.status === "done" ? "new" : "done" }); break; }
-    case "req-del": if (confirm("Supprimer cette demande ?")) updateRequest(b.dataset.id, null, true); break;
+    case "req-del": if (await confirmDialog({ title: "Supprimer cette demande ?", text: "Elle sera effacée définitivement.", ok: "Supprimer", danger: true })) updateRequest(b.dataset.id, null, true); break;
     case "restore": {
-      if (A.dirty && !confirm("Le brouillon actuel contient des modifications non publiées. Les remplacer par cette version ?")) return;
+      if (!(await confirmDialog({ title: "Restaurer cette version ?", text: A.dirty ? "Le brouillon contient des modifications non publiées : elles seront remplacées." : "Elle sera chargée dans le brouillon ; vous pourrez vérifier avant de publier.", ok: "Restaurer" }))) return;
       const { data, error } = await S.sb.from("site_content_history").select("data, published_at").eq("id", b.dataset.id).maybeSingle();
       if (error || !data) return toast("Version introuvable.", true);
       A.draft = Store.normalize(data.data); A.open = {}; markDirty();
@@ -678,21 +534,25 @@ ROOT.addEventListener("click", async (e) => {
     }
     case "export-json": download("content.json", JSON.stringify(A.draft, null, 2), "application/json"); break;
     case "export-js": download("content.js", "/* Contenu SPARK exporté depuis l’admin le " + new Date().toLocaleString("fr-FR") + " */\nwindow.SPARK_DEFAULT_CONTENT = " + JSON.stringify(A.draft, null, 2) + ";\n", "text/javascript"); break;
-    case "reset": if (confirm("Remplacer le brouillon par le contenu par défaut ?")) { A.draft = Store.normalize(null); A.open = {}; markDirty(); renderShell(); } break;
-    case "clear-local": if (confirm("Effacer le contenu et les demandes enregistrés dans ce navigateur ?")) { localStorage.removeItem(C.localContentKey); localStorage.removeItem(C.localRequestsKey); A.dirty = false; location.reload(); } break;
+    case "reset": if (await confirmDialog({ title: "Revenir au contenu par défaut ?", text: "Le brouillon sera remplacé par le contenu d’origine. Rien n’est publié tant que vous ne cliquez pas sur « Publier ».", ok: "Remplacer le brouillon", danger: true })) { A.draft = Store.normalize(null); A.open = {}; markDirty(); renderShell(); } break;
+    case "clear-local": if (await confirmDialog({ title: "Effacer les données de ce navigateur ?", text: "Le contenu et les demandes enregistrés ici seront supprimés.", ok: "Effacer", danger: true })) { localStorage.removeItem(C.localContentKey); localStorage.removeItem(C.localRequestsKey); A.dirty = false; location.reload(); } break;
   }
-});
+}
+ROOT.addEventListener("click", onClick);
+MODAL.addEventListener("click", onClick);
 
 function applyBind(el) {
+  if (el.dataset.bind.startsWith("@.") && !EDIT.obj) return;   // fenêtre déjà fermée
   let v;
   if (el.type === "checkbox") v = el.checked;
   else if (el.dataset.lines != null) v = el.value.split("\n").map((s) => s.trim()).filter(Boolean);
   else if (el.dataset.num != null) v = Number(el.value);
   else v = el.value;
   if (el.dataset.hex != null && !/^#[0-9a-f]{6}$/i.test(v)) return;
-  setP(A.draft, el.dataset.bind, v);
-  touch(el.dataset.bind);
-  markDirty();
+  const path = el.dataset.bind;
+  writeP(path, v);
+  if (path.startsWith("@.")) Content.noteManual(path);
+  else { touch(path); markDirty(); }
   if (el.dataset.img != null) {
     const pv = ROOT.querySelector(`[data-pv="${CSS.escape(el.dataset.bind)}"]`);
     const u = previewUrl(v);
@@ -700,13 +560,15 @@ function applyBind(el) {
   }
 }
 
-ROOT.addEventListener("input", (e) => {
+function onInput(e) {
   const el = e.target;
   if (!isDemo() && Chat.onInput(el)) return;
   if (!el.dataset || !el.dataset.bind || el.type === "checkbox" || el.tagName === "SELECT" || el.dataset.slug != null) return;
   applyBind(el);
-});
-ROOT.addEventListener("change", async (e) => {
+}
+ROOT.addEventListener("input", onInput);
+MODAL.addEventListener("input", onInput);
+async function onChange(e) {
   const el = e.target;
   if (el.dataset.welcomeAvatar != null && el.files[0]) {
     try {
@@ -727,9 +589,15 @@ ROOT.addEventListener("change", async (e) => {
     el.value = uniqueId(coll, el.value, Number(idx));
   }
   applyBind(el);
+  if (el.dataset.bind.startsWith("@.")) {
+    if (el.type === "color" || el.dataset.hex != null) el.closest(".color")?.querySelectorAll("input").forEach((x) => { if (x !== el) x.value = el.value; });
+    return;
+  }
   if (el.type === "checkbox" || el.tagName === "SELECT" || el.dataset.slug != null || el.type === "color" || el.dataset.hex != null) renderView();
-});
-ROOT.addEventListener("submit", async (e) => {
+}
+ROOT.addEventListener("change", onChange);
+MODAL.addEventListener("change", onChange);
+async function onSubmit(e) {
   const f = e.target;
   e.preventDefault();
   if (f.id === "login-form") return doLogin(f);
@@ -737,8 +605,11 @@ ROOT.addEventListener("submit", async (e) => {
   if (f.id === "setpw-form") return doSetPassword(f);
   if (await Team.onSubmit(f)) return;
   if (!isDemo()) await Chat.onSubmit(f);
-});
-ROOT.addEventListener("keydown", (e) => {
+}
+ROOT.addEventListener("submit", onSubmit);
+MODAL.addEventListener("submit", onSubmit);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && modalOpen()) { closeModal(); return; }
   if (e.key === "Escape" && UI.navOpen) { UI.navOpen = false; document.querySelector(".shell")?.classList.remove("nav-open"); return; }
   if (!isDemo()) Chat.onKeydown(e);
 });

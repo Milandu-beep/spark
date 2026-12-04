@@ -5,7 +5,7 @@
    - thème de discussion (partagé entre les membres, comme Messenger)
    - retirer un message pour tout le monde (les siens) ou pour soi
    ===================================================================== */
-import { S, A, esc, toast, fmtTime, fullName, avatar, isDemo, needSupabase, hooks, skeleton, icon } from "./core.js";
+import { S, A, esc, toast, fmtTime, fullName, avatar, isDemo, needSupabase, hooks, skeleton, icon, confirmDialog } from "./core.js";
 import { T, loadTeam, memberById } from "./team.js";
 
 export const THEMES = {
@@ -292,7 +292,7 @@ export async function onClick(act, b) {
     case "msg-menu": { const id = Number(b.dataset.id); CH.menuFor = CH.menuFor === id ? null : id; renderMsgs(true); return true; }
     case "msg-unsend": {
       const id = Number(b.dataset.id); CH.menuFor = null;
-      if (!confirm("Retirer ce message pour tout le monde ? Son texte sera effacé définitivement.")) { renderMsgs(true); return true; }
+      if (!(await confirmDialog({ title: "Retirer ce message pour tout le monde ?", text: "Son texte sera effacé définitivement.", ok: "Retirer", danger: true }))) { renderMsgs(true); return true; }
       const { error } = await S.sb.rpc("chat_unsend", { p_msg: id });
       if (error) { toast("Impossible de retirer le message : " + error.message, true); renderMsgs(true); return true; }
       onUpdated(Object.assign({}, CH.messages.find((x) => x.id === id), { body: "", deleted_at: new Date().toISOString() }));
