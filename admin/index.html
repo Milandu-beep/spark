@@ -15,9 +15,13 @@
   .splash i{width:34px;height:34px;border-radius:50%;border:3px solid #333;border-top-color:#FFC928;animation:sp .8s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
 </style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://ajyfzouegvsplhkdeyif.supabase.co" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
@@ -28,5 +32,15 @@
 <script src="../js/content.js"></script>
 <script src="../js/store.js"></script>
 <script type="module" src="admin.js"></script>
+<script>
+  /* Filet de sécurité : si l’espace n’a pas démarré au bout de 25 s (réseau lent, script bloqué),
+     on remplace le chargement par un message et un bouton, plutôt qu’une attente sans fin. */
+  setTimeout(function () {
+    var sp = document.querySelector("#admin .splash");
+    if (!sp) return;
+    sp.innerHTML = '<img src="../assets/img/logo-icon.png" alt=""><p style="max-width:320px;text-align:center;line-height:1.5;margin:0">Le chargement prend plus de temps que prévu. Vérifiez votre connexion internet puis réessayez.</p>' +
+      '<button type="button" onclick="location.reload()" style="font:600 15px system-ui,sans-serif;background:#FFC928;color:#111;border:0;border-radius:999px;padding:12px 26px;cursor:pointer">Réessayer</button>';
+  }, 25000);
+</script>
 </body>
 </html>

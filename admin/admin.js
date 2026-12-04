@@ -50,20 +50,47 @@ const allowed = (id) => { const t = TABS.find((x) => x[0] === id); return !!t &&
 const UI = { rail: localStorage.getItem("spark.admin.rail") === "1", navOpen: false, auth: "login", journal: null, history: null, published: null };
 
 /* ------------------------------ démarrage ------------------------------ */
+/* Bibliothèque Supabase : version figée (mise en cache longue durée par le navigateur),
+   avec CDN de secours si le premier ne répond pas (réseau mobile lent ou instable). */
+const SB_VERSION = "2.120.0";
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+function loadUmd(url) {
+  return new Promise((res, rej) => {
+    const sc = document.createElement("script");
+    sc.src = url; sc.async = true; sc.crossOrigin = "anonymous";
+    sc.onload = () => (window.supabase && window.supabase.createClient ? res(window.supabase) : rej(new Error("umd")));
+    sc.onerror = () => rej(new Error("umd"));
+    document.head.appendChild(sc);
+  });
+}
+async function loadSupabaseLib() {
+  const tries = [
+    () => import(`https://cdn.jsdelivr.net/npm/@supabase/supabase-js@${SB_VERSION}/+esm`),
+    () => import(`https://esm.sh/@supabase/supabase-js@${SB_VERSION}`),
+    () => loadUmd(`https://unpkg.com/@supabase/supabase-js@${SB_VERSION}/dist/umd/supabase.js`)
+  ];
+  for (const t of tries) {
+    try { const m = await withTimeout(t(), 9000); if (m && m.createClient) return m; } catch (e) { /* source suivante */ }
+  }
+  throw new Error("Supabase indisponible");
+}
+
 async function boot() {
   if (Store.hasSupabase()) {
     try {
-      const mod = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-      S.sb = mod.createClient(C.supabaseUrl, C.supabaseAnonKey);
+      const lib = await loadSupabaseLib();
+      S.sb = lib.createClient(C.supabaseUrl, C.supabaseAnonKey);
     } catch (e) {
-      return fatal("Impossible de charger la bibliothèque Supabase. Vérifiez votre connexion internet puis rechargez la page.");
+      return fatal("Impossible de charger la bibliothèque Supabase. Vérifiez votre connexion internet puis réessayez.");
     }
     let recovery = RECOVERY_IN_URL;
     S.sb.auth.onAuthStateChange((evt) => {
       if (evt === "PASSWORD_RECOVERY") { recovery = true; if (S.user || document.getElementById("login-form")) renderSetPassword("recovery"); }
       if (evt === "SIGNED_OUT" && S.user) location.reload();
     });
-    const { data } = await S.sb.auth.getSession();
+    let data;
+    try { ({ data } = await withTimeout(S.sb.auth.getSession(), 12000)); }
+    catch (e) { return fatal("La connexion au serveur ne répond pas. Vérifiez votre connexion internet puis réessayez."); }
     if (LINK_ERROR || RECOVERY_IN_URL) history.replaceState(null, "", location.pathname);   // retire les jetons de l’adresse
     if (!data.session && LINK_ERROR) return renderAuth(LINK_ERROR_MSG[LINK_ERROR] || LINK_ERROR_MSG.access_denied, "forgot");
     if (!data.session) return renderAuth(RECOVERY_IN_URL ? LINK_ERROR_MSG.otp_expired : null, RECOVERY_IN_URL ? "forgot" : "login");
@@ -658,4 +685,4 @@ async function importFile(input) {
 
 window.addEventListener("beforeunload", (e) => { if (A.dirty) { e.preventDefault(); e.returnValue = ""; } });
 
-boot();
+boot().catch((e) => { console.error(e); fatal("Une erreur a empêché l’ouverture de l’espace équipe. Réessayez ; si le problème continue, videz le cache du navigateur."); });
