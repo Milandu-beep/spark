@@ -306,6 +306,12 @@ Un contenu publié avec la version 1 (sans `faq` ni `about`) est complété auto
 
 Depuis la mise en production, le site ne contient plus aucune donnée fictive : pas de produits ni de réalisations d’exemple, pas de coordonnées factices, pas de mentions « démo » ou « maquette ». Une section sans contenu (par exemple aucune réalisation) est masquée sur l’accueil et affiche un message neutre sur sa page. Les mentions légales et la politique de confidentialité décrivent le fonctionnement réel du site (hébergement Vercel, formulaires stockés chez Supabase, aucun cookie publicitaire). **Complétez les mentions légales** avec les informations d’immatriculation de l’entreprise (RCCM, numéro d’identification nationale, adresse du siège) dès qu’elles sont disponibles : elles se modifient dans `js/i18n.js` (clés `legal.legalB` et `legal.privacyB`).
 
+### Référencement Google
+
+Le site fournit `sitemap.xml` (déclaré dans `robots.txt`), une adresse canonique par page, une image de partage en adresse complète et une fiche « Organisation » (schema.org) sur l’accueil. L’espace équipe (`/admin/`) est exclu des moteurs.
+
+Pour apparaître dans Google : ouvrez Google Search Console, ajoutez la propriété « Préfixe d’URL » `https://spark-alpha-gold.vercel.app/`, validez avec la méthode « Balise HTML » (ajoutez la balise fournie dans le `<head>` de `index.html`), puis soumettez `sitemap.xml` et demandez l’indexation de l’accueil. Si vous passez à votre propre nom de domaine, remplacez l’adresse dans `sitemap.xml`, `robots.txt` et les balises `canonical` / `og:url` des pages.
+
 ## 14. Sécurité : l’essentiel
 
 - Le dépôt GitHub est **public** : n’y mettez jamais la clé secrète ni de mot de passe.
