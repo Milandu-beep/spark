@@ -91,8 +91,7 @@ window.SPARK_I18N = {
     "prd": {
       "k": "Nos produits",
       "title": "Des produits numériques nés de besoins réels.",
-      "lead": "Aperçu de produits en conception chez Spark Products. Les noms, fonctionnalités et tarifs présentés sont fictifs, à titre de démonstration.",
-      "badge": "Concept, démo",
+      "lead": "Des produits numériques conçus et développés par Spark, chacun avec sa propre identité.",
       "by": "par Spark",
       "discover": "Découvrir le produit",
       "all": "Voir le catalogue",
@@ -131,9 +130,8 @@ window.SPARK_I18N = {
     },
     "work": {
       "k": "Réalisations",
-      "title": "Exemples de projets",
-      "lead": "Les projets présentés ci-dessous sont des exemples de démonstration conçus pour cette maquette.",
-      "demo": "Exemple de démonstration",
+      "title": "Nos réalisations",
+      "lead": "Des projets menés pour nos clients et pour nos propres produits.",
       "all": "Tous",
       "cats": {
         "web": "Sites web",
@@ -160,20 +158,17 @@ window.SPARK_I18N = {
       "svc": "Services",
       "prd": "Produits",
       "contact": "Contact",
-      "fake": "Coordonnées fictives — maquette",
       "social": "Suivez-nous",
       "legal": "Mentions légales",
       "privacy": "Politique de confidentialité",
-      "rights": "Tous droits réservés.",
-      "mock": "Maquette de démonstration — contenus fictifs."
+      "rights": "Tous droits réservés."
     },
     "legal": {
       "legalT": "Mentions légales",
       "privacyT": "Politique de confidentialité",
-      "body": "Contenu juridique à rédiger et à valider avant la mise en ligne. Cette page est un emplacement réservé de la maquette.",
       "close": "Fermer",
-      "toastSocial": "Lien de démonstration — à configurer avant la mise en ligne.",
-      "toastNotify": "Simulation : demande d’information enregistrée (démo)."
+      "legalB": "Ce site est édité par SPARK – Créer, entreprise technologique. Pour toute question, utilisez le formulaire ou les coordonnées de la page Contact. Le site est hébergé par Vercel Inc. (vercel.com) ; les messages envoyés par les formulaires sont stockés chez Supabase Inc. (supabase.com). Les textes, logos et visuels du site appartiennent à SPARK – Créer, sauf mention contraire : toute reproduction sans autorisation écrite est interdite.",
+      "privacyB": "Spark collecte uniquement les informations que vous saisissez dans les formulaires de contact et de devis (nom, adresse e-mail, organisation, message), afin de répondre à votre demande. Ces données sont conservées de façon sécurisée chez notre prestataire Supabase ; elles ne sont ni vendues ni cédées à des tiers. Le site n’utilise ni cookie publicitaire ni outil de mesure d’audience : il mémorise seulement votre choix de langue dans votre navigateur. Pour consulter, corriger ou supprimer vos données, écrivez-nous depuis la page Contact."
     },
     "sp": {
       "k": "Spark Services",
@@ -246,7 +241,7 @@ window.SPARK_I18N = {
       "submit": "Envoyer la demande",
       "sim": "Formulaire de démonstration : aucune donnée n’est envoyée.",
       "okT": "Demande bien reçue",
-      "okB": "Merci ! Dans la version finale, votre demande sera transmise à l’équipe Spark. Ici, l’envoi est simulé.",
+      "okB": "Merci ! Votre demande a bien été transmise à l’équipe Spark. Nous vous répondrons par e-mail.",
       "again": "Nouvelle demande"
     },
     "pp": {
@@ -258,13 +253,12 @@ window.SPARK_I18N = {
       "feat": "Fonctionnalités principales",
       "ben": "Avantages",
       "price": "Tarification",
-      "note": "Tarif fictif, à titre d’illustration",
       "plan": "Modalités",
-      "notify": "Être informé du lancement",
       "askBtn": "Contacter l’équipe",
       "nextT": "Prochain produit en préparation",
       "nextB": "Une idée de produit pour votre secteur ? Parlons-en.",
-      "nextBtn": "Proposer une idée"
+      "nextBtn": "Proposer une idée",
+      "open": "Ouvrir le produit"
     },
     "ab": {
       "k": "À propos",
@@ -292,25 +286,22 @@ window.SPARK_I18N = {
       "message": "Message",
       "msgPh": "Votre message…",
       "send": "Envoyer le message",
-      "okT": "Message envoyé (simulation)",
-      "okB": "Merci ! Dans la version finale, votre message sera transmis à l’équipe Spark.",
+      "okT": "Message envoyé",
+      "okB": "Merci ! Votre message a bien été transmis à l’équipe Spark. Nous vous répondrons par e-mail.",
       "again": "Écrire un autre message",
       "infoT": "Coordonnées",
-      "fake": "Fictif",
       "emailL": "E-mail",
       "phoneL": "Téléphone",
       "addrL": "Adresse",
-      "addr": "[Adresse à définir]",
+      "addr": "",
       "hoursL": "Horaires",
-      "hours": "Lun – Ven, 08:00 – 17:00 (exemple)",
-      "cfg": "Ces informations sont fictives et se configurent dans le bloc CONFIG.",
+      "hours": "",
       "socialT": "Réseaux sociaux",
-      "socialNote": "liens de démonstration",
       "whatsappL": "WhatsApp"
     },
     "wp": {
       "k": "Réalisations",
-      "title": "Un portfolio de projets de démonstration."
+      "title": "Nos projets réalisés."
     },
     "ui": {
       "noItems": "Aucun élément dans cette catégorie pour le moment.",
@@ -376,8 +367,7 @@ window.SPARK_I18N = {
     "prd": {
       "k": "Our products",
       "title": "Digital products born from real needs.",
-      "lead": "A preview of products in design at Spark Products. Names, features and prices shown are fictional, for demonstration purposes.",
-      "badge": "Concept, demo",
+      "lead": "Digital products designed and built by Spark, each with its own identity.",
       "by": "by Spark",
       "discover": "Discover the product",
       "all": "View the catalogue",
@@ -416,9 +406,8 @@ window.SPARK_I18N = {
     },
     "work": {
       "k": "Work",
-      "title": "Project examples",
-      "lead": "The projects below are demonstration examples created for this mockup.",
-      "demo": "Demo example",
+      "title": "Our work",
+      "lead": "Projects delivered for our clients and for our own products.",
       "all": "All",
       "cats": {
         "web": "Websites",
@@ -445,20 +434,17 @@ window.SPARK_I18N = {
       "svc": "Services",
       "prd": "Products",
       "contact": "Contact",
-      "fake": "Fictional details — mockup",
       "social": "Follow us",
       "legal": "Legal notice",
       "privacy": "Privacy policy",
-      "rights": "All rights reserved.",
-      "mock": "Demonstration mockup — fictional content."
+      "rights": "All rights reserved."
     },
     "legal": {
       "legalT": "Legal notice",
       "privacyT": "Privacy policy",
-      "body": "Legal content to be written and approved before launch. This page is a placeholder in the mockup.",
       "close": "Close",
-      "toastSocial": "Demo link — to be configured before launch.",
-      "toastNotify": "Simulation: launch notification request recorded (demo)."
+      "legalB": "This website is published by SPARK – Créer, a technology company. For any question, use the form or the details on the Contact page. The site is hosted by Vercel Inc. (vercel.com); messages sent through the forms are stored by Supabase Inc. (supabase.com). The texts, logos and visuals on this site belong to SPARK – Créer unless stated otherwise: any reproduction without written permission is prohibited.",
+      "privacyB": "Spark only collects the information you enter in the contact and quote forms (name, email address, organisation, message) in order to answer your request. This data is stored securely by our provider Supabase; it is never sold or passed on to third parties. The site uses no advertising cookies and no audience measurement: it only remembers your language choice in your browser. To access, correct or delete your data, write to us from the Contact page."
     },
     "sp": {
       "k": "Spark Services",
@@ -531,7 +517,7 @@ window.SPARK_I18N = {
       "submit": "Send request",
       "sim": "Demo form: no data is sent.",
       "okT": "Request received",
-      "okB": "Thank you! In the final version, your request will be sent to the Spark team. Here, sending is simulated.",
+      "okB": "Thank you! Your request has been sent to the Spark team. We will reply by email.",
       "again": "New request"
     },
     "pp": {
@@ -543,13 +529,12 @@ window.SPARK_I18N = {
       "feat": "Key features",
       "ben": "Benefits",
       "price": "Pricing",
-      "note": "Fictional price, for illustration only",
       "plan": "Terms",
-      "notify": "Get notified at launch",
       "askBtn": "Contact the team",
       "nextT": "Next product in preparation",
       "nextB": "Have a product idea for your sector? Let’s talk about it.",
-      "nextBtn": "Suggest an idea"
+      "nextBtn": "Suggest an idea",
+      "open": "Open the product"
     },
     "ab": {
       "k": "About",
@@ -577,25 +562,22 @@ window.SPARK_I18N = {
       "message": "Message",
       "msgPh": "Your message…",
       "send": "Send message",
-      "okT": "Message sent (simulation)",
-      "okB": "Thank you! In the final version, your message will be delivered to the Spark team.",
+      "okT": "Message sent",
+      "okB": "Thank you! Your message has been sent to the Spark team. We will reply by email.",
       "again": "Write another message",
       "infoT": "Contact details",
-      "fake": "Fictional",
       "emailL": "Email",
       "phoneL": "Phone",
       "addrL": "Address",
-      "addr": "[Address to be confirmed]",
+      "addr": "",
       "hoursL": "Hours",
-      "hours": "Mon – Fri, 08:00 – 17:00 (example)",
-      "cfg": "These details are fictional and can be configured in the CONFIG block.",
+      "hours": "",
       "socialT": "Social media",
-      "socialNote": "demo links",
       "whatsappL": "WhatsApp"
     },
     "wp": {
       "k": "Work",
-      "title": "A portfolio of demonstration projects."
+      "title": "Projects we have delivered."
     },
     "ui": {
       "noItems": "No items in this category yet.",
@@ -661,8 +643,7 @@ window.SPARK_I18N = {
     "prd": {
       "k": "Nuestros productos",
       "title": "Productos digitales nacidos de necesidades reales.",
-      "lead": "Una vista previa de productos en diseño en Spark Products. Los nombres, funciones y precios mostrados son ficticios, con fines de demostración.",
-      "badge": "Concepto, demo",
+      "lead": "Productos digitales diseñados y desarrollados por Spark, cada uno con su propia identidad.",
       "by": "por Spark",
       "discover": "Descubrir el producto",
       "all": "Ver el catálogo",
@@ -701,9 +682,8 @@ window.SPARK_I18N = {
     },
     "work": {
       "k": "Proyectos",
-      "title": "Ejemplos de proyectos",
-      "lead": "Los proyectos presentados a continuación son ejemplos de demostración creados para esta maqueta.",
-      "demo": "Ejemplo de demostración",
+      "title": "Nuestros proyectos",
+      "lead": "Proyectos realizados para nuestros clientes y para nuestros propios productos.",
       "all": "Todos",
       "cats": {
         "web": "Sitios web",
@@ -730,20 +710,17 @@ window.SPARK_I18N = {
       "svc": "Servicios",
       "prd": "Productos",
       "contact": "Contacto",
-      "fake": "Datos ficticios — maqueta",
       "social": "Síguenos",
       "legal": "Aviso legal",
       "privacy": "Política de privacidad",
-      "rights": "Todos los derechos reservados.",
-      "mock": "Maqueta de demostración — contenidos ficticios."
+      "rights": "Todos los derechos reservados."
     },
     "legal": {
       "legalT": "Aviso legal",
       "privacyT": "Política de privacidad",
-      "body": "Contenido jurídico por redactar y validar antes de la publicación. Esta página es un espacio reservado de la maqueta.",
       "close": "Cerrar",
-      "toastSocial": "Enlace de demostración — por configurar antes de la publicación.",
-      "toastNotify": "Simulación: solicitud de aviso registrada (demo)."
+      "legalB": "Este sitio está publicado por SPARK – Créer, empresa tecnológica. Para cualquier pregunta, utilice el formulario o los datos de la página Contacto. El sitio está alojado por Vercel Inc. (vercel.com); los mensajes enviados mediante los formularios se almacenan en Supabase Inc. (supabase.com). Los textos, logotipos y elementos visuales del sitio pertenecen a SPARK – Créer, salvo indicación contraria: queda prohibida toda reproducción sin autorización escrita.",
+      "privacyB": "Spark solo recoge la información que usted introduce en los formularios de contacto y de presupuesto (nombre, correo electrónico, organización, mensaje) para responder a su solicitud. Estos datos se conservan de forma segura en nuestro proveedor Supabase; nunca se venden ni se ceden a terceros. El sitio no utiliza cookies publicitarias ni herramientas de medición de audiencia: solo recuerda su idioma en su navegador. Para consultar, corregir o eliminar sus datos, escríbanos desde la página Contacto."
     },
     "sp": {
       "k": "Spark Services",
@@ -816,7 +793,7 @@ window.SPARK_I18N = {
       "submit": "Enviar la solicitud",
       "sim": "Formulario de demostración: no se envía ningún dato.",
       "okT": "Solicitud recibida",
-      "okB": "¡Gracias! En la versión final, tu solicitud se enviará al equipo de Spark. Aquí el envío es simulado.",
+      "okB": "¡Gracias! Su solicitud se ha enviado al equipo de Spark. Le responderemos por correo electrónico.",
       "again": "Nueva solicitud"
     },
     "pp": {
@@ -828,13 +805,12 @@ window.SPARK_I18N = {
       "feat": "Funciones principales",
       "ben": "Ventajas",
       "price": "Precios",
-      "note": "Precio ficticio, solo a modo de ilustración",
       "plan": "Modalidades",
-      "notify": "Avisarme del lanzamiento",
       "askBtn": "Contactar al equipo",
       "nextT": "Próximo producto en preparación",
       "nextB": "¿Tienes una idea de producto para tu sector? Hablemos.",
-      "nextBtn": "Proponer una idea"
+      "nextBtn": "Proponer una idea",
+      "open": "Abrir el producto"
     },
     "ab": {
       "k": "Nosotros",
@@ -862,25 +838,22 @@ window.SPARK_I18N = {
       "message": "Mensaje",
       "msgPh": "Tu mensaje…",
       "send": "Enviar el mensaje",
-      "okT": "Mensaje enviado (simulación)",
-      "okB": "¡Gracias! En la versión final, tu mensaje se transmitirá al equipo de Spark.",
+      "okT": "Mensaje enviado",
+      "okB": "¡Gracias! Su mensaje se ha enviado al equipo de Spark. Le responderemos por correo electrónico.",
       "again": "Escribir otro mensaje",
       "infoT": "Datos de contacto",
-      "fake": "Ficticio",
       "emailL": "Correo",
       "phoneL": "Teléfono",
       "addrL": "Dirección",
-      "addr": "[Dirección por definir]",
+      "addr": "",
       "hoursL": "Horario",
-      "hours": "Lun – Vie, 08:00 – 17:00 (ejemplo)",
-      "cfg": "Estos datos son ficticios y se configuran en el bloque CONFIG.",
+      "hours": "",
       "socialT": "Redes sociales",
-      "socialNote": "enlaces de demostración",
       "whatsappL": "WhatsApp"
     },
     "wp": {
       "k": "Proyectos",
-      "title": "Un portafolio de proyectos de demostración."
+      "title": "Proyectos que hemos realizado."
     },
     "ui": {
       "noItems": "Aún no hay elementos en esta categoría.",
@@ -946,8 +919,7 @@ window.SPARK_I18N = {
     "prd": {
       "k": "Bidhaa zetu",
       "title": "Bidhaa za kidijitali zilizotokana na mahitaji halisi.",
-      "lead": "Muhtasari wa bidhaa zinazobuniwa na Spark Products. Majina, vipengele na bei zilizoonyeshwa ni za kubuni, kwa madhumuni ya maonyesho.",
-      "badge": "Dhana, maonyesho",
+      "lead": "Bidhaa za kidijitali zilizobuniwa na kutengenezwa na Spark, kila moja ikiwa na utambulisho wake.",
       "by": "na Spark",
       "discover": "Gundua bidhaa",
       "all": "Tazama katalogi",
@@ -986,9 +958,8 @@ window.SPARK_I18N = {
     },
     "work": {
       "k": "Kazi zetu",
-      "title": "Mifano ya miradi",
-      "lead": "Miradi iliyoonyeshwa hapa chini ni mifano ya maonyesho iliyoandaliwa kwa ajili ya mchoro huu.",
-      "demo": "Mfano wa maonyesho",
+      "title": "Kazi zetu",
+      "lead": "Miradi tuliyotekeleza kwa wateja wetu na kwa bidhaa zetu wenyewe.",
       "all": "Zote",
       "cats": {
         "web": "Tovuti",
@@ -1015,20 +986,17 @@ window.SPARK_I18N = {
       "svc": "Huduma",
       "prd": "Bidhaa",
       "contact": "Mawasiliano",
-      "fake": "Taarifa za kubuni — mchoro",
       "social": "Tufuate",
       "legal": "Taarifa za kisheria",
       "privacy": "Sera ya faragha",
-      "rights": "Haki zote zimehifadhiwa.",
-      "mock": "Mchoro wa maonyesho — maudhui ya kubuni."
+      "rights": "Haki zote zimehifadhiwa."
     },
     "legal": {
       "legalT": "Taarifa za kisheria",
       "privacyT": "Sera ya faragha",
-      "body": "Maudhui ya kisheria yanapaswa kuandikwa na kuidhinishwa kabla ya kuzindua tovuti. Ukurasa huu ni nafasi iliyohifadhiwa katika mchoro.",
       "close": "Funga",
-      "toastSocial": "Kiungo cha maonyesho — kitawekwa kabla ya kuzindua.",
-      "toastNotify": "Uigaji: ombi la taarifa ya uzinduzi limehifadhiwa (maonyesho)."
+      "legalB": "Tovuti hii inachapishwa na SPARK – Créer, kampuni ya teknolojia. Kwa swali lolote, tumia fomu au maelezo ya ukurasa wa Mawasiliano. Tovuti inahifadhiwa na Vercel Inc. (vercel.com); ujumbe unaotumwa kupitia fomu huhifadhiwa na Supabase Inc. (supabase.com). Maandishi, nembo na picha za tovuti hii ni mali ya SPARK – Créer isipokuwa imeelezwa vinginevyo: hairuhusiwi kunakili bila idhini ya maandishi.",
+      "privacyB": "Spark hukusanya tu taarifa unazoandika kwenye fomu za mawasiliano na za makadirio (jina, barua pepe, shirika, ujumbe) ili kujibu ombi lako. Taarifa hizi huhifadhiwa kwa usalama na mtoa huduma wetu Supabase; haziuzwi wala kupewa watu wengine. Tovuti haitumii vidakuzi vya matangazo wala zana za kupima wageni: inakumbuka tu lugha uliyochagua kwenye kivinjari chako. Ili kuona, kurekebisha au kufuta taarifa zako, tuandikie kupitia ukurasa wa Mawasiliano."
     },
     "sp": {
       "k": "Spark Services",
@@ -1101,7 +1069,7 @@ window.SPARK_I18N = {
       "submit": "Tuma ombi",
       "sim": "Fomu ya maonyesho: hakuna taarifa inayotumwa.",
       "okT": "Ombi limepokelewa",
-      "okB": "Asante! Katika toleo la mwisho, ombi lako litatumwa kwa timu ya Spark. Hapa, utumaji ni wa kuigiza.",
+      "okB": "Asante! Ombi lako limetumwa kwa timu ya Spark. Tutakujibu kwa barua pepe.",
       "again": "Ombi jipya"
     },
     "pp": {
@@ -1113,13 +1081,12 @@ window.SPARK_I18N = {
       "feat": "Vipengele vikuu",
       "ben": "Faida",
       "price": "Bei",
-      "note": "Bei ya kubuni, kwa mfano tu",
       "plan": "Masharti",
-      "notify": "Nijulishe wakati wa uzinduzi",
       "askBtn": "Wasiliana na timu",
       "nextT": "Bidhaa inayofuata inaandaliwa",
       "nextB": "Una wazo la bidhaa kwa sekta yako? Tuzungumze.",
-      "nextBtn": "Pendekeza wazo"
+      "nextBtn": "Pendekeza wazo",
+      "open": "Fungua bidhaa"
     },
     "ab": {
       "k": "Kuhusu sisi",
@@ -1147,25 +1114,22 @@ window.SPARK_I18N = {
       "message": "Ujumbe",
       "msgPh": "Ujumbe wako…",
       "send": "Tuma ujumbe",
-      "okT": "Ujumbe umetumwa (uigaji)",
-      "okB": "Asante! Katika toleo la mwisho, ujumbe wako utafikishwa kwa timu ya Spark.",
+      "okT": "Ujumbe umetumwa",
+      "okB": "Asante! Ujumbe wako umetumwa kwa timu ya Spark. Tutakujibu kwa barua pepe.",
       "again": "Andika ujumbe mwingine",
       "infoT": "Maelezo ya mawasiliano",
-      "fake": "Ya kubuni",
       "emailL": "Barua pepe",
       "phoneL": "Simu",
       "addrL": "Anwani",
-      "addr": "[Anwani itathibitishwa]",
+      "addr": "",
       "hoursL": "Saa za kazi",
-      "hours": "Jtt – Ijm, 08:00 – 17:00 (mfano)",
-      "cfg": "Taarifa hizi ni za kubuni na zinaweza kubadilishwa kwenye sehemu ya CONFIG.",
+      "hours": "",
       "socialT": "Mitandao ya kijamii",
-      "socialNote": "viungo vya maonyesho",
       "whatsappL": "WhatsApp"
     },
     "wp": {
       "k": "Kazi zetu",
-      "title": "Mkusanyiko wa miradi ya maonyesho."
+      "title": "Miradi tuliyokamilisha."
     },
     "ui": {
       "noItems": "Bado hakuna vipengele katika aina hii.",
@@ -1231,8 +1195,7 @@ window.SPARK_I18N = {
     "prd": {
       "k": "Os nossos produtos",
       "title": "Produtos digitais nascidos de necessidades reais.",
-      "lead": "Uma pré-visualização de produtos em conceção na Spark Products. Os nomes, funcionalidades e preços apresentados são fictícios, para fins de demonstração.",
-      "badge": "Conceito, demo",
+      "lead": "Produtos digitais concebidos e desenvolvidos pela Spark, cada um com a sua própria identidade.",
       "by": "pela Spark",
       "discover": "Descobrir o produto",
       "all": "Ver o catálogo",
@@ -1271,9 +1234,8 @@ window.SPARK_I18N = {
     },
     "work": {
       "k": "Projetos",
-      "title": "Exemplos de projetos",
-      "lead": "Os projetos apresentados abaixo são exemplos de demonstração criados para esta maqueta.",
-      "demo": "Exemplo de demonstração",
+      "title": "Os nossos projetos",
+      "lead": "Projetos realizados para os nossos clientes e para os nossos próprios produtos.",
       "all": "Todos",
       "cats": {
         "web": "Sites web",
@@ -1300,20 +1262,17 @@ window.SPARK_I18N = {
       "svc": "Serviços",
       "prd": "Produtos",
       "contact": "Contacto",
-      "fake": "Dados fictícios — maqueta",
       "social": "Siga-nos",
       "legal": "Aviso legal",
       "privacy": "Política de privacidade",
-      "rights": "Todos os direitos reservados.",
-      "mock": "Maqueta de demonstração — conteúdos fictícios."
+      "rights": "Todos os direitos reservados."
     },
     "legal": {
       "legalT": "Aviso legal",
       "privacyT": "Política de privacidade",
-      "body": "Conteúdo jurídico a redigir e validar antes da publicação. Esta página é um espaço reservado da maqueta.",
       "close": "Fechar",
-      "toastSocial": "Link de demonstração — a configurar antes da publicação.",
-      "toastNotify": "Simulação: pedido de aviso registado (demo)."
+      "legalB": "Este site é publicado pela SPARK – Créer, empresa tecnológica. Para qualquer questão, utilize o formulário ou os contactos da página Contacto. O site é alojado pela Vercel Inc. (vercel.com); as mensagens enviadas pelos formulários são armazenadas pela Supabase Inc. (supabase.com). Os textos, logótipos e elementos visuais do site pertencem à SPARK – Créer, salvo indicação em contrário: é proibida qualquer reprodução sem autorização escrita.",
+      "privacyB": "A Spark recolhe apenas as informações que introduz nos formulários de contacto e de orçamento (nome, e-mail, organização, mensagem), para responder ao seu pedido. Estes dados são guardados de forma segura no nosso fornecedor Supabase; nunca são vendidos nem cedidos a terceiros. O site não utiliza cookies publicitários nem ferramentas de medição de audiência: apenas memoriza o seu idioma no navegador. Para consultar, corrigir ou eliminar os seus dados, escreva-nos a partir da página Contacto."
     },
     "sp": {
       "k": "Spark Services",
@@ -1386,7 +1345,7 @@ window.SPARK_I18N = {
       "submit": "Enviar o pedido",
       "sim": "Formulário de demonstração: nenhum dado é enviado.",
       "okT": "Pedido recebido",
-      "okB": "Obrigado! Na versão final, o seu pedido será enviado à equipa Spark. Aqui, o envio é simulado.",
+      "okB": "Obrigado! O seu pedido foi enviado à equipa Spark. Responderemos por e-mail.",
       "again": "Novo pedido"
     },
     "pp": {
@@ -1398,13 +1357,12 @@ window.SPARK_I18N = {
       "feat": "Funcionalidades principais",
       "ben": "Vantagens",
       "price": "Preços",
-      "note": "Preço fictício, apenas a título ilustrativo",
       "plan": "Modalidades",
-      "notify": "Ser avisado do lançamento",
       "askBtn": "Contactar a equipa",
       "nextT": "Próximo produto em preparação",
       "nextB": "Tem uma ideia de produto para o seu setor? Vamos falar.",
-      "nextBtn": "Propor uma ideia"
+      "nextBtn": "Propor uma ideia",
+      "open": "Abrir o produto"
     },
     "ab": {
       "k": "Sobre nós",
@@ -1432,25 +1390,22 @@ window.SPARK_I18N = {
       "message": "Mensagem",
       "msgPh": "A sua mensagem…",
       "send": "Enviar a mensagem",
-      "okT": "Mensagem enviada (simulação)",
-      "okB": "Obrigado! Na versão final, a sua mensagem será transmitida à equipa Spark.",
+      "okT": "Mensagem enviada",
+      "okB": "Obrigado! A sua mensagem foi enviada à equipa Spark. Responderemos por e-mail.",
       "again": "Escrever outra mensagem",
       "infoT": "Contactos",
-      "fake": "Fictício",
       "emailL": "E-mail",
       "phoneL": "Telefone",
       "addrL": "Morada",
-      "addr": "[Morada a definir]",
+      "addr": "",
       "hoursL": "Horário",
-      "hours": "Seg – Sex, 08:00 – 17:00 (exemplo)",
-      "cfg": "Estes dados são fictícios e configuráveis no bloco CONFIG.",
+      "hours": "",
       "socialT": "Redes sociais",
-      "socialNote": "links de demonstração",
       "whatsappL": "WhatsApp"
     },
     "wp": {
       "k": "Projetos",
-      "title": "Um portefólio de projetos de demonstração."
+      "title": "Projetos que realizámos."
     },
     "ui": {
       "noItems": "Ainda não há itens nesta categoria.",
@@ -1516,8 +1471,7 @@ window.SPARK_I18N = {
     "prd": {
       "k": "Biloko na biso",
       "title": "Biloko ya numérique oyo ebimi na bamposa ya solo.",
-      "lead": "Tala biloko oyo Spark Products ezali kobongisa. Ba nkombo, misala mpe ba ntalo oyo ezali awa ezali ya lisapo, mpo na kolakisa kaka.",
-      "badge": "Likanisi, démo",
+      "lead": "Biloko ya numérique oyo Spark esalaka, moko na moko na elembo na yango moko.",
       "by": "na Spark",
       "discover": "Yeba eloko oyo",
       "all": "Tala catalogue",
@@ -1556,9 +1510,8 @@ window.SPARK_I18N = {
     },
     "work": {
       "k": "Misala esalemi",
-      "title": "Bandakisa ya misala",
-      "lead": "Misala oyo ezali awa na nse ezali bandakisa ya démonstration oyo esalemaki mpo na maquette oyo.",
-      "demo": "Ndakisa ya démonstration",
+      "title": "Misala na biso",
+      "lead": "Misala tosalaki mpo na bakiliya na biso mpe mpo na biloko na biso moko.",
       "all": "Nyonso",
       "cats": {
         "web": "Ba sites web",
@@ -1585,20 +1538,17 @@ window.SPARK_I18N = {
       "svc": "Misala",
       "prd": "Biloko",
       "contact": "Contact",
-      "fake": "Ba coordonnées ya lisapo — maquette",
       "social": "Bólanda biso",
       "legal": "Mentions légales",
       "privacy": "Politique ya confidentialité",
-      "rights": "Makoki nyonso ebatelami.",
-      "mock": "Maquette ya démonstration — makambo ya lisapo."
+      "rights": "Makoki nyonso ebatelami."
     },
     "legal": {
       "legalT": "Mentions légales",
       "privacyT": "Politique ya confidentialité",
-      "body": "Makambo ya mibeko esengeli kokomama mpe kondimama liboso ya kotia site na internet. Lokasa oyo ezali esika ebombami na maquette.",
       "close": "Kanga",
-      "toastSocial": "Lien ya démo — ekobongisama liboso ya kotia site na internet.",
-      "toastNotify": "Simulation : bosenga na yo ekomami (démo)."
+      "legalB": "Site oyo ebimisami na SPARK – Créer, entreprise ya technologie. Soki ozali na motuna, salela formulaire to ba adresse ya lokasa Contact. Site ebombami epai ya Vercel Inc. (vercel.com); bansango oyo etindamaka na ba formulaire ebombamaka epai ya Supabase Inc. (supabase.com). Makomi, ba logo mpe bilili ya site ezali ya SPARK – Créer: epekisami kozongela yango soki ndingisa na makomi ezali te.",
+      "privacyB": "Spark ezwaka kaka ba informations oyo okomaka na ba formulaire ya contact mpe ya devis (nkombo, e-mail, organisation, nsango), mpo na kozongisela yo eyano. Ba données yango ebombami malamu epai ya Supabase; batekaka yango te mpe bapesaka yango na bato mosusu te. Site esalelaka ba cookie ya publicité te mpe ba outil ya kotanga bapaya te: ebombaka kaka monoko oyo oponi na navigateur na yo. Mpo na kotala, kobongisa to kolongola ba données na yo, tokomela na lokasa Contact."
     },
     "sp": {
       "k": "Spark Services",
@@ -1671,7 +1621,7 @@ window.SPARK_I18N = {
       "submit": "Tinda bosenga",
       "sim": "Formulaire ya démo : eloko moko te etindami.",
       "okT": "Bosenga ekomi",
-      "okB": "Matondi! Na version ya suka, bosenga na yo ekotindama epai ya ekipe ya Spark. Awa, kotinda ezali kaka simulation.",
+      "okB": "Matondo! Bosenga na yo ekomi epai ya ekipe ya Spark. Tokozongisela yo eyano na e-mail.",
       "again": "Bosenga ya sika"
     },
     "pp": {
@@ -1683,13 +1633,12 @@ window.SPARK_I18N = {
       "feat": "Misala ya ntina",
       "ben": "Matomba",
       "price": "Ntalo",
-      "note": "Ntalo ya lisapo, mpo na kolakisa kaka",
       "plan": "Ndenge ya abonnement",
-      "notify": "Yebisa ngai ntango ekobima",
       "askBtn": "Solola na ekipe",
       "nextT": "Eloko ya sima ezali kobongisama",
       "nextB": "Ozali na likanisi ya eloko mpo na secteur na yo? Tosolola.",
-      "nextBtn": "Pesa likanisi"
+      "nextBtn": "Pesa likanisi",
+      "open": "Fungola eloko"
     },
     "ab": {
       "k": "Mpo na biso",
@@ -1717,25 +1666,22 @@ window.SPARK_I18N = {
       "message": "Message",
       "msgPh": "Message na yo…",
       "send": "Tinda message",
-      "okT": "Message etindami (simulation)",
-      "okB": "Matondi! Na version ya suka, message na yo ekokoma epai ya ekipe ya Spark.",
+      "okT": "Nsango etindami",
+      "okB": "Matondo! Nsango na yo ekomi epai ya ekipe ya Spark. Tokozongisela yo eyano na e-mail.",
       "again": "Koma message mosusu",
       "infoT": "Ba coordonnées",
-      "fake": "Ya lisapo",
       "emailL": "E-mail",
       "phoneL": "Telefone",
       "addrL": "Adresse",
-      "addr": "[Adresse ekoyebisama]",
+      "addr": "",
       "hoursL": "Ba ngonga",
-      "hours": "Mok. 1 – Mok. 5, 08:00 – 17:00 (ndakisa)",
-      "cfg": "Ba informations oyo ezali ya lisapo mpe ekoki kobongolama na CONFIG.",
+      "hours": "",
       "socialT": "Ba réseaux sociaux",
-      "socialNote": "ba liens ya démo",
       "whatsappL": "WhatsApp"
     },
     "wp": {
       "k": "Misala esalemi",
-      "title": "Misala ya démonstration."
+      "title": "Misala oyo tosilisi."
     },
     "ui": {
       "noItems": "Eloko moko te na lolenge oyo sikoyo.",

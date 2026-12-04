@@ -86,7 +86,6 @@
     if (!map) return "";
     return [map[S.lang], map[C.defaultLang], map.fr].filter(filled)[0] || "";
   }
-  function demoContact() { return S.content.settings.demoContact !== false; }
 
   function initLang() {
     var q = new URLSearchParams(location.search).get("lang");
@@ -154,8 +153,7 @@
   function thumb(p) {
     var th = THEMES[(p.theme | 0) % THEMES.length];
     var img = safeUrl(p.image);
-    var badge = p.demo !== false ? '<span class="badge badge--off">' + esc(T().work.demo) + "</span>" : "";
-    return '<div class="thumb" style="--bg:' + th.bg + ";--paper:" + th.paper + ";--ink:" + th.ink + ";--acc:" + th.acc + '">' + badge +
+    return '<div class="thumb" style="--bg:' + th.bg + ";--paper:" + th.paper + ";--ink:" + th.ink + ";--acc:" + th.acc + '">' +
       (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<div aria-hidden="true" style="display:contents">' + drawing(p.cat) + "</div>") + "</div>";
   }
 
@@ -238,17 +236,19 @@
       '<div class="grid g260 mt-l">' + (prods.length ? prods.map(function (p) {
         var img = safeUrl(p.image);
         return '<article class="prd prd--dark card">' + (img ? '<img class="prd__media" src="' + esc(img) + '" alt="" loading="lazy">' : "") +
-          '<div class="prd__top">' + ptile(p) + (p.demo !== false ? '<span class="badge badge--line">' + esc(t.prd.badge) + "</span>" : "") + "</div>" +
+          '<div class="prd__top">' + ptile(p) + "</div>" +
           "<div><h3>" + esc(p.name) + '</h3><p class="prd__meta"><span>' + esc(p.catLabel) + "</span><span>" + esc(t.prd.by) + '</span></p></div><p class="prd__tag">' + esc(p.tag) + "</p>" +
           '<ul class="ticks">' + p.ben.map(function (b) { return "<li>" + CHK("#FFC928") + "<span>" + esc(b) + "</span></li>"; }).join("") + "</ul>" +
           '<a class="btn btn-o btn-sm" href="produits.html#' + encodeURIComponent(p.id) + '">' + esc(t.prd.discover) + "</a></article>";
       }).join("") : emptyBox()) + "</div></div></section>";
+    if (!prods.length) prd = "";
 
     var appr = '<section class="sec sec--off"><div class="wrap">' + kicker(t.appr.k) + '<h2 class="h2" style="max-width:760px">' + esc(t.appr.title) + "</h2>" + stepsList() + "</div></section>";
 
     var work = '<section class="sec sec--white"><div class="wrap"><div class="head-row"><div>' + kicker(t.work.k) + '<h2 class="h2">' + esc(t.work.title) + '</h2><p class="lead">' + esc(t.work.lead) + '</p></div><a class="btn btn-d" href="realisations.html">' + esc(t.work.more) + "</a></div>" +
       '<div class="mt-m" id="wfilters">' + wFilters() + '</div><div class="grid g300 mt-m" id="wgrid">' + workGridHtml("home") + "</div></div></section>";
 
+    if (!projects().length) work = "";
     return hero + who + acts + svc + prd + appr + work;
   }
 
@@ -323,7 +323,7 @@
 
   function pageProducts() {
     var t = T();
-    var hero = phero(t.pp.k, t.pp.title, t.pp.lead, '<p class="badge badge--line" style="margin-top:24px;text-transform:none;letter-spacing:0;font-size:13.5px;padding:8px 14px">' + esc(t.prd.badge) + " — " + esc(t.pp.note) + "</p>");
+    var hero = phero(t.pp.k, t.pp.title, t.pp.lead);
     var cat = '<section class="sec sec--off" style="padding-top:clamp(48px,6vw,80px);padding-bottom:clamp(48px,6vw,80px)"><div class="wrap"><div id="pfilters">' + pFilters() + '</div><div class="grid g260 mt-m" id="pgrid">' + productGridHtml() + "</div></div></section>";
     var fiche = '<section class="sec sec--white" id="fiche" style="scroll-margin-top:76px"><div class="wrap" id="fiche-box">' + ficheHtml() + "</div></section>";
     return hero + cat + fiche;
@@ -346,7 +346,7 @@
       var img = safeUrl(p.image);
       return '<article class="prd prd--light card' + (sel ? " is-sel" : "") + '">' + (img ? '<img class="prd__media" src="' + esc(img) + '" alt="" loading="lazy">' : "") +
         '<div class="prd__top">' + ptile(p) + '<span class="badge badge--off">' + esc(p.catShort) + "</span></div>" +
-        "<div><h3>" + esc(p.name) + '</h3><p class="prd__meta"><span>' + esc(t.prd.by) + "</span>" + (p.demo !== false ? "<span>" + esc(t.prd.badge) + "</span>" : "") + '</p></div><p class="prd__tag">' + esc(p.tag) + "</p>" +
+        "<div><h3>" + esc(p.name) + '</h3><p class="prd__meta"><span>' + esc(t.prd.by) + "</span>" + '</p></div><p class="prd__tag">' + esc(p.tag) + "</p>" +
         '<button class="btn btn-d btn-sm" type="button" data-product="' + esc(p.id) + '" aria-pressed="' + !!sel + '">' + esc(t.pp.sel) + "</button></article>";
     }).join("") : emptyBox()) +
       '<article class="prd prd--next"><span class="ptile ptile--next">' + PLUS + "</span><h3 style=\"font-size:19px;font-weight:600\">" + esc(t.pp.nextT) + '</h3><p class="prd__tag" style="color:var(--muted);flex:1">' + esc(t.pp.nextB) + '</p><a class="btn btn-o btn-sm" href="contact.html">' + esc(t.pp.nextBtn) + "</a></article>";
@@ -358,16 +358,10 @@
     var mock = '<div class="fiche__mock" aria-hidden="true"><div style="display:grid;gap:8px;align-content:start"><i style="height:10px;width:70%;background:' + esc(p.color) + '"></i><i></i><i style="width:80%"></i><i style="width:60%"></i></div><div style="display:grid;gap:8px"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><i style="height:44px;background:#fff;border:1px solid #E4E4DE"></i><i style="height:44px;background:#fff;border:1px solid #E4E4DE"></i><i style="height:44px;background:#FFC928"></i></div><i style="height:58px;background:#fff;border:1px solid #E4E4DE"></i></div></div>';
     return kicker(p.name) +
       '<div class="fiche"><div class="fiche__id" style="background:' + esc(p.color) + '">' +
-      '<div class="prd__top" style="flex-wrap:wrap">' + ptile(p, "fiche__tile") + (p.demo !== false ? '<span class="badge badge--k">' + esc(t.prd.badge) + "</span>" : "") + "</div>" +
+      '<div class="prd__top" style="flex-wrap:wrap">' + ptile(p, "fiche__tile") + "</div>" +
       "<div><h2>" + esc(p.name) + '</h2><p style="font-size:14px;margin-top:8px;color:rgba(245,245,242,.85)">' + esc(p.catLabel) + ", " + esc(t.prd.by) + '</p></div><p style="font-size:18px;line-height:1.6;max-width:520px">' + esc(p.tag) + "</p>" +
       (img ? '<img class="fiche__img" src="' + esc(img) + '" alt="' + esc(p.name) + '">' : mock) + "</div>" +
-      '<div class="fiche__side"><div class="panel"><h3>' + esc(t.pp.feat) + '</h3><ul class="feat">' +
-      p.feat.map(function (f) { return '<li><span class="chk">' + CHK("#111", 12, 3) + "</span><span>" + esc(f) + "</span></li>"; }).join("") +
-      '</ul><h3 style="margin-top:24px">' + esc(t.pp.ben) + '</h3><ul class="bens">' +
-      p.ben.map(function (b) { return "<li>" + AR.replace('class="ar"', 'style="margin-top:3px"') + "<span>" + esc(b) + "</span></li>"; }).join("") + "</ul></div>" +
-      '<div class="price"><div class="head-row" style="align-items:baseline"><h3 style="font-size:18px;font-weight:600;flex:0 1 auto">' + esc(t.pp.price) + "</h3>" + (p.demo !== false ? '<span style="font-size:12px;color:#B9B9B4">' + esc(t.pp.note) + "</span>" : "") + "</div>" +
-      '<p class="price__v">' + esc(p.price) + " <small>" + esc(p.per) + '</small></p><p class="price__k">' + esc(t.pp.plan) + '</p><p style="margin-top:6px;font-size:15px;line-height:1.6;color:#E5E5E0">' + esc(p.plan) + "</p>" +
-      '<div class="btns" style="margin-top:22px"><button class="btn btn-y btn-sm" type="button" data-toast="notify">' + esc(t.pp.notify) + '</button><a class="btn btn-o btn-sm" href="contact.html">' + esc(t.pp.askBtn) + "</a></div></div></div></div>";
+      '<div class="fiche__side">' + ficheSide(p) + "</div></div>";
   }
 
   function pageAbout() {
@@ -397,31 +391,35 @@
     var p = projects().filter(function (x) { return x.id === S.project; })[0];
     if (!p) return "";
     return '<article class="detail" aria-label="' + esc(p.t) + '"><div class="detail__media">' + thumb(p) + '</div><div class="detail__body">' +
-      (p.demo !== false ? '<p class="wk__meta">' + esc(t.work.demo) + "</p>" : "") + "<h2>" + esc(p.t) + '</h2><p class="body-l" style="font-size:17px">' + esc(p.d) + "</p>" +
+"<h2>" + esc(p.t) + '</h2><p class="body-l" style="font-size:17px">' + esc(p.d) + "</p>" +
       '<dl class="facts"><div><dt>' + esc(t.work.category) + "</dt><dd>" + esc(p.catLabel) + "</dd></div><div><dt>" + esc(t.work.sector) + "</dt><dd>" + esc(p.s) + "</dd></div><div><dt>" + esc(t.work.stack) + "</dt><dd>" + esc(p.stack) + "</dd></div></dl>" +
       '<div class="btns" style="margin-top:auto;padding-top:8px"><a class="btn btn-d" href="services.html#devis">' + esc(t.cta.b1) + '</a><button class="btn btn-o" type="button" data-close-project>' + esc(t.work.close) + "</button></div></div></article>";
   }
 
+  /* Coordonnées : une ligne n’apparaît que si l’information est renseignée dans l’admin. */
+  function contactRows() {
+    var t = T(), st = S.content.settings, rows = [];
+    if (st.email) rows.push([t.ct.emailL, '<a href="mailto:' + esc(st.email) + '">' + esc(st.email) + "</a>"]);
+    if (st.phone) rows.push([t.ct.phoneL, '<a href="tel:' + esc(String(st.phone).replace(/[^+\d]/g, "")) + '">' + esc(st.phone) + "</a>"]);
+    if (st.whatsapp) rows.push([t.ct.whatsappL, '<a href="https://wa.me/' + esc(String(st.whatsapp).replace(/\D/g, "")) + '" target="_blank" rel="noopener noreferrer">' + esc(st.whatsapp) + "</a>"]);
+    if (txt(st.address)) rows.push([t.ct.addrL, esc(txt(st.address))]);
+    if (txt(st.hours)) rows.push([t.ct.hoursL, esc(txt(st.hours))]);
+    return rows;
+  }
   function pageContact() {
-    var t = T(), st = S.content.settings, demo = demoContact();
+    var t = T(), rows = contactRows();
     var socials = socialButtons();
+    var aside = rows.length || socials ? '<aside class="info">' + (rows.length ? '<h2>' + esc(t.ct.infoT) + "</h2><dl>" + rows.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + r[1] + "</dd></div>"; }).join("") + "</dl>" : "") +
+      (socials ? '<h3 style="font-size:16px;font-weight:600;margin-top:' + (rows.length ? 28 : 0) + 'px">' + esc(t.ct.socialT) + '</h3><div class="socs">' + socials + "</div>" : "") + "</aside>" : "";
     return phero(t.ct.k, t.ct.title, t.ct.lead) +
-      '<section class="sec sec--off" style="padding-top:clamp(48px,6vw,88px)"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div style="flex:1.5 1 480px;min-width:0" id="contact-box">' + contactBox() + "</div>" +
-      '<aside class="info"><div class="head-row" style="align-items:center"><h2 style="flex:0 1 auto">' + esc(t.ct.infoT) + "</h2>" + (demo ? '<span class="badge badge--y">' + esc(t.ct.fake) + "</span>" : "") + "</div>" +
-      "<dl><div><dt>" + esc(t.ct.emailL) + '</dt><dd><a href="mailto:' + esc(st.email) + '">' + esc(st.email) + "</a></dd></div>" +
-      "<div><dt>" + esc(t.ct.phoneL) + '</dt><dd><a href="tel:' + esc(String(st.phone).replace(/[^+\d]/g, "")) + '">' + esc(st.phone) + "</a></dd></div>" +
-      (st.whatsapp ? "<div><dt>" + esc(t.ct.whatsappL) + '</dt><dd><a href="https://wa.me/' + esc(String(st.whatsapp).replace(/\D/g, "")) + '" target="_blank" rel="noopener noreferrer">' + esc(st.whatsapp) + "</a></dd></div>" : "") +
-      "<div><dt>" + esc(t.ct.addrL) + "</dt><dd>" + esc(txt(st.address) || t.ct.addr) + "</dd></div>" +
-      "<div><dt>" + esc(t.ct.hoursL) + "</dt><dd>" + esc(txt(st.hours) || t.ct.hours) + "</dd></div></dl>" +
-      (demo ? '<p class="small">' + esc(t.ct.cfg) + "</p>" : "") +
-      (socials ? '<h3 style="font-size:16px;font-weight:600;margin-top:28px">' + esc(t.ct.socialT) + '</h3><div class="socs">' + socials + "</div>" : "") + "</aside></div></section>";
+      '<section class="sec sec--off" style="padding-top:clamp(48px,6vw,88px)"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div style="flex:1.5 1 480px;min-width:0" id="contact-box">' + contactBox() + "</div>" + aside + "</div></section>";
   }
 
   function pageLegal(kind) {
     var t = T();
     var title = kind === "privacy" ? t.legal.privacyT : t.legal.legalT;
     return phero("SPARK – Créer", title, "") +
-      '<section class="sec sec--white"><div class="wrap legal"><p>' + esc(t.legal.body) + '</p><a class="btn btn-d mt-m" href="index.html">' + esc(t.ui.backHome) + "</a></div></section>";
+      '<section class="sec sec--white"><div class="wrap legal"><p>' + esc(kind === "privacy" ? t.legal.privacyB : t.legal.legalB) + '</p><a class="btn btn-d mt-m" href="index.html">' + esc(t.ui.backHome) + "</a></div></section>";
   }
 
   /* Réseaux sociaux : seuls ceux qui ont un lien (renseigné dans l’admin) apparaissent. */
@@ -442,16 +440,31 @@
     return '<section class="cta sec--yellow"><div class="wrap cta__in"><div><h2>' + esc(t.cta.title) + "</h2><p>" + esc(t.cta.body) + '</p></div><div class="btns"><a class="btn btn-d" href="services.html#devis">' + esc(t.cta.b1) + AR + '</a><a class="btn btn-o" href="produits.html">' + esc(t.cta.b2) + "</a></div></div></section>";
   }
 
+  /* Colonne de droite de la fiche produit : seuls les blocs renseignés s’affichent. */
+  function ficheSide(p) {
+    var t = T(), out = "";
+    var url = safeUrl(p.url);
+    if (p.feat.length || p.ben.length) {
+      out += '<div class="panel">' +
+        (p.feat.length ? "<h3>" + esc(t.pp.feat) + '</h3><ul class="feat">' + p.feat.map(function (f) { return '<li><span class="chk">' + CHK("#111", 12, 3) + "</span><span>" + esc(f) + "</span></li>"; }).join("") + "</ul>" : "") +
+        (p.ben.length ? '<h3' + (p.feat.length ? ' style="margin-top:24px"' : "") + ">" + esc(t.pp.ben) + '</h3><ul class="bens">' + p.ben.map(function (b) { return "<li>" + CHK("#FFC928", 14, 3) + "<span>" + esc(b) + "</span></li>"; }).join("") + "</ul>" : "") + "</div>";
+    }
+    var btns = '<div class="btns" style="margin-top:' + (p.price || p.plan ? 22 : 0) + 'px">' + (url ? '<a class="btn btn-y btn-sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(t.pp.open) + "</a>" : "") + '<a class="btn btn-o btn-sm" href="contact.html">' + esc(t.pp.askBtn) + "</a></div>";
+    out += '<div class="price">' + (p.price ? '<h3 style="font-size:18px;font-weight:600">' + esc(t.pp.price) + '</h3><p class="price__v">' + esc(p.price) + " <small>" + esc(p.per) + "</small></p>" : "") +
+      (p.plan ? '<p class="price__k">' + esc(t.pp.plan) + '</p><p style="margin-top:6px;font-size:15px;line-height:1.6;color:#E5E5E0">' + esc(p.plan) + "</p>" : "") + btns + "</div>";
+    return out;
+  }
+
   function footer() {
-    var t = T(), st = S.content.settings, demo = demoContact();
+    var t = T(), st = S.content.settings, prods = products();
     return '<footer class="ftr"><div class="wrap ftr__in"><div class="ftr__cols">' +
       '<div class="ftr__brand"><img src="' + esc(safeUrl(st.logoWide)) + '" alt="SPARK – Créer" width="167" height="60"><p>' + esc(t.foot.about) + "</p>" + (socialList().length ? '<p class="ftr__cap">' + esc(t.foot.social) + '</p><div class="socs">' + socialButtons() + "</div>" : "") + "</div>" +
       '<nav class="ftr__col" aria-label="' + esc(t.foot.nav) + '"><h4>' + esc(t.foot.nav) + '</h4><div class="ftr__links">' + PAGES.map(function (p) { return '<a class="flk" href="' + p[1] + '">' + esc(t.nav[p[0]]) + "</a>"; }).join("") + "</div></nav>" +
       '<div class="ftr__col"><h4>' + esc(t.foot.svc) + '</h4><div class="ftr__links">' + services().slice(0, 5).map(function (s) { return '<a class="flk" href="services.html#svc-' + encodeURIComponent(s.id) + '">' + esc(s.t) + "</a>"; }).join("") + "</div></div>" +
-      '<div class="ftr__col"><h4>' + esc(t.foot.prd) + '</h4><div class="ftr__links">' + products().map(function (p) { return '<a class="flk" href="produits.html#' + encodeURIComponent(p.id) + '">' + esc(p.name) + "</a>"; }).join("") + "</div></div>" +
-      '<div class="ftr__col"><h4>' + esc(t.foot.contact) + "</h4>" + (demo ? '<p class="badge badge--k" style="margin-top:14px;background:#2B2B2B">' + esc(t.foot.fake) + "</p>" : "") +
-      '<p style="font-size:14.5px;margin-top:12px;word-break:break-word">' + esc(st.email) + '</p><p style="font-size:14.5px;margin-top:6px">' + esc(st.phone) + '</p><a class="flk" href="contact.html" style="color:var(--y);font-weight:600;margin-top:6px">' + esc(t.nav.cta) + "</a></div></div>" +
-      '<div class="ftr__bottom"><p>© ' + new Date().getFullYear() + " SPARK – Créer. " + esc(t.foot.rights) + (S.content.settings.demoContact !== false ? ' <span class="muted">' + esc(t.foot.mock) + "</span>" : "") + '</p><div class="ftr__legal"><a class="flk" href="mentions-legales.html">' + esc(t.foot.legal) + '</a><a class="flk" href="confidentialite.html">' + esc(t.foot.privacy) + "</a></div></div></div></footer>";
+      (prods.length ? '<div class="ftr__col"><h4>' + esc(t.foot.prd) + '</h4><div class="ftr__links">' + prods.map(function (p) { return '<a class="flk" href="produits.html#' + encodeURIComponent(p.id) + '">' + esc(p.name) + "</a>"; }).join("") + "</div></div>" : "") +
+      '<div class="ftr__col"><h4>' + esc(t.foot.contact) + "</h4>" +
+      (st.email ? '<p style="font-size:14.5px;margin-top:12px;word-break:break-word">' + esc(st.email) + "</p>" : "") + (st.phone ? '<p style="font-size:14.5px;margin-top:6px">' + esc(st.phone) + "</p>" : "") + '<a class="flk" href="contact.html" style="color:var(--y);font-weight:600;margin-top:6px">' + esc(t.nav.cta) + "</a></div></div>" +
+      '<div class="ftr__bottom"><p>© ' + new Date().getFullYear() + " SPARK – Créer. " + esc(t.foot.rights) + '</p><div class="ftr__legal"><a class="flk" href="mentions-legales.html">' + esc(t.foot.legal) + '</a><a class="flk" href="confidentialite.html">' + esc(t.foot.privacy) + "</a></div></div></div></footer>";
   }
 
   /* ---------------------------- rendu global ---------------------------- */
@@ -471,7 +484,7 @@
   function updateMeta() {
     var t = T();
     var titles = { home: "SPARK – Créer · " + t.hero.t1 + " " + t.hero.t2, legal: t.legal.legalT + " · SPARK – Créer", privacy: t.legal.privacyT + " · SPARK – Créer" };
-    var descs = { home: t.hero.lead, services: t.sp.lead, products: t.pp.lead, about: about().story, work: t.work.lead, contact: t.ct.lead, legal: t.legal.body, privacy: t.legal.body };
+    var descs = { home: t.hero.lead, services: t.sp.lead, products: t.pp.lead, about: about().story, work: t.work.lead, contact: t.ct.lead, legal: t.legal.legalB, privacy: t.legal.privacyB };
     document.documentElement.lang = S.lang;
     document.title = titles[PAGE] || (t.nav[PAGE] + " · SPARK – Créer");
     var m = document.querySelector('meta[name="description"]');
@@ -570,9 +583,6 @@
     if (e.target.closest("[data-close-project]")) {
       S.project = null; history.replaceState(null, "", location.pathname + location.search);
       refresh("detail", ""); refresh("wgrid", workGridHtml("page")); return;
-    }
-    if ((el = e.target.closest("[data-toast]"))) {
-      toast(el.dataset.toast === "notify" ? T().legal.toastNotify : T().legal.toastSocial); return;
     }
     if ((el = e.target.closest("[data-again]"))) {
       var k = el.dataset.again; S.sent[k] = false;

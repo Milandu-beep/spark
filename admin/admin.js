@@ -328,16 +328,19 @@ function viewDash() {
   let checklist = "";
   if (isAdmin() && can("content") && A.draft) {
     const d = A.draft;
-    const noImg = d.products.filter((p) => !p.image).length + d.projects.filter((p) => !p.image).length;
-    const demoFlags = d.products.filter((p) => p.demo !== false).length + d.projects.filter((p) => p.demo !== false).length;
-    checklist = `<div class="card"><h2>Avant la mise en ligne</h2><p class="sub">Dernière publication : ${A.savedAt ? esc(fmtDate(A.savedAt)) + (A.savedBy ? " par " + esc(nameOf(A.savedBy)) : "") : "aucune (le site affiche le contenu par défaut)"}.</p>
+    const noImg = d.products.filter((p) => !p.image && !p.logo).length + d.projects.filter((p) => !p.image).length;
+    const noTxt = d.products.filter((p) => !(p.i18n?.fr?.tag || "").trim()).map((p) => p.name);
+    const missLn = [...d.products, ...d.projects, ...d.services, ...d.faq].filter((x) => Object.values(x.i18n?.fr || {}).some((v) => (Array.isArray(v) ? v.length : String(v).trim())) && !Object.values(x.i18n?.ln || {}).some((v) => (Array.isArray(v) ? v.length : String(v).trim()))).length;
+    const nSoc = Object.keys(d.settings.social || {}).length;
+    const ok = (c) => (c ? "✅" : "⬜");
+    checklist = `<div class="card"><h2>À compléter</h2><p class="sub">Dernière publication : ${A.savedAt ? esc(fmtDate(A.savedAt)) + (A.savedBy ? " par " + esc(nameOf(A.savedBy)) : "") : "aucune (le site affiche le contenu par défaut)"}.</p>
       <ul class="todo">
-        <li>${d.settings.demoContact !== false ? "⬜" : "✅"} Remplacer les coordonnées fictives et décocher « coordonnées fictives » (Général).</li>
-        <li>${demoFlags ? "⬜ " + demoFlags + " produit(s)/réalisation(s) portent encore le badge « démo »." : "✅ Plus aucun badge « démo »."}</li>
+        <li>${ok(d.settings.email && d.settings.phone)} Adresse e-mail et téléphone de contact (Général).</li>
+        <li>${noTxt.length ? "⬜ Ajouter une accroche à : " + esc(noTxt.join(", ")) + " (Produits)." : "✅ Tous les produits ont une accroche."}</li>
         <li>${noImg ? "⬜ " + noImg + " produit(s)/réalisation(s) sans image." : "✅ Toutes les images sont renseignées."}</li>
-        <li>${(d.settings.socials || []).every((s) => s.url) ? "✅" : "⬜"} Renseigner les liens des réseaux sociaux.</li>
+        <li>${ok(nSoc)} ${nSoc ? nSoc + " réseau(x) social(aux) affiché(s)." : "Ajouter au moins un réseau social (Général)."}</li>
+        <li>${missLn ? "⬜ " + missLn + " élément(s) sans traduction en lingala (le français s’affiche)." : "✅ Lingala renseigné partout."}</li>
         <li>${S.sb ? "✅ Supabase branché." : "⬜ Brancher Supabase (comptes, messagerie, publication, formulaires)."}</li>
-        <li>⬜ Rédiger les mentions légales et la politique de confidentialité.</li>
       </ul></div>`;
   }
   return hello + `<div class="stats">${tiles.join("")}</div>` + checklist;

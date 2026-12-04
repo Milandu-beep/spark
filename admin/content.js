@@ -79,7 +79,7 @@ export function viewList(coll) {
   const cards = arr.map((x, i) => `<button class="ccard${x.visible === false ? " is-off" : ""}${UIc.fresh === x ? " is-fresh" : ""}" type="button" data-act="item-open" data-coll="${coll}" data-i="${i}">
       ${media(coll, x, i)}
       <span class="ccard__body"><b>${esc(titleOf(coll, x) || "Sans titre")}</b><span class="ccard__sub">${esc(subOf(coll, x) || "")}</span>
-        <span class="ccard__chips">${x.visible === false ? `<span class="pill pill--off">Masqué</span>` : `<span class="pill pill--ok">En ligne</span>`}${(coll === "products" || coll === "projects") && x.demo !== false ? `<span class="pill">Démo</span>` : ""}${langDots(x.i18n, keys, x._manual)}</span>
+        <span class="ccard__chips">${x.visible === false ? `<span class="pill pill--off">Masqué</span>` : `<span class="pill pill--ok">En ligne</span>`}${langDots(x.i18n, keys, x._manual)}</span>
         ${byLine(x)}</span></button>`).join("");
   return `<div class="listhead"><p class="hint">${esc(m.hint)}</p><button class="btn btn-d" type="button" data-act="item-new" data-coll="${coll}">${icon("plus", 18)} ${esc(m.add)}</button></div>
     <div class="cgrid${coll === "faq" ? " cgrid--wide" : ""}">${cards || `<p class="empty">Rien pour l’instant. Ajoutez le premier élément.</p>`}</div>`;
@@ -98,14 +98,14 @@ function itemView(coll, i) {
     return `<div class="vrow${fallback ? " vrow--fb" : ""}"><small>${esc(label.replace(/ \(.*\)$/, ""))}${tag}</small>${val}</div>`;
   }).join("");
   const facts = [];
-  if (coll === "products") facts.push(["Catégorie", I18N.fr.prd.catsLong[x.cat]], ["Lien", "produits.html#" + x.id]);
+  if (coll === "products") facts.push(["Catégorie", I18N.fr.prd.catsLong[x.cat]], ["Lien du produit", x.url || "Aucun"], ["Page sur le site", "produits.html#" + x.id]);
   if (coll === "projects") facts.push(["Catégorie", I18N.fr.work.cats[x.cat]], ["Technologies", x.stack], ["Lien", "realisations.html#" + x.id]);
   if (coll === "services") facts.push(["Lien", "services.html#svc-" + x.id]);
   const body = `<div class="iview">
       <div class="iview__media">${media(coll, x, i, true)}</div>
       <div class="iview__main">
         <div class="iview__head"><h3>${esc(titleOf(coll, x) || "Sans titre")}</h3>
-          <div class="ccard__chips">${x.visible === false ? `<span class="pill pill--off">Masqué sur le site</span>` : `<span class="pill pill--ok">En ligne</span>`}${(coll === "products" || coll === "projects") && x.demo !== false ? `<span class="pill">Badge démo</span>` : ""}</div>
+          <div class="ccard__chips">${x.visible === false ? `<span class="pill pill--off">Masqué sur le site</span>` : `<span class="pill pill--ok">En ligne</span>`}</div>
           ${byLine(x)}</div>
         ${facts.length ? `<dl class="facts">${facts.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b || "—")}</dd></div>`).join("")}</dl>` : ""}
         ${tabs}<div class="vrows">${rows}</div>
@@ -131,12 +131,13 @@ function langEditor(keys) {
 function editForm(coll) {
   const p = EDIT.obj, i = EDIT.ctx.i;
   let top = "";
-  if (coll === "products") top = `<div class="grid3">${field("@.name", "Nom du produit")}${field("@.mono", "Monogramme", { max: 3, hint: "2 lettres, si pas de logo." })}${colorField("@.color", "Couleur", p.color)}${select("@.cat", "Catégorie", p.cat, CAT_OPTS)}${field("@.id", "Identifiant (lien)", { slug: true, coll, index: i, hint: "produits.html#" + p.id })}</div>
-      <div class="row">${check("@.visible", "Visible sur le site", p.visible !== false)}${check("@.demo", "Badge « Concept, démo » et tarif fictif", p.demo !== false)}</div>
+  if (coll === "products") top = `<div class="grid3">${field("@.name", "Nom du produit")}${field("@.mono", "Monogramme", { max: 3, hint: "2 lettres, si pas de logo." })}${colorField("@.color", "Couleur", p.color)}${select("@.cat", "Catégorie", p.cat, CAT_OPTS)}${field("@.id", "Identifiant de la fiche", { slug: true, coll, index: i, hint: "Court, sans espaces : produits.html#" + p.id })}</div>
+      ${field("@.url", "Lien du produit (facultatif)", { type: "url", ph: "https://…", hint: "Adresse de l’application ou du site du produit : un bouton « Ouvrir le produit » apparaît sur sa fiche." })}
+      <div class="row">${check("@.visible", "Visible sur le site", p.visible !== false)}</div>
       ${imgField("@.logo", "Logo du produit", "Carré, 256×256 px minimum. Remplace le monogramme.", "logo")}
       ${imgField("@.image", "Visuel du produit", "16:10, 1600×1000 px conseillé.", "photo")}`;
   if (coll === "projects") top = `<div class="grid3">${select("@.cat", "Catégorie", p.cat, WCAT_OPTS)}${select("@.theme", "Style du visuel généré", String(p.theme || 0), THEME_OPTS)}${field("@.stack", "Technologies")}${field("@.id", "Identifiant (lien)", { slug: true, coll, index: i })}</div>
-      <div class="row">${check("@.visible", "Visible sur le site", p.visible !== false)}${check("@.demo", "Badge « Exemple de démonstration »", p.demo !== false)}</div>
+      <div class="row">${check("@.visible", "Visible sur le site", p.visible !== false)}</div>
       ${imgField("@.image", "Image du projet", "16:10, 1600×1000 px conseillé.", "photo")}`;
   if (coll === "services") {
     const known = SVC_ICONS.some((x) => x[1] === p.icon);
@@ -170,8 +171,8 @@ function renderEdit() {
 
 function newItem(coll) {
   const by = { _by: S.user ? S.user.id : null, _at: new Date().toISOString() };
-  if (coll === "products") return Object.assign({ id: uniqueId(coll, "nouveau-produit"), name: "Nouveau produit", mono: "Np", color: "#1F4E79", cat: "saas", logo: "", image: "", visible: false, demo: true, i18n: blankLangs({ tag: "", ben: [], feat: [], plan: "", price: "", per: "" }) }, by);
-  if (coll === "projects") return Object.assign({ id: uniqueId(coll, "nouveau-projet"), cat: "web", theme: 0, stack: "", image: "", visible: false, demo: false, i18n: blankLangs({ t: "", s: "", d: "" }) }, by);
+  if (coll === "products") return Object.assign({ id: uniqueId(coll, "nouveau-produit"), name: "Nouveau produit", mono: "Np", color: "#1F4E79", cat: "saas", logo: "", image: "", url: "", visible: false, i18n: blankLangs({ tag: "", ben: [], feat: [], plan: "", price: "", per: "" }) }, by);
+  if (coll === "projects") return Object.assign({ id: uniqueId(coll, "nouveau-projet"), cat: "web", theme: 0, stack: "", image: "", visible: false, i18n: blankLangs({ t: "", s: "", d: "" }) }, by);
   if (coll === "services") return Object.assign({ id: uniqueId(coll, "nouveau-service"), icon: SVC_ICONS[0][1], visible: false, i18n: blankLangs({ t: "", d: "", x: "" }) }, by);
   if (coll === "faq") return Object.assign({ id: uniqueId(coll, "question"), visible: false, i18n: blankLangs({ q: "", a: "" }) }, by);
   return Object.assign({ id: uniqueId(coll, "valeur"), visible: false, i18n: blankLangs({ t: "", d: "" }) }, by);
@@ -215,7 +216,7 @@ export function viewGeneral() {
   const active = SOCIALS.filter((n) => social[n.id]).length;
   return `<section class="card"><div class="card__head"><div><h2>Identité visuelle</h2><p class="sub">Logos et image d’accueil du site.</p></div><button class="btn" type="button" data-act="gen-edit" data-part="identity">${icon("pencil", 16)} Modifier</button></div>
       <div class="logo-row">${logo("logoWide", "Logo principal")}${logo("logoIcon", "Icône de marque")}${logo("heroImage", "Image d’accueil (facultative)")}</div>${byLine(s)}</section>
-    <section class="card"><div class="card__head"><div><h2>Coordonnées</h2><p class="sub">Page Contact et pied de page. Cliquez sur une ligne pour la modifier.${s.demoContact !== false ? ` <span class="pill pill--warn">Affichées comme fictives</span>` : ""}</p></div></div>
+    <section class="card"><div class="card__head"><div><h2>Coordonnées</h2><p class="sub">Page Contact et pied de page. Une information vide n’apparaît pas sur le site. Cliquez sur une ligne pour la modifier.</p></div></div>
       <div class="irows">${[["mail", "E-mail", s.email], ["phone", "Téléphone", s.phone], ["chat", "WhatsApp", s.whatsapp], ["home", "Adresse", (s.address || {}).fr], ["history", "Horaires", (s.hours || {}).fr]].map(([ic, l, v]) => infoRow(ic, l, v, "gen-edit", 'data-part="contact"')).join("")}</div></section>
     <section class="card"><div class="card__head"><div><h2>Réseaux sociaux</h2><p class="sub">${active ? active + " réseau(x) affiché(s) sur le site." : "Aucun réseau affiché pour l’instant."} Ajoutez un lien : l’icône s’active aussitôt sur le site.</p></div></div>
       <div class="sgrid">${SOCIALS.map((n) => { const on = !!social[n.id]; return `<button class="stile${on ? " is-on" : ""}" type="button" data-act="social-edit" data-net="${n.id}" style="--brand:#${n.color}">
@@ -233,8 +234,7 @@ function genEdit(part) {
   } else {
     openModal({ title: "Coordonnées", size: "md", kind: "mdl--edit",
       body: `<div class="eform"><div class="grid2">${field("@.email", "Adresse e-mail", { type: "email" })}${field("@.phone", "Téléphone", { type: "tel" })}</div>${field("@.whatsapp", "WhatsApp (facultatif)", { type: "tel", ph: "+243 …", hint: "Format international ; le site crée un lien direct." })}
-        ${field("@.address.fr", "Adresse")}${field("@.hours.fr", "Horaires")}<p class="hint">Adresse et horaires sont retraduits automatiquement dans les autres langues.</p>
-        ${check("@.demoContact", "Afficher le badge « Coordonnées fictives »", EDIT.obj.demoContact !== false)}</div>`,
+        ${field("@.address.fr", "Adresse")}${field("@.hours.fr", "Horaires")}<p class="hint">Adresse et horaires sont retraduits automatiquement dans les autres langues. Laissez un champ vide pour le masquer sur le site.</p></div>`,
       footer: `<span class="foot__sp"></span><button class="btn" type="button" data-act="modal-close">Annuler</button><button class="btn btn-y" type="button" data-act="gen-apply">${icon("check", 16)} Appliquer</button>` });
   }
 }

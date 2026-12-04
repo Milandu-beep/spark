@@ -213,9 +213,9 @@ Actions : `create` (compte + profil, mot de passe provisoire à changer à la 1r
 
 | Section | Contenu |
 |---|---|
-| Général & coordonnées | Logo principal, icône, image d’accueil facultative, e-mail, téléphone, **WhatsApp** (lien direct `wa.me`), adresse et horaires (traduits automatiquement), badge « coordonnées fictives », réseaux sociaux |
-| Produits | Nom, monogramme, couleur, catégorie, identifiant de lien, logo, visuel, accroche, avantages, fonctionnalités, prix, période, modalités ; visible / masqué ; badge « démo » |
-| Réalisations | Catégorie, technologies, image, style du visuel généré, titre, secteur, description ; badge « démonstration » |
+| Général & coordonnées | Logo principal, icône, image d’accueil facultative, e-mail, téléphone, **WhatsApp** (lien direct `wa.me`), adresse et horaires (traduits automatiquement), réseaux sociaux. **Une information laissée vide n’apparaît pas sur le site.** |
+| Produits | Nom, monogramme, couleur, catégorie, identifiant de lien, logo, visuel, accroche, avantages, fonctionnalités, prix, période, modalités, **lien du produit** (bouton « Ouvrir le produit ») ; visible / masqué. Les blocs vides (fonctionnalités, tarif…) ne s’affichent pas |
+| Réalisations | Catégorie, technologies, image, style du visuel généré, titre, secteur, description ; visible / masqué |
 | Services | Pictogramme, titre, description, détail |
 | FAQ | Questions et réponses de la page Services, ordre, visibilité |
 | Page À propos | Titre, raison d’être, mission, vision, innovation, ambitions (une par ligne) et cartes de valeurs |
@@ -256,7 +256,7 @@ On écrit **en français** (onglet « Français (source) » de la fenêtre de mo
 ```js
 {
   version: 3,
-  settings: { logoWide, logoIcon, heroImage, email, phone, whatsapp, demoContact,
+  settings: { logoWide, logoIcon, heroImage, email, phone, whatsapp,
               address: { fr, en, … }, hours: { fr, en, … },
               social: { facebook: "https://…", x: "https://…", … } },   // réseau sans lien = masqué
   services: [ { id, icon, visible, i18n: { fr: { t, d, x }, … } } ],
@@ -270,6 +270,10 @@ On écrit **en français** (onglet « Français (source) » de la fenêtre de mo
 ```
 
 Un contenu publié avec la version 1 (sans `faq` ni `about`) est complété automatiquement par les valeurs par défaut ; l’ancienne liste `socials` est convertie automatiquement en `social`. Chaque élément modifié porte aussi `_by` (identifiant de l’auteur), `_at` (date) et, si besoin, `_manual` (champs corrigés à la main par langue).
+
+### Contenu réel uniquement
+
+Depuis la mise en production, le site ne contient plus aucune donnée fictive : pas de produits ni de réalisations d’exemple, pas de coordonnées factices, pas de mentions « démo » ou « maquette ». Une section sans contenu (par exemple aucune réalisation) est masquée sur l’accueil et affiche un message neutre sur sa page. Les mentions légales et la politique de confidentialité décrivent le fonctionnement réel du site (hébergement Vercel, formulaires stockés chez Supabase, aucun cookie publicitaire). **Complétez les mentions légales** avec les informations d’immatriculation de l’entreprise (RCCM, numéro d’identification nationale, adresse du siège) dès qu’elles sont disponibles : elles se modifient dans `js/i18n.js` (clés `legal.legalB` et `legal.privacyB`).
 
 ## 14. Sécurité : l’essentiel
 
