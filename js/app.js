@@ -14,6 +14,12 @@
 (function () {
   "use strict";
 
+  /* Lien « mot de passe oublié » arrivé sur le site public : on le relaie à l’espace équipe. */
+  if (/(access_token|error_code)=/.test(location.hash) && /type=recovery|error_code=/.test(location.hash)) {
+    location.replace("admin/" + location.hash);
+    return;
+  }
+
   var C = window.SPARK_CONFIG;
   var I18N = window.SPARK_I18N;
   var LANGS = window.SPARK_LANGS;

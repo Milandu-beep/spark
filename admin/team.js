@@ -1,19 +1,29 @@
 /* =====================================================================
    SPARK – Admin · Mon profil et gestion de l’équipe
    ===================================================================== */
-import { S, esc, toast, fmtDate, fullName, avatar, storeImage, fnError, isDemo, isAdmin, needSupabase, nextId, hooks } from "./core.js";
+import { S, esc, toast, fmtDate, fullName, avatar, storeImage, fnError, isDemo, isAdmin, needSupabase, nextId, hooks, skeleton, DIR, logActivity, icon } from "./core.js";
 
-export const T = { members: null, showCreate: false, editing: null, pwFor: null };
+export const T = { members: null, resets: [], showCreate: false, editing: null, pwFor: null };
 const PERM_LABELS = { content: "Contenu du site (pages, produits, images…)", requests: "Demandes reçues (devis et contact)" };
 const ROLE_LABELS = { admin: "Administrateur", adjoint: "Administrateur adjoint" };
 
 export async function loadTeam() {
   if (isDemo()) { T.members = []; return; }
   const { data, error } = await S.sb.from("staff")
-    .select("user_id, username, first_name, last_name, email, phone, job_title, avatar_url, bio, role, permissions, active, created_at, last_seen_at")
+    .select("user_id, username, first_name, last_name, email, phone, job_title, avatar_url, bio, role, permissions, active, created_at, last_seen_at, must_change_password")
     .order("role").order("first_name");
   if (error) { toast("Lecture de l’équipe impossible : " + error.message, true); T.members = []; return; }
   T.members = data;
+  Object.keys(DIR).forEach((k) => delete DIR[k]);
+  data.forEach((m) => { DIR[m.user_id] = m; });
+  if (isAdmin()) await loadResets();
+}
+
+/* Demandes « mot de passe oublié » en attente (administrateurs). */
+export async function loadResets() {
+  const { data } = await S.sb.from("password_reset_requests").select("id, user_id, created_at").eq("status", "pending").order("created_at", { ascending: false });
+  T.resets = data || [];
+  hooks.refreshBadges();
 }
 export const memberById = (id) => (T.members || []).find((m) => m.user_id === id);
 
@@ -38,7 +48,7 @@ export function viewProfile() {
       ${avatar(m, 88)}
       <div style="flex:1;min-width:0"><h2 style="font-size:22px">${esc(fullName(m))}</h2>
         <p class="sub">@${esc(m.username || "—")} · ${esc(ROLE_LABELS[m.role])}${m.job_title ? " · " + esc(m.job_title) : ""}</p>
-        <div class="row" style="margin-top:12px"><label class="btn btn-sm upl">Changer la photo…<input type="file" accept="image/png,image/jpeg,image/webp" data-avatar="me"></label>
+        <div class="row" style="margin-top:12px"><label class="btn btn-sm upl">${icon("camera", 16)} ${m.avatar_url ? "Changer la photo" : "Ajouter une photo"}<input type="file" accept="image/png,image/jpeg,image/webp" data-avatar="me"></label>
         ${m.avatar_url ? `<button class="btn btn-sm btn-danger" type="button" data-act="avatar-clear">Retirer la photo</button>` : ""}</div></div>
     </div>
     <form class="card" id="profile-form" novalidate><h2>Informations personnelles</h2><div class="sect">
@@ -100,18 +110,21 @@ function editForm(m) {
 export function viewTeam() {
   if (isDemo()) return needSupabase("Équipe", "L’administrateur crée des comptes d’administrateurs adjoints (nom, prénom, e-mail, téléphone, fonction, identifiant), choisit leurs autorisations, peut les désactiver ou les supprimer.");
   if (!isAdmin()) return `<p class="empty">Réservé aux administrateurs.</p>`;
-  if (T.members === null) { loadTeam().then(() => hooks.renderView()); return `<p class="empty">Chargement de l’équipe…</p>`; }
+  if (T.members === null) { loadTeam().then(() => hooks.renderView()); return skeleton("list", 4); }
   const list = T.members.map((m) => {
     const open = T.editing === m.user_id;
     return `<div class="item${open ? " open" : ""}"><div class="item__head">${avatar(m, 44)}
       <div class="item__title"><b>${esc(fullName(m))}${m.user_id === S.user.id ? " (vous)" : ""}</b><span>@${esc(m.username || "—")} · ${esc(m.job_title || ROLE_LABELS[m.role])} · ${esc(m.email || "")}${m.phone ? " · " + esc(m.phone) : ""}</span></div>
       <span class="pill${m.role === "admin" ? " pill--k" : ""}">${esc(ROLE_LABELS[m.role])}</span>
-      ${m.active ? "" : `<span class="pill pill--off">Désactivé</span>`}
+      ${m.active ? "" : `<span class="pill pill--off">Désactivé</span>`}${m.must_change_password ? `<span class="pill pill--warn">Mot de passe provisoire</span>` : ""}
       <span class="hint" style="margin:0;min-width:120px;text-align:right">${m.last_seen_at ? "Vu " + esc(fmtDate(m.last_seen_at)) : "Jamais connecté"}</span>
       <button class="btn btn-sm${open ? " btn-d" : ""}" type="button" data-act="member-edit" data-uid="${esc(m.user_id)}" aria-expanded="${open}">${open ? "Fermer" : "Modifier"}</button>
     </div>${open ? editForm(m) : ""}</div>`;
   }).join("");
-  return `<div class="row" style="justify-content:space-between;margin-bottom:16px"><p class="hint" style="margin:0;max-width:640px">${T.members.length} membre(s). Les adjoints voient uniquement leur tableau de bord, leur profil, la messagerie et les sections autorisées.</p>
+  const seen = new Set();
+  const resets = T.resets.filter((r) => !seen.has(r.user_id) && seen.add(r.user_id));
+  const banner = resets.length ? `<div class="banner banner--warn">${icon("key")}<div><b>${resets.length} demande(s) de mot de passe oublié.</b> ${resets.map((r) => `<button class="btn btn-sm" type="button" data-act="reset-help" data-uid="${esc(r.user_id)}">${esc(fullName(DIR[r.user_id]))} · ${esc(fmtDate(r.created_at))}</button>`).join(" ")}<p class="hint" style="margin:6px 0 0">Vérifiez l’identité de la personne (appel, message), puis attribuez-lui un mot de passe provisoire : elle devra le changer à la connexion.</p></div></div>` : "";
+  return banner + `<div class="row" style="justify-content:space-between;margin-bottom:16px"><p class="hint" style="margin:0;max-width:640px">${T.members.length} membre(s). Les adjoints voient uniquement leur tableau de bord, leur profil, la messagerie et les sections autorisées.</p>
       ${T.showCreate ? "" : `<button class="btn btn-d" type="button" data-act="team-new">+ Ajouter un membre</button>`}</div>
     ${T.showCreate ? createForm() : ""}<div class="list" style="margin-top:16px">${list}</div>`;
 }
@@ -131,9 +144,10 @@ export async function onClick(act, b) {
     case "gen-pass": { const f = b.closest("form").querySelector('[name="password"]'); f.value = genPassword(); f.type = "text"; return true; }
     case "member-edit": T.editing = T.editing === b.dataset.uid ? null : b.dataset.uid; T.pwFor = null; hooks.renderView(); return true;
     case "member-pass": T.pwFor = b.dataset.uid; hooks.renderView(); return true;
+    case "reset-help": T.editing = b.dataset.uid; T.pwFor = b.dataset.uid; hooks.renderView(); document.querySelector("#member-form")?.scrollIntoView({ behavior: "smooth", block: "center" }); return true;
     case "member-pass-save": {
       const pw = b.closest("form").querySelector('[name="new_password"]').value;
-      try { await invoke({ action: "set_password", user_id: b.dataset.uid, password: pw }); T.pwFor = null; hooks.renderView(); toast("Mot de passe défini. Communiquez-le de façon sûre."); }
+      try { await invoke({ action: "set_password", user_id: b.dataset.uid, password: pw }); T.pwFor = null; hooks.renderView(); toast("Mot de passe provisoire défini. Communiquez-le de façon sûre : il devra être changé à la connexion."); await loadTeam(); hooks.renderView(); }
       catch (e) { toast(e.message, true); }
       return true;
     }
@@ -163,13 +177,14 @@ export async function onSubmit(form) {
   const btn = form.querySelector('[type="submit"]'); if (btn) btn.disabled = true;
   try {
     if (form.id === "profile-form") {
-      await saveMe({ first_name: v("first_name"), last_name: v("last_name"), phone: v("phone") || null, job_title: v("job_title") || null, bio: v("bio") || null });
+      if (await saveMe({ first_name: v("first_name"), last_name: v("last_name"), phone: v("phone") || null, job_title: v("job_title") || null, bio: v("bio") || null })) logActivity("profile.update", fullName(S.me));
     }
     if (form.id === "password-form") {
       if (v("password").length < 8) return toast("8 caractères minimum.", true), true;
       if (v("password") !== v("confirm")) return toast("Les deux mots de passe ne correspondent pas.", true), true;
       const { error } = await S.sb.auth.updateUser({ password: v("password") });
-      if (error) toast("Changement impossible : " + error.message, true); else { form.reset(); toast("Mot de passe changé."); }
+      if (error) toast("Changement impossible : " + error.message, true);
+      else { form.reset(); toast("Mot de passe changé."); logActivity("profile.password", fullName(S.me)); if (S.me.must_change_password) await S.sb.from("staff").update({ must_change_password: false }).eq("user_id", S.user.id); }
     }
     if (form.id === "team-create") {
       const role = v("role");
@@ -184,7 +199,7 @@ export async function onSubmit(form) {
       if (form.elements.active && !form.elements.active.disabled) patch.active = form.elements.active.checked;
       const { error } = await S.sb.from("staff").update(patch).eq("user_id", form.dataset.uid);
       if (error) toast("Enregistrement impossible : " + (/unique/i.test(error.message) ? "identifiant déjà utilisé." : error.message), true);
-      else { if (form.dataset.uid === S.user.id) await refreshMe(); T.editing = null; await loadTeam(); hooks.renderShell(); toast("Membre mis à jour."); }
+      else { logActivity("team.update", `${patch.first_name} ${patch.last_name} (@${patch.username || ""})`, { user_id: form.dataset.uid }); if (form.dataset.uid === S.user.id) await refreshMe(); T.editing = null; await loadTeam(); hooks.renderShell(); toast("Membre mis à jour."); }
     }
   } catch (e) { toast(e.message, true); }
   finally { if (btn && document.body.contains(btn)) btn.disabled = false; }

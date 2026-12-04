@@ -348,7 +348,8 @@ begin
 end;
 $$;
 
--- Boîte de réception : conversations, dernier message, non-lus.
+-- Boîte de réception : conversations, dernier message, non-lus (remplacée en version 3).
+drop function if exists public.chat_inbox();
 create or replace function public.chat_inbox()
 returns table (id uuid, kind text, title text, last_message_at timestamptz, last_body text,
                last_sender uuid, unread integer, other_id uuid, member_count integer)
@@ -441,3 +442,210 @@ on conflict do nothing;
 -- Les membres suivants (administrateurs ou adjoints) se créent depuis
 -- l’admin › Équipe, grâce à la fonction Edge « staff-admin ».
 -- ---------------------------------------------------------------------
+
+
+-- =====================================================================
+-- VERSION 3
+--   8. Changement de mot de passe obligatoire à la première connexion
+--   9. Demandes de réinitialisation adressées à l’administrateur (sans e-mail)
+--  10. Journal d’activité (qui a fait quoi) et historique des publications
+--  11. Messagerie : thèmes de discussion, retrait de messages
+-- =====================================================================
+
+-- 8. --------------------------------------------------------------------
+alter table public.staff add column if not exists must_change_password boolean not null default false;
+
+
+-- 9. --------------------------------------------------------------------
+create table if not exists public.password_reset_requests (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null references public.staff (user_id) on delete cascade,
+  created_at timestamptz not null default now(),
+  status     text not null default 'pending' check (status in ('pending', 'done'))
+);
+alter table public.password_reset_requests enable row level security;
+drop policy if exists "réinitialisation: lecture admin" on public.password_reset_requests;
+create policy "réinitialisation: lecture admin" on public.password_reset_requests
+  for select to authenticated using (public.is_admin());
+drop policy if exists "réinitialisation: traitement admin" on public.password_reset_requests;
+create policy "réinitialisation: traitement admin" on public.password_reset_requests
+  for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- Appelée depuis « Mot de passe oublié ». Ne révèle jamais si le compte existe.
+create or replace function public.request_password_reset(p_login text)
+returns void language plpgsql security definer set search_path = public as $$
+declare uid uuid;
+begin
+  select s.user_id into uid
+  from public.staff s join auth.users u on u.id = s.user_id
+  where s.active and (lower(s.username) = lower(trim(p_login)) or lower(u.email) = lower(trim(p_login)))
+  limit 1;
+  if uid is null then return; end if;
+  if exists (select 1 from public.password_reset_requests
+             where user_id = uid and status = 'pending' and created_at > now() - interval '15 minutes') then
+    return;
+  end if;
+  insert into public.password_reset_requests (user_id) values (uid);
+end;
+$$;
+revoke all on function public.request_password_reset(text) from public;
+grant execute on function public.request_password_reset(text) to anon, authenticated;
+
+
+-- 10. -------------------------------------------------------------------
+create table if not exists public.activity_log (
+  id         bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  actor_id   uuid default auth.uid() references public.staff (user_id) on delete set null,
+  action     text not null check (char_length(action) <= 60),
+  target     text check (char_length(target) <= 300),
+  details    jsonb
+);
+create index if not exists activity_log_created_idx on public.activity_log (created_at desc);
+alter table public.activity_log enable row level security;
+drop policy if exists "journal: écrire ses actions" on public.activity_log;
+create policy "journal: écrire ses actions" on public.activity_log
+  for insert to authenticated with check (actor_id = auth.uid() and public.is_staff());
+drop policy if exists "journal: lecture" on public.activity_log;
+create policy "journal: lecture" on public.activity_log
+  for select to authenticated using (public.is_admin() or actor_id = auth.uid());
+revoke update, delete on public.activity_log from anon, authenticated;
+
+-- Chaque publication du contenu est conservée (50 dernières), avec son auteur.
+create table if not exists public.site_content_history (
+  id           bigint generated always as identity primary key,
+  content_id   text not null,
+  data         jsonb not null,
+  published_at timestamptz not null default now(),
+  published_by uuid references auth.users (id) on delete set null
+);
+create index if not exists site_content_history_idx on public.site_content_history (content_id, published_at desc);
+alter table public.site_content_history enable row level security;
+drop policy if exists "historique: lecture équipe contenu" on public.site_content_history;
+create policy "historique: lecture équipe contenu" on public.site_content_history
+  for select to authenticated using (public.has_perm('content'));
+revoke insert, update, delete on public.site_content_history from anon, authenticated;
+
+create or replace function public.site_content_after_write()
+returns trigger language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.site_content_history (content_id, data, published_at, published_by)
+    values (new.id, new.data, coalesce(new.updated_at, now()), coalesce(new.updated_by, auth.uid()));
+  delete from public.site_content_history h
+    where h.content_id = new.id and h.id not in (
+      select id from public.site_content_history where content_id = new.id order by published_at desc, id desc limit 50);
+  return new;
+end;
+$$;
+drop trigger if exists site_content_after_write on public.site_content;
+create trigger site_content_after_write after insert or update on public.site_content
+  for each row execute function public.site_content_after_write();
+
+
+-- 11. -------------------------------------------------------------------
+alter table public.chat_conversations add column if not exists theme text not null default 'spark';
+alter table public.chat_conversations drop constraint if exists chat_conversations_theme_check;
+alter table public.chat_conversations add constraint chat_conversations_theme_check
+  check (theme in ('spark', 'ocean', 'foret', 'lavande', 'corail', 'rose', 'nuit'));
+
+alter table public.chat_messages add column if not exists kind text not null default 'text';
+alter table public.chat_messages add column if not exists deleted_at timestamptz;
+alter table public.chat_messages drop constraint if exists chat_messages_kind_check;
+alter table public.chat_messages add constraint chat_messages_kind_check check (kind in ('text', 'system'));
+alter table public.chat_messages drop constraint if exists chat_messages_body_check;
+alter table public.chat_messages add constraint chat_messages_body_check
+  check (char_length(body) <= 4000 and (deleted_at is not null or char_length(body) >= 1));
+
+-- Les membres n’envoient que des messages texte ; les messages système viennent des fonctions.
+drop policy if exists "chat: envoyer un message" on public.chat_messages;
+create policy "chat: envoyer un message" on public.chat_messages
+  for insert to authenticated
+  with check (sender_id = auth.uid() and kind = 'text' and deleted_at is null and public.is_member(conversation_id));
+drop policy if exists "chat: supprimer son message" on public.chat_messages;
+
+-- Messages masqués « pour moi ».
+create table if not exists public.chat_hidden (
+  message_id bigint not null references public.chat_messages (id) on delete cascade,
+  user_id    uuid not null default auth.uid() references public.staff (user_id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (message_id, user_id)
+);
+alter table public.chat_hidden enable row level security;
+drop policy if exists "chat: voir ses messages masqués" on public.chat_hidden;
+create policy "chat: voir ses messages masqués" on public.chat_hidden
+  for select to authenticated using (user_id = auth.uid());
+revoke insert, update, delete on public.chat_hidden from anon, authenticated;
+
+-- Retirer pour tout le monde (ses propres messages) : le texte est effacé.
+create or replace function public.chat_unsend(p_msg bigint)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  update public.chat_messages set body = '', deleted_at = now()
+    where id = p_msg and sender_id = auth.uid() and kind = 'text' and deleted_at is null and public.is_staff();
+  if not found then raise exception 'Message introuvable ou déjà retiré'; end if;
+end;
+$$;
+
+-- Retirer pour moi (n’importe quel message de mes conversations).
+create or replace function public.chat_hide(p_msg bigint)
+returns void language plpgsql security definer set search_path = public as $$
+declare conv uuid;
+begin
+  select conversation_id into conv from public.chat_messages where id = p_msg;
+  if conv is null or not public.is_member(conv) then raise exception 'Accès refusé'; end if;
+  insert into public.chat_hidden (message_id, user_id) values (p_msg, auth.uid()) on conflict do nothing;
+end;
+$$;
+
+-- Changer le thème d’une discussion (visible par tous ses membres).
+create or replace function public.chat_set_theme(p_conv uuid, p_theme text)
+returns void language plpgsql security definer set search_path = public as $$
+declare who text;
+begin
+  if not public.is_member(p_conv) then raise exception 'Accès refusé'; end if;
+  update public.chat_conversations set theme = p_theme where id = p_conv;
+  select coalesce(nullif(first_name, ''), username, 'Quelqu’un') into who from public.staff where user_id = auth.uid();
+  insert into public.chat_messages (conversation_id, sender_id, kind, body)
+    values (p_conv, auth.uid(), 'system', who || ' a changé le thème de la discussion.');
+end;
+$$;
+
+revoke all on function public.chat_unsend(bigint), public.chat_hide(bigint), public.chat_set_theme(uuid, text) from public, anon;
+grant execute on function public.chat_unsend(bigint), public.chat_hide(bigint), public.chat_set_theme(uuid, text) to authenticated;
+
+-- Boîte de réception enrichie (thème, type du dernier message, message retiré).
+drop function if exists public.chat_inbox();
+create or replace function public.chat_inbox()
+returns table (id uuid, kind text, title text, theme text, last_message_at timestamptz, last_body text,
+               last_sender uuid, last_kind text, last_deleted boolean, unread integer, other_id uuid, member_count integer)
+language sql stable security definer set search_path = public as $$
+  select c.id, c.kind, c.title, c.theme, c.last_message_at, lm.body, lm.sender_id, lm.kind, lm.deleted_at is not null,
+    (select count(*) from public.chat_messages m
+      where m.conversation_id = c.id and m.created_at > me.last_read_at
+        and m.sender_id is distinct from auth.uid() and m.deleted_at is null and m.kind = 'text'
+        and not exists (select 1 from public.chat_hidden h where h.message_id = m.id and h.user_id = auth.uid()))::int,
+    (select cm.user_id from public.chat_members cm
+      where cm.conversation_id = c.id and cm.user_id <> auth.uid() limit 1),
+    (select count(*) from public.chat_members cm where cm.conversation_id = c.id)::int
+  from public.chat_members me
+  join public.chat_conversations c on c.id = me.conversation_id
+  left join lateral (
+    select m.body, m.sender_id, m.kind, m.deleted_at from public.chat_messages m
+    where m.conversation_id = c.id
+      and not exists (select 1 from public.chat_hidden h where h.message_id = m.id and h.user_id = auth.uid())
+    order by m.created_at desc, m.id desc limit 1) lm on true
+  where me.user_id = auth.uid() and public.is_staff()
+  order by c.last_message_at desc;
+$$;
+revoke all on function public.chat_inbox() from public, anon;
+grant execute on function public.chat_inbox() to authenticated;
+
+-- Temps réel : changements de thème.
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (select 1 from pg_publication_tables
+                     where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'chat_conversations') then
+    alter publication supabase_realtime add table public.chat_conversations;
+  end if;
+end $$;

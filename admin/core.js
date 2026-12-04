@@ -167,3 +167,55 @@ export function needSupabase(title, what) {
   return `<div class="card"><h2>${esc(title)}</h2><p class="sub" style="margin-top:8px">${what}</p>
     <p class="sub" style="margin-top:12px">Cette fonction a besoin de Supabase (comptes et données partagées entre plusieurs personnes). Renseignez <code>js/config.js</code> puis suivez la section « Brancher Supabase » de DOCUMENTATION.md.</p></div>`;
 }
+
+/* ------------------------------ icônes (style Lucide, 24×24) ------------------------------ */
+export const ICON = {
+  home: "M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z",
+  chat: "M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z",
+  settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
+  box: "M21 8 12 3 3 8v8l9 5 9-5z M3 8l9 5 9-5 M12 13v8",
+  image: "M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15.5 9.5a1.5 1.5 0 1 0 0-.01",
+  layers: "M12 3 2 8l10 5 10-5z M2 13l10 5 10-5 M2 18l10 5 10-5",
+  help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3 M12 17h.01",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 16v-4 M12 8h.01",
+  inbox: "M22 12h-6l-2 3h-4l-2-3H2 M5.5 5h13L22 12v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-7z",
+  users: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8",
+  activity: "M22 12h-4l-3 9L9 3l-3 9H2",
+  history: "M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5 M12 7v5l4 2",
+  user: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+  logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4 M16 17l5-5-5-5 M21 12H9",
+  menu: "M4 6h16 M4 12h16 M4 18h16",
+  collapse: "M15 18l-6-6 6-6",
+  external: "M15 3h6v6 M10 14 21 3 M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
+  palette: "M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22z M7.5 10.5h.01 M10.5 7.5h.01 M14.5 7.5h.01 M17.5 10.5h.01",
+  more: "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z M19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z M5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z",
+  send: "M22 2 11 13 M22 2l-7 20-4-9-9-4z",
+  key: "M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4",
+  camera: "M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"
+};
+export const icon = (name, size = 20) => `<svg class="ic-svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[name] || ""}"/></svg>`;
+
+/* Squelettes de chargement : jamais de zone vide pendant un chargement. */
+export function skeleton(kind = "list", n = 4) {
+  if (kind === "chat") {
+    return `<div class="skel-chat" aria-busy="true" aria-label="Chargement"><div>${Array.from({ length: 6 }, () => `<div class="skel-row"><span class="skel skel--av"></span><span style="flex:1"><span class="skel skel--line" style="width:60%"></span><span class="skel skel--line" style="width:85%"></span></span></div>`).join("")}</div><div class="skel-thread">${[50, 35, 60, 40].map((w, i) => `<span class="skel skel--bubble" style="width:${w}%;align-self:${i % 2 ? "flex-end" : "flex-start"}"></span>`).join("")}</div></div>`;
+  }
+  if (kind === "cards") return `<div class="stats" aria-busy="true">${Array.from({ length: n }, () => `<div class="stat"><span class="skel skel--line" style="width:40%;height:28px"></span><span class="skel skel--line" style="width:70%"></span></div>`).join("")}</div>`;
+  return `<div class="list" aria-busy="true" aria-label="Chargement">${Array.from({ length: n }, () => `<div class="item"><div class="item__head"><span class="skel skel--av"></span><span style="flex:1"><span class="skel skel--line" style="width:35%"></span><span class="skel skel--line" style="width:60%"></span></span></div></div>`).join("")}</div>`;
+}
+
+/* Annuaire de l’équipe (id → profil), tenu à jour par team.js. */
+export const DIR = {};
+export const nameOf = (id) => (id && DIR[id] ? fullName(DIR[id]) : id ? "Membre supprimé" : "—");
+
+/* Journal d’activité (mode Supabase uniquement ; une erreur n’interrompt jamais l’action). */
+export async function logActivity(action, target, details) {
+  if (!S.sb || !S.user) return;
+  try { await S.sb.from("activity_log").insert({ actor_id: S.user.id, action, target: String(target || "").slice(0, 300), details: details || null }); } catch (e) { /* ignore */ }
+}
+export const ACTION_LABELS = {
+  "content.publish": "a publié le contenu", "image.upload": "a téléversé une image", "content.restore": "a restauré une version",
+  "request.status": "a traité une demande", "request.delete": "a supprimé une demande",
+  "team.create": "a créé le compte de", "team.update": "a modifié le profil de", "team.password": "a défini un mot de passe provisoire pour",
+  "team.delete": "a supprimé le compte de", "profile.update": "a mis à jour son profil", "profile.password": "a changé son mot de passe"
+};

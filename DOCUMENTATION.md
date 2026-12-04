@@ -93,7 +93,10 @@ Dans Supabase › *Project Settings › API Keys* :
 | `staff` | Profils de l’équipe : identifiant, prénom, nom, e-mail, téléphone, fonction, photo, présentation, rôle, autorisations, compte actif |
 | `site_content` | Le contenu du site (une ligne JSON `main`), lisible par tous, modifiable par les membres autorisés « contenu » |
 | `contact_requests` | Demandes envoyées par les formulaires ; envoi public, lecture par les membres autorisés « demandes » |
-| `chat_conversations`, `chat_members`, `chat_messages` | Messagerie ; chaque membre ne lit que ses conversations |
+| `chat_conversations`, `chat_members`, `chat_messages`, `chat_hidden` | Messagerie (thème, messages retirés, messages masqués pour soi) ; chaque membre ne lit que ses conversations |
+| `activity_log` | Journal d’activité (lecture : administrateurs ; chacun voit ses propres actions) |
+| `site_content_history` | 50 dernières versions publiées du contenu, avec leur auteur |
+| `password_reset_requests` | Demandes « mot de passe oublié » adressées aux administrateurs |
 | bucket `spark-media` | Images publiques (5 Mo max, PNG/JPG/WebP) ; dossier `avatars/<id>/` réservé à la photo de chaque membre |
 | fonctions | `is_staff`, `is_admin`, `has_perm`, connexion par identifiant, boîte de réception, ouverture de discussions, création de groupes, lecture des messages |
 | groupe « Équipe Spark » | Chaque nouveau membre y est ajouté automatiquement |
@@ -122,7 +125,7 @@ Créer un compte de connexion exige la clé secrète : cela se fait donc côté 
 
 **Avec la CLI** : `supabase functions deploy staff-admin --no-verify-jwt`.
 
-Actions : `create` (compte + profil), `set_password` (nouveau mot de passe), `delete` (suppression ; impossible sur son propre compte ou le dernier administrateur).
+Actions : `create` (compte + profil, mot de passe provisoire à changer à la 1re connexion), `set_password` (mot de passe provisoire, à changer à la connexion suivante ; clôt les demandes « mot de passe oublié »), `delete` (suppression ; impossible sur son propre compte ou le dernier administrateur). Chaque action est inscrite au journal d’activité.
 
 ### 6.5 Vérification après branchement
 
@@ -141,7 +144,9 @@ Actions : `create` (compte + profil), `set_password` (nouveau mot de passe), `de
 | Accueil personnel, Mon profil, Messagerie | ✅ | ✅ |
 | Contenu du site (général, produits, réalisations, services, FAQ, À propos, images) | ✅ | si autorisation **Contenu** |
 | Demandes reçues | ✅ | si autorisation **Demandes** |
-| Équipe (créer, modifier, désactiver, supprimer des comptes, mots de passe) | ✅ | ❌ |
+| Historique des publications (et restauration) | ✅ | si autorisation **Contenu** |
+| Équipe (créer, modifier, désactiver, supprimer des comptes, mots de passe provisoires, demandes « mot de passe oublié ») | ✅ | ❌ |
+| Journal d’activité de toute l’équipe | ✅ | ❌ |
 | Import / export du contenu | ✅ | ❌ |
 
 - Ces règles sont appliquées **dans la base** (RLS), pas seulement dans l’interface : un adjoint sans autorisation « Contenu » ne peut pas publier, même en contournant l’interface.
@@ -150,12 +155,25 @@ Actions : `create` (compte + profil), `set_password` (nouveau mot de passe), `de
 - **Désactiver** un compte coupe immédiatement l’accès (contenu, demandes, messagerie, connexion par identifiant) sans le supprimer.
 - L’autorisation « Contenu » porte sur l’ensemble du contenu du site (il est stocké dans une seule ligne JSON) : on ne peut pas, à ce stade, limiter un adjoint aux seuls produits, par exemple.
 
-## 8. Connexion
+## 8. Connexion, première connexion et mot de passe oublié
 
-- Avec l’**identifiant** (ex. `jean.kabila`) ou l’**adresse e-mail**, et le mot de passe.
+- Connexion avec l’**identifiant** (ex. `jean.kabila`) ou l’**adresse e-mail**, et le mot de passe (bouton 👁 pour l’afficher).
 - L’identifiant est choisi par l’administrateur à la création : 3 à 30 caractères, minuscules, chiffres, `.`, `_`, `-`.
-- Mot de passe oublié : un administrateur en définit un nouveau (*Équipe › Modifier › Nouveau mot de passe*), puis le membre le change dans *Mon profil*.
 - Un message d’erreur unique (« Identifiant ou mot de passe incorrect ») ne révèle pas si l’identifiant existe.
+
+**Première connexion** : un compte créé par un administrateur reçoit un mot de passe provisoire. À la première connexion, un écran de bienvenue oblige à choisir son propre mot de passe et propose d’ajouter sa photo de profil. Même chose après un mot de passe provisoire attribué par un administrateur.
+
+**Mot de passe oublié** (lien sous le champ mot de passe) : la personne saisit son identifiant ou son e-mail. Deux choses se passent en même temps, sans révéler si le compte existe :
+
+1. **une demande est transmise aux administrateurs**, gratuitement et sans e-mail : un badge apparaît sur *Équipe* et un bandeau liste les demandes. L’administrateur vérifie l’identité de la personne (appel, message) puis clique sur son nom pour lui attribuer un mot de passe provisoire ;
+2. **un e-mail de réinitialisation** est envoyé par Supabase. Le lien ouvre l’écran « Nouveau mot de passe » de l’espace équipe.
+
+### Récupération de compte gratuite : ce qu’il faut savoir
+
+- **La voie « demande à l’administrateur » est entièrement gratuite** et fonctionne toujours : aucun service d’e-mail n’est nécessaire.
+- **L’e-mail de Supabase est gratuit mais limité** : sans serveur d’envoi personnalisé, Supabase n’envoie qu’aux adresses des membres de l’organisation Supabase (pas à vos adjoints) et environ 2 e-mails par heure. Il est prévu pour les tests.
+- **Pour que tout le monde reçoive l’e-mail, sans frais** : créez un compte gratuit chez un fournisseur SMTP, par exemple **Brevo** (300 e-mails par jour sur l’offre gratuite), puis renseignez-le dans Supabase › *Authentication › Emails › SMTP Settings* (hôte, port, identifiant, mot de passe, adresse d’expéditeur). Brevo publie un guide pas à pas pour Supabase.
+- **Réglage obligatoire pour le lien** : *Authentication › URL Configuration › Redirect URLs* › ajoutez `https://spark-alpha-gold.vercel.app/**`. Sans ce réglage, le lien arrive sur l’accueil du site, qui le transmet automatiquement à l’espace équipe.
 
 ## 9. Messagerie interne
 
@@ -164,9 +182,28 @@ Actions : `create` (compte + profil), `set_password` (nouveau mot de passe), `de
 - Messages en temps réel, séparateurs par jour, liens cliquables, 50 derniers messages puis « Messages précédents ».
 - Compteur de non-lus dans le menu et dans le titre de l’onglet, notification à l’arrivée d’un message, point vert « en ligne ».
 - **Entrée** envoie, **Maj + Entrée** fait un retour à la ligne.
+- **Thème de la discussion** (icône palette en haut à droite) : Spark, Océan, Forêt, Lavande, Corail, Rose, Nuit. Comme sur Messenger, le thème s’applique pour tous les membres de la discussion, et un message « X a changé le thème » apparaît.
+- **Retirer un message** (bouton ⋯ au survol d’un message) :
+  - *Retirer pour tout le monde* (ses propres messages) : le texte est effacé définitivement ; les autres voient « X a retiré un message » ;
+  - *Retirer pour moi* (n’importe quel message) : il disparaît seulement de votre écran.
 - Limites actuelles : pas de pièces jointes, pas de modification de message, pas de notifications quand l’onglet est fermé.
 
-## 10. Pilotage du contenu
+## 10. Traçabilité : qui a modifié quoi
+
+- **Sur chaque élément** (produit, réalisation, service, question, valeur, réglages généraux, page À propos) : « Modifié par *Prénom Nom* · date ». L’information est enregistrée avec le contenu.
+- **Journal d’activité** (administrateurs) : publications (avec la liste des éléments modifiés), images téléversées (avec leur auteur), restaurations, comptes créés, modifiés ou supprimés, mots de passe provisoires, changements de mot de passe, demandes traitées ou supprimées. Les 200 dernières actions, par jour. Personne ne peut modifier ni effacer le journal.
+- **Historique & sauvegardes** : les 50 dernières versions publiées du contenu, avec leur auteur. *Restaurer* recharge une ancienne version dans le brouillon ; il suffit ensuite de publier.
+- Les images envoyées dans Supabase Storage gardent aussi leur propriétaire (colonne `owner` de Storage).
+
+## 10 bis. Interface
+
+- **Barre latérale** avec icônes, regroupée par thème (Contenu du site, Activité, Administration, Mon compte), compteurs (messages non lus, demandes, mots de passe oubliés), carte de profil et bouton de déconnexion en bas.
+- **Repliable** en barre d’icônes (bouton ‹ en haut, choix mémorisé) pour gagner de la place.
+- **Sur téléphone** : menu en tiroir (bouton ☰ en haut à gauche), fermé d’un geste sur le fond ou avec Échap.
+- **Jamais de page blanche** : écran de chargement aux couleurs de Spark au démarrage (site et espace équipe), puis blocs de chargement animés à la place de chaque zone en attente.
+- **Avatars** : initiales colorées par défaut ; photo de profil depuis *Mon profil* ou l’écran de bienvenue.
+
+## 11. Pilotage du contenu
 
 | Section | Contenu |
 |---|---|
@@ -186,7 +223,7 @@ Conseils :
 - Les images sont redimensionnées dans le navigateur avant l’envoi (1600 px en WebP pour les visuels, 800 px en PNG pour les logos, 400 px pour les photos de profil).
 - Rien n’est publié avant **Publier les modifications**. Un avertissement apparaît si vous quittez avec des modifications en attente.
 
-## 11. Langues
+## 12. Langues
 
 Français (défaut), anglais, espagnol, swahili, portugais, lingala. Le choix est mémorisé ; un lien peut imposer une langue (`?lang=sw`).
 
@@ -194,7 +231,7 @@ Français (défaut), anglais, espagnol, swahili, portugais, lingala. Le choix es
 - Ajouter une langue : une entrée dans `window.SPARK_LANGS`, puis copier le bloc `fr` de `window.SPARK_I18N` sous le nouveau code et le traduire. L’espace équipe l’affiche automatiquement.
 - Les traductions swahili et lingala doivent être **relues par des locuteurs natifs** avant la mise en ligne.
 
-## 12. Modèle de contenu (version 2)
+## 13. Modèle de contenu (version 2)
 
 ```js
 {
@@ -211,16 +248,16 @@ Français (défaut), anglais, espagnol, swahili, portugais, lingala. Le choix es
 }
 ```
 
-Un contenu publié avec la version 1 (sans `faq` ni `about`) est complété automatiquement par les valeurs par défaut.
+Un contenu publié avec la version 1 (sans `faq` ni `about`) est complété automatiquement par les valeurs par défaut. Chaque élément modifié porte aussi `_by` (identifiant de l’auteur) et `_at` (date).
 
-## 13. Sécurité : l’essentiel
+## 14. Sécurité : l’essentiel
 
 - Le dépôt GitHub est **public** : n’y mettez jamais la clé secrète ni de mot de passe.
 - Les droits sont vérifiés par la base de données (RLS), quel que soit l’outil utilisé.
 - Les formulaires publics sont ouverts à l’envoi : avant une forte audience, ajoutez un anti-spam (Cloudflare Turnstile ou hCaptcha via une fonction Edge).
 - La connexion par identifiant permet de savoir quelle adresse e-mail correspond à un identifiant d’équipe : choisissez des mots de passe solides (l’administrateur en génère par défaut).
 
-## 14. Limites connues et prochaines étapes
+## 15. Limites connues et prochaines étapes
 
 - Produits, tarifs, projets et coordonnées sont fictifs et signalés comme tels.
 - Mentions légales et politique de confidentialité à rédiger.

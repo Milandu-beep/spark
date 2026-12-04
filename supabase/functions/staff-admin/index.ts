@@ -2,8 +2,10 @@
 // SPARK – Fonction Edge « staff-admin »
 // Gestion des comptes de l’équipe, réservée aux administrateurs :
 //   create        créer un compte (admin ou adjoint) + son profil
-//   set_password  définir un nouveau mot de passe pour un membre
+//   set_password  définir un mot de passe provisoire pour un membre
+//                 (il devra le changer à sa prochaine connexion)
 //   delete        supprimer définitivement un compte
+// Chaque action est inscrite au journal d’activité.
 // La création de comptes exige la clé secrète du projet : elle ne doit
 // jamais être dans le navigateur, d’où cette fonction côté serveur.
 //
@@ -55,6 +57,8 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const action = body.action;
+    const log = (act: string, target: string, details: Record<string, unknown> = {}) =>
+      admin.from("activity_log").insert({ actor_id: who.user.id, action: act, target, details });
 
     // 2. Créer un membre
     if (action === "create") {
@@ -78,12 +82,13 @@ Deno.serve(async (req) => {
       const { error: pErr } = await admin.from("staff").insert({
         user_id: created.user.id, username, email, first_name, last_name,
         phone: clean(body.phone, 40) || null, job_title: clean(body.job_title, 80) || null,
-        role, permissions,
+        role, permissions, must_change_password: true,
       });
       if (pErr) {
         await admin.auth.admin.deleteUser(created.user.id);
         return json({ error: "Profil non créé : " + pErr.message }, 400);
       }
+      await log("team.create", `${first_name} ${last_name} (@${username})`, { user_id: created.user.id, role, permissions });
       return json({ ok: true, user_id: created.user.id });
     }
 
@@ -91,8 +96,13 @@ Deno.serve(async (req) => {
     if (action === "set_password") {
       const password = typeof body.password === "string" ? body.password : "";
       if (password.length < 8) return json({ error: "Mot de passe : 8 caractères minimum" }, 400);
-      const { error } = await admin.auth.admin.updateUserById(String(body.user_id), { password });
+      const id = String(body.user_id || "");
+      const { error } = await admin.auth.admin.updateUserById(id, { password });
       if (error) return json({ error: error.message }, 400);
+      await admin.from("staff").update({ must_change_password: true }).eq("user_id", id);
+      await admin.from("password_reset_requests").update({ status: "done" }).eq("user_id", id).eq("status", "pending");
+      const { data: m } = await admin.from("staff").select("first_name, last_name, username").eq("user_id", id).maybeSingle();
+      await log("team.password", m ? `${m.first_name} ${m.last_name} (@${m.username})` : id, { user_id: id });
       return json({ ok: true });
     }
 
@@ -100,6 +110,8 @@ Deno.serve(async (req) => {
     if (action === "delete") {
       const id = String(body.user_id || "");
       if (id === who.user.id) return json({ error: "Vous ne pouvez pas supprimer votre propre compte" }, 400);
+      const { data: m } = await admin.from("staff").select("first_name, last_name, username").eq("user_id", id).maybeSingle();
+      await log("team.delete", m ? `${m.first_name} ${m.last_name} (@${m.username})` : id, { user_id: id });
       const { error: sErr } = await admin.from("staff").delete().eq("user_id", id);
       if (sErr) return json({ error: sErr.message }, 400);
       const { error } = await admin.auth.admin.deleteUser(id);

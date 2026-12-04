@@ -4,15 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Administration · SPARK – Créer</title>
+<meta name="theme-color" content="#111111">
+<title>Espace équipe · SPARK – Créer</title>
 <link rel="icon" type="image/png" href="../assets/img/favicon.png">
+<style>
+  /* Écran de chargement affiché immédiatement, avant toute autre ressource. */
+  html,body{margin:0;background:#111}
+  .splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#111;color:#C9C9C4;font:15px system-ui,sans-serif;z-index:200}
+  .splash img{width:64px;height:64px;border-radius:16px}
+  .splash i{width:34px;height:34px;border-radius:50%;border:3px solid #333;border-top-color:#FFC928;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-<div id="admin" aria-live="polite"><p class="boot">Chargement de l’administration…</p></div>
+<div id="admin" aria-live="polite"><div class="splash" role="status"><img src="../assets/img/logo-icon.png" alt=""><i aria-hidden="true"></i><span>Chargement de l’espace équipe…</span></div></div>
+<noscript><p style="color:#fff;padding:24px;font-family:sans-serif">L’espace équipe nécessite JavaScript.</p></noscript>
 <script src="../js/config.js"></script>
 <script src="../js/i18n.js"></script>
 <script src="../js/content.js"></script>
