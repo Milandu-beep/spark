@@ -22,6 +22,12 @@ import * as Chat from "./chat.js";
 
 const ROOT = document.getElementById("admin");
 const RECOVERY_IN_URL = /type=recovery/.test(location.hash + location.search);
+/* Lien d’e-mail invalide : Supabase renvoie #error_code=otp_expired (sans type=recovery). */
+const LINK_ERROR = (/error_code=([^&]+)/.exec(location.hash) || [])[1] || null;
+const LINK_ERROR_MSG = {
+  otp_expired: "Ce lien de réinitialisation a expiré ou a déjà été utilisé. Demandez-en un nouveau ci-dessous : chaque lien n’est valable qu’une fois, pendant une heure.",
+  access_denied: "Ce lien n’est plus valide. Demandez un nouvel e-mail ci-dessous."
+};
 
 /* Menu : [id, libellé, groupe, icône, condition d’accès] */
 const TABS = [
@@ -58,7 +64,9 @@ async function boot() {
       if (evt === "SIGNED_OUT" && S.user) location.reload();
     });
     const { data } = await S.sb.auth.getSession();
-    if (!data.session) return renderAuth(RECOVERY_IN_URL ? "Ce lien de réinitialisation a expiré ou a déjà été utilisé. Demandez-en un nouveau." : null, RECOVERY_IN_URL ? "forgot" : "login");
+    if (LINK_ERROR || RECOVERY_IN_URL) history.replaceState(null, "", location.pathname);   // retire les jetons de l’adresse
+    if (!data.session && LINK_ERROR) return renderAuth(LINK_ERROR_MSG[LINK_ERROR] || LINK_ERROR_MSG.access_denied, "forgot");
+    if (!data.session) return renderAuth(RECOVERY_IN_URL ? LINK_ERROR_MSG.otp_expired : null, RECOVERY_IN_URL ? "forgot" : "login");
     S.user = data.session.user;
     if (recovery) return renderSetPassword("recovery");
     return afterLogin(data.session.user);
@@ -121,7 +129,8 @@ function renderAuth(msg, mode) {
       <p class="hint" style="margin-top:14px"><button class="linkbtn" type="button" data-act="auth-mode" data-mode="login">← Retour à la connexion</button></p>`;
   } else if (UI.auth === "forgot-sent") {
     inner = `<h1>Demande envoyée</h1><div class="banner banner--ok">${icon("key")}<div>Si ce compte existe :<ul style="margin:6px 0 0;padding-left:18px"><li>un <b>e-mail de réinitialisation</b> vient de vous être envoyé (pensez aux courriers indésirables) ;</li><li>votre <b>administrateur a été prévenu</b> et peut vous attribuer un mot de passe provisoire.</li></ul></div></div>
-      <div class="row"><button class="btn btn-d" type="button" data-act="auth-mode" data-mode="login">Retour à la connexion</button></div>`;
+      <p class="hint">L’e-mail vient de « SPARK – Créer ». Le lien est valable une heure et une seule fois.</p>
+      <div class="row"><button class="btn btn-d" type="button" data-act="auth-mode" data-mode="login">Retour à la connexion</button><button class="btn" type="button" data-act="forgot-resend" disabled>Renvoyer l’e-mail</button></div>`;
   } else {
     inner = `<h1>Espace équipe</h1><p class="s">Connectez-vous avec votre identifiant (ou votre e-mail) et votre mot de passe.</p>${banner}
       <form id="login-form" novalidate>
@@ -160,13 +169,29 @@ async function doForgot(form) {
   if (!form.checkValidity()) { form.reportValidity(); return; }
   const btn = form.querySelector('[type="submit"]'); btn.disabled = true; btn.textContent = "Envoi…";
   const login = form.login.value.trim();
+  UI.forgotLogin = login;
+  await sendReset(login);
+  renderAuth(null, "forgot-sent");
+  startResendTimer();
+}
+function startResendTimer() {
+  let left = 60;
+  const tick = () => {
+    const b = document.querySelector('[data-act="forgot-resend"]');
+    if (!b) return;
+    if (left <= 0) { b.disabled = false; b.textContent = "Renvoyer l’e-mail"; return; }
+    b.disabled = true; b.textContent = "Renvoyer l’e-mail (" + left-- + " s)";
+    setTimeout(tick, 1000);
+  };
+  tick();
+}
+async function sendReset(login) {
   try {
     await S.sb.rpc("request_password_reset", { p_login: login });           // prévient l’administrateur (gratuit, sans e-mail)
     let email = login.includes("@") ? login : null;
     if (!email) { const { data } = await S.sb.rpc("staff_login_email", { p_login: login }); email = data; }
     if (email) await S.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
   } catch (e) { /* même réponse dans tous les cas : ne révèle pas si le compte existe */ }
-  renderAuth(null, "forgot-sent");
 }
 
 /* Nouveau mot de passe : après un lien de réinitialisation, ou à la première connexion. */
@@ -510,6 +535,7 @@ async function onClick(e) {
     case "nav-open": UI.navOpen = true; document.querySelector(".shell")?.classList.add("nav-open"); document.querySelector(".side .tab")?.focus(); break;
     case "nav-close": UI.navOpen = false; document.querySelector(".shell")?.classList.remove("nav-open"); break;
     case "auth-mode": renderAuth(null, b.dataset.mode); break;
+    case "forgot-resend": b.disabled = true; await sendReset(UI.forgotLogin || ""); toast("Nouvel e-mail envoyé si ce compte existe."); startResendTimer(); break;
     case "pw-toggle": { const inp = b.parentElement.querySelector("input"); inp.type = inp.type === "password" ? "text" : "password"; break; }
     case "save": save(); break;
     case "logout": {

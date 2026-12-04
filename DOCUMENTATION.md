@@ -170,12 +170,43 @@ Actions : `create` (compte + profil, mot de passe provisoire à changer à la 1r
 1. **une demande est transmise aux administrateurs**, gratuitement et sans e-mail : un badge apparaît sur *Équipe* et un bandeau liste les demandes. L’administrateur vérifie l’identité de la personne (appel, message) puis clique sur son nom pour lui attribuer un mot de passe provisoire ;
 2. **un e-mail de réinitialisation** est envoyé par Supabase. Le lien ouvre l’écran « Nouveau mot de passe » de l’espace équipe.
 
-### Récupération de compte gratuite : ce qu’il faut savoir
+Si le lien a expiré ou a déjà servi, l’espace équipe l’explique et ouvre directement « Mot de passe oublié ». Après une demande, le bouton **Renvoyer l’e-mail** se réactive au bout de 60 secondes.
 
-- **La voie « demande à l’administrateur » est entièrement gratuite** et fonctionne toujours : aucun service d’e-mail n’est nécessaire.
-- **L’e-mail de Supabase est gratuit mais limité** : sans serveur d’envoi personnalisé, Supabase n’envoie qu’aux adresses des membres de l’organisation Supabase (pas à vos adjoints) et environ 2 e-mails par heure. Il est prévu pour les tests.
-- **Pour que tout le monde reçoive l’e-mail, sans frais** : créez un compte gratuit chez un fournisseur SMTP, par exemple **Brevo** (300 e-mails par jour sur l’offre gratuite), puis renseignez-le dans Supabase › *Authentication › Emails › SMTP Settings* (hôte, port, identifiant, mot de passe, adresse d’expéditeur). Brevo publie un guide pas à pas pour Supabase.
-- **Réglage obligatoire pour le lien** : *Authentication › URL Configuration › Redirect URLs* › ajoutez `https://spark-alpha-gold.vercel.app/**`. Sans ce réglage, le lien arrive sur l’accueil du site, qui le transmet automatiquement à l’espace équipe.
+### 8.1 Activer l’envoi des e-mails avec Brevo (gratuit)
+
+Sans réglage, Supabase n’envoie qu’aux membres de l’organisation Supabase, et seulement 2 e-mails par heure : vos adjoints ne reçoivent rien. Brevo (offre gratuite permanente : 300 e-mails par jour, sans carte bancaire) lève cette limite. Environ 15 minutes.
+
+**A. Côté Brevo**
+
+1. Créez un compte gratuit sur brevo.com.
+2. *Senders, Domains & Dedicated IPs* › **Senders** › ajoutez l’adresse d’expédition et validez le code reçu par e-mail. Utilisez une adresse **que vous contrôlez réellement** (l’adresse doit recevoir le code de vérification).
+   - Idéal : une adresse sur votre propre nom de domaine (ex. `no-reply@spark-creer.com`) et, dans *Domains*, ajoutez les enregistrements SPF et DKIM fournis par Brevo : les e-mails n’arrivent plus dans les indésirables.
+   - Pour démarrer sans nom de domaine : une adresse Gmail vérifiée fonctionne, mais les e-mails ont plus de risques d’arriver dans les courriers indésirables.
+3. *Settings* › **SMTP & API** › onglet **SMTP** › **Generate a new SMTP key**. Notez l’identifiant (« Login », une adresse se terminant souvent par `@smtp-brevo.com`) et la clé (commence par `xsmtpsib-`). **C’est un secret : ne la mettez jamais dans le code ni dans le dépôt GitHub.**
+
+**B. Côté Supabase** (tableau de bord du projet)
+
+1. *Authentication › Emails › SMTP Settings* › activez **Enable custom SMTP** :
+
+| Champ | Valeur |
+|---|---|
+| Sender email | l’adresse vérifiée à l’étape A.2 |
+| Sender name | `SPARK – Créer` |
+| Host | `smtp-relay.brevo.com` |
+| Port | `587` |
+| Username | le « Login » SMTP de Brevo |
+| Password | la clé SMTP `xsmtpsib-…` |
+| Minimum interval per user | 60 secondes (par défaut) |
+
+2. *Authentication › Emails › Templates* › **Reset Password** : objet `Réinitialisez votre mot de passe Spark`, puis collez le contenu de `supabase/templates/reset-password.html` (e-mail en français aux couleurs de Spark).
+3. *Authentication › URL Configuration* : **Site URL** = `https://spark-alpha-gold.vercel.app` et, dans **Redirect URLs**, ajoutez `https://spark-alpha-gold.vercel.app/**`.
+4. *Authentication › Rate Limits* : la limite d’e-mails passe à 30 par heure avec un SMTP personnalisé, ce qui suffit largement (et reste sous les 300 par jour de Brevo).
+
+**C. Tester** : ouvrez l’espace équipe › *Mot de passe oublié ?* › saisissez l’identifiant d’un adjoint. L’e-mail doit arriver en moins d’une minute ; le lien ouvre l’écran « Nouveau mot de passe ». S’il n’arrive pas : regardez les courriers indésirables, puis Brevo › *Transactional › Logs*. Erreur à l’enregistrement dans Supabase : vérifiez que vous avez utilisé la clé **SMTP** (pas une clé API) et que l’expéditeur est exactement l’adresse vérifiée.
+
+### 8.2 Sans e-mail : la demande à l’administrateur
+
+Cette voie reste active en parallèle et ne dépend d’aucun service : chaque demande « mot de passe oublié » s’affiche aussi dans *Équipe* (badge et bandeau). L’administrateur vérifie l’identité de la personne puis lui attribue un mot de passe provisoire, qu’elle devra changer à la connexion.
 
 ## 9. Messagerie interne
 
