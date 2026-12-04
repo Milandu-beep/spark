@@ -649,3 +649,10 @@ begin
     alter publication supabase_realtime add table public.chat_conversations;
   end if;
 end $$;
+
+-- Durcissement : fonctions de déclencheur jamais appelables par l’API,
+-- fonctions de contrôle d’accès réservées aux utilisateurs connectés.
+revoke execute on function public.chat_after_message(), public.site_content_after_write(), public.staff_after_insert(),
+  public.staff_before_delete(), public.staff_before_update() from public, anon, authenticated;
+revoke execute on function public.is_staff(), public.is_admin(), public.has_perm(text), public.is_member(uuid) from public, anon;
+grant execute on function public.is_staff(), public.is_admin(), public.has_perm(text), public.is_member(uuid) to authenticated;
