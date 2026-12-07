@@ -2,6 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>
+  /* Ouverte sans « / » final (…/admin), la page chercherait admin.js et admin.css à la racine
+     du site et resterait bloquée sur le chargement : on corrige l’adresse avant tout. */
+  if (!/\/$/.test(location.pathname) && !/\.html$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash);
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#111111">
