@@ -50,8 +50,8 @@ const allowed = (id) => { const t = TABS.find((x) => x[0] === id); return !!t &&
 const UI = { rail: localStorage.getItem("spark.admin.rail") === "1", navOpen: false, auth: "login", journal: null, history: null, published: null };
 
 /* ------------------------------ démarrage ------------------------------ */
-/* Bibliothèque Supabase : version figée (mise en cache longue durée par le navigateur),
-   avec CDN de secours si le premier ne répond pas (réseau mobile lent ou instable). */
+/* Bibliothèque Supabase : version figée, servie localement (admin/vendor/),
+   avec des CDN de secours si la copie locale ne se charge pas. */
 const SB_VERSION = "2.120.0";
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 function loadUmd(url) {
@@ -65,6 +65,9 @@ function loadUmd(url) {
 }
 async function loadSupabaseLib() {
   const tries = [
+    /* Copie servie par le site lui-même (Vercel) : ne dépend d’aucun CDN externe,
+       qui peut être lent ou inaccessible depuis certains réseaux mobiles. */
+    () => import(`./vendor/supabase-js-${SB_VERSION}.js`),
     () => import(`https://cdn.jsdelivr.net/npm/@supabase/supabase-js@${SB_VERSION}/+esm`),
     () => import(`https://esm.sh/@supabase/supabase-js@${SB_VERSION}`),
     () => loadUmd(`https://unpkg.com/@supabase/supabase-js@${SB_VERSION}/dist/umd/supabase.js`)
