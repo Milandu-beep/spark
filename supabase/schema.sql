@@ -79,18 +79,39 @@ $$;
 revoke all on function public.staff_login_email(text) from public;
 grant execute on function public.staff_login_email(text) to anon, authenticated;
 
--- Un membre ne peut pas modifier son rôle, ses permissions, son statut, son
--- identifiant ni son e-mail ; seul un admin le peut. Il doit toujours rester
--- au moins un administrateur actif.
+-- Séparation des rôles : chacun gère seul ses informations personnelles.
+--  * Un membre modifie lui-même nom, prénom, photo, téléphone, fonction, infos.
+--    E-mail et identifiant de connexion passent par la fonction Edge
+--    « staff-admin » (action self_login), qui vérifie son mot de passe actuel.
+--  * Un administrateur ne peut plus modifier les informations personnelles
+--    d’un AUTRE membre (ni son mot de passe) : il garde le rôle, les
+--    autorisations, la fonction, l’activation et la suppression du compte.
 create or replace function public.staff_before_update()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  if auth.uid() is not null and not public.is_admin() then
-    new.role        := old.role;
-    new.permissions := old.permissions;
-    new.active      := old.active;
-    new.username    := old.username;
-    new.email       := old.email;
+  if auth.uid() is not null then
+    if old.user_id = auth.uid() then
+      -- Sur sa propre fiche : jamais l’identifiant ni l’e-mail en direct (fonction Edge),
+      -- et un non-admin ne touche ni à son rôle, ni à ses autorisations, ni à son statut.
+      new.username := old.username;
+      new.email    := old.email;
+      if not public.is_admin() then
+        new.role        := old.role;
+        new.permissions := old.permissions;
+        new.active      := old.active;
+      end if;
+    else
+      -- Fiche d’un autre membre (admin seulement, cf. RLS) : informations personnelles verrouillées.
+      new.first_name           := old.first_name;
+      new.last_name            := old.last_name;
+      new.email                := old.email;
+      new.phone                := old.phone;
+      new.avatar_url           := old.avatar_url;
+      new.bio                  := old.bio;
+      new.username             := old.username;
+      new.must_change_password := old.must_change_password;
+      new.last_seen_at         := old.last_seen_at;
+    end if;
   end if;
   new.user_id    := old.user_id;
   new.created_at := old.created_at;

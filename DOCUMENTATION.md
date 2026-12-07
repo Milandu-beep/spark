@@ -4,6 +4,7 @@ Site vitrine statique (HTML, CSS, JavaScript natif, sans framework ni étape de 
 
 - pilotage du contenu du site : logos, coordonnées, WhatsApp, réseaux sociaux, produits et leurs images, réalisations, services, FAQ, page À propos ;
 - comptes nominatifs pour l’équipe : **administrateurs** et **administrateurs adjoints**, profil complet (nom, prénom, e-mail, téléphone, fonction, photo, présentation), connexion par **identifiant** ou e-mail ;
+- **mode sombre** dans l’espace équipe (bouton lune / soleil en haut ; par défaut, suit le réglage de l’appareil) ;
 - chaque membre ne voit que **son interface** : son tableau de bord, son profil, la messagerie et les sections que l’administrateur lui a autorisées ;
 - **messagerie interne** façon Messenger : discussions à deux, groupes, temps réel, non-lus, présence « en ligne » ;
 - demandes reçues par les formulaires du site.
@@ -98,7 +99,7 @@ Dans Supabase › *Project Settings › API Keys* :
 | `chat_conversations`, `chat_members`, `chat_messages`, `chat_hidden` | Messagerie (thème, messages retirés, messages masqués pour soi) ; chaque membre ne lit que ses conversations |
 | `activity_log` | Journal d’activité (lecture : administrateurs ; chacun voit ses propres actions) |
 | `site_content_history` | 50 dernières versions publiées du contenu, avec leur auteur |
-| `password_reset_requests` | Demandes « mot de passe oublié » adressées aux administrateurs |
+| `password_reset_requests` | Ancien suivi des demandes « mot de passe oublié » (n’est plus utilisé) |
 | bucket `spark-media` | Images publiques (5 Mo max, PNG/JPG/WebP) ; dossier `avatars/<id>/` réservé à la photo de chaque membre |
 | fonctions | `is_staff`, `is_admin`, `has_perm`, connexion par identifiant, boîte de réception, ouverture de discussions, création de groupes, lecture des messages |
 | groupe « Équipe Spark » | Chaque nouveau membre y est ajouté automatiquement |
@@ -127,7 +128,7 @@ Créer un compte de connexion exige la clé secrète : cela se fait donc côté 
 
 **Avec la CLI** : `supabase functions deploy staff-admin --no-verify-jwt`.
 
-Actions : `create` (compte + profil, mot de passe provisoire à changer à la 1re connexion), `set_password` (mot de passe provisoire, à changer à la connexion suivante ; clôt les demandes « mot de passe oublié »), `delete` (suppression ; impossible sur son propre compte ou le dernier administrateur). Chaque action est inscrite au journal d’activité.
+Actions : `create` (compte + profil, mot de passe provisoire à changer à la 1re connexion), `self_login` (le membre connecté change son propre e-mail et/ou identifiant, après vérification de son mot de passe actuel), `delete` (suppression ; impossible sur son propre compte ou le dernier administrateur). Chaque action est inscrite au journal d’activité.
 
 ### 6.5 Vérification après branchement
 
@@ -147,12 +148,14 @@ Actions : `create` (compte + profil, mot de passe provisoire à changer à la 1r
 | Contenu du site (général, produits, réalisations, services, FAQ, À propos, images) | ✅ | si autorisation **Contenu** |
 | Demandes reçues | ✅ | si autorisation **Demandes** |
 | Historique des publications (et restauration) | ✅ | si autorisation **Contenu** |
-| Équipe (créer, modifier, désactiver, supprimer des comptes, mots de passe provisoires, demandes « mot de passe oublié ») | ✅ | ❌ |
+| Équipe (créer un compte, attribuer rôle / autorisations / fonction, désactiver, supprimer) | ✅ | ❌ |
+| Modifier les informations personnelles ou le mot de passe d’un **autre** membre | ❌ | ❌ |
 | Journal d’activité de toute l’équipe | ✅ | ❌ |
 | Import / export du contenu | ✅ | ❌ |
 
 - Ces règles sont appliquées **dans la base** (RLS), pas seulement dans l’interface : un adjoint sans autorisation « Contenu » ne peut pas publier, même en contournant l’interface.
-- Un membre peut modifier son prénom, nom, téléphone, fonction, présentation, photo et mot de passe. Son rôle, ses autorisations, son identifiant et son e-mail ne peuvent être changés que par un administrateur.
+- **Séparation des rôles** : chaque membre (admin ou adjoint) est seul à pouvoir modifier ses informations personnelles : prénom, nom, e-mail, identifiant de connexion, téléphone, photo, présentation et mot de passe (*Mon profil*). Changer d’e-mail ou d’identifiant demande le mot de passe actuel.
+- Un administrateur ne gère, pour les autres membres, que le **rôle**, les **autorisations**, la **fonction** et l’**activation** du compte (et sa suppression). La base refuse toute autre modification, même en contournant l’interface.
 - Il reste toujours au moins un administrateur actif : la base refuse de rétrograder, désactiver ou supprimer le dernier.
 - **Désactiver** un compte coupe immédiatement l’accès (contenu, demandes, messagerie, connexion par identifiant) sans le supprimer.
 - L’autorisation « Contenu » porte sur l’ensemble du contenu du site (il est stocké dans une seule ligne JSON) : on ne peut pas, à ce stade, limiter un adjoint aux seuls produits, par exemple.
@@ -163,12 +166,9 @@ Actions : `create` (compte + profil, mot de passe provisoire à changer à la 1r
 - L’identifiant est choisi par l’administrateur à la création : 3 à 30 caractères, minuscules, chiffres, `.`, `_`, `-`.
 - Un message d’erreur unique (« Identifiant ou mot de passe incorrect ») ne révèle pas si l’identifiant existe.
 
-**Première connexion** : un compte créé par un administrateur reçoit un mot de passe provisoire. À la première connexion, un écran de bienvenue oblige à choisir son propre mot de passe et propose d’ajouter sa photo de profil. Même chose après un mot de passe provisoire attribué par un administrateur.
+**Première connexion** : un compte créé par un administrateur reçoit un mot de passe provisoire. À la première connexion, un écran de bienvenue oblige à choisir son propre mot de passe et propose d’ajouter sa photo de profil.
 
-**Mot de passe oublié** (lien sous le champ mot de passe) : la personne saisit son identifiant ou son e-mail. Deux choses se passent en même temps, sans révéler si le compte existe :
-
-1. **une demande est transmise aux administrateurs**, gratuitement et sans e-mail : un badge apparaît sur *Équipe* et un bandeau liste les demandes. L’administrateur vérifie l’identité de la personne (appel, message) puis clique sur son nom pour lui attribuer un mot de passe provisoire ;
-2. **un e-mail de réinitialisation** est envoyé par Supabase. Le lien ouvre l’écran « Nouveau mot de passe » de l’espace équipe.
+**Mot de passe oublié** (lien sous le champ mot de passe) : la personne saisit son identifiant ou son e-mail. Sans révéler si le compte existe, **un e-mail de réinitialisation** est envoyé par Supabase à l’adresse du compte. Le lien ouvre l’écran « Nouveau mot de passe » de l’espace équipe. Personne d’autre (pas même un administrateur) ne peut changer le mot de passe d’un membre : l’envoi d’e-mails (8.1) doit donc être activé.
 
 Si le lien a expiré ou a déjà servi, l’espace équipe l’explique et ouvre directement « Mot de passe oublié ». Après une demande, le bouton **Renvoyer l’e-mail** se réactive au bout de 60 secondes.
 
@@ -204,9 +204,9 @@ Sans réglage, Supabase n’envoie qu’aux membres de l’organisation Supabase
 
 **C. Tester** : ouvrez l’espace équipe › *Mot de passe oublié ?* › saisissez l’identifiant d’un adjoint. L’e-mail doit arriver en moins d’une minute ; le lien ouvre l’écran « Nouveau mot de passe ». S’il n’arrive pas : regardez les courriers indésirables, puis Brevo › *Transactional › Logs*. Erreur à l’enregistrement dans Supabase : vérifiez que vous avez utilisé la clé **SMTP** (pas une clé API) et que l’expéditeur est exactement l’adresse vérifiée.
 
-### 8.2 Sans e-mail : la demande à l’administrateur
+### 8.2 Dernier recours
 
-Cette voie reste active en parallèle et ne dépend d’aucun service : chaque demande « mot de passe oublié » s’affiche aussi dans *Équipe* (badge et bandeau). L’administrateur vérifie l’identité de la personne puis lui attribue un mot de passe provisoire, qu’elle devra changer à la connexion.
+Si un membre n’a plus accès à son adresse e-mail, le propriétaire du projet Supabase peut lui envoyer un lien depuis Supabase › *Authentication › Users*. L’espace équipe ne permet plus à un administrateur d’imposer un mot de passe.
 
 ## 9. Messagerie interne
 

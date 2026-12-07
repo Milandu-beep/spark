@@ -2,7 +2,7 @@
    SPARK – Espace équipe (point d’entrée, module ES)
    ---------------------------------------------------------------------
    • Mode Supabase : connexion par identifiant ou e-mail, mot de passe
-     oublié (e-mail + demande à l’administrateur), changement de mot de
+     oublié (lien par e-mail), changement de mot de
      passe obligatoire à la première connexion. Chaque membre voit son
      interface selon son rôle (administrateur / adjoint).
    • Mode démo (Supabase non configuré) : sans connexion, contenu
@@ -158,7 +158,7 @@ function renderAuth(msg, mode) {
       </form>
       <p class="hint" style="margin-top:14px"><button class="linkbtn" type="button" data-act="auth-mode" data-mode="login">← Retour à la connexion</button></p>`;
   } else if (UI.auth === "forgot-sent") {
-    inner = `<h1>Demande envoyée</h1><div class="banner banner--ok">${icon("key")}<div>Si ce compte existe :<ul style="margin:6px 0 0;padding-left:18px"><li>un <b>e-mail de réinitialisation</b> vient de vous être envoyé (pensez aux courriers indésirables) ;</li><li>votre <b>administrateur a été prévenu</b> et peut vous attribuer un mot de passe provisoire.</li></ul></div></div>
+    inner = `<h1>Demande envoyée</h1><div class="banner banner--ok">${icon("key")}<div>Si ce compte existe, un <b>e-mail de réinitialisation</b> vient d’être envoyé à son adresse (pensez aux courriers indésirables). Par sécurité, personne d’autre que vous ne peut changer votre mot de passe.</div></div>
       <p class="hint">L’e-mail vient de « SPARK – Créer ». Le lien est valable une heure et une seule fois.</p>
       <div class="row"><button class="btn btn-d" type="button" data-act="auth-mode" data-mode="login">Retour à la connexion</button><button class="btn" type="button" data-act="forgot-resend" disabled>Renvoyer l’e-mail</button></div>`;
   } else {
@@ -217,7 +217,6 @@ function startResendTimer() {
 }
 async function sendReset(login) {
   try {
-    await S.sb.rpc("request_password_reset", { p_login: login });           // prévient l’administrateur (gratuit, sans e-mail)
     let email = login.includes("@") ? login : null;
     if (!email) { const { data } = await S.sb.rpc("staff_login_email", { p_login: login }); email = data; }
     if (email) await S.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
@@ -283,6 +282,7 @@ function renderShell(loading) {
         <button class="btn btn-ic top__menu" type="button" data-act="nav-open" aria-label="Ouvrir le menu">${icon("menu")}</button>
         <h1>${esc(title)}</h1>
         ${showSave ? `<span class="state" id="state"></span>` : ""}
+        <button class="btn btn-ic theme-btn" type="button" data-act="theme-toggle" aria-label="Basculer le mode sombre" title="Mode sombre / clair"><span class="ic-moon">${icon("moon", 18)}</span><span class="ic-sun">${icon("sun", 18)}</span></button>
         <a class="btn top__site" href="../index.html" target="_blank" rel="noopener">${icon("external", 16)}<span>Voir le site</span></a>
         ${showSave ? `<button class="btn btn-y" type="button" data-act="save">${S.sb ? "Publier" : "Enregistrer"}</button>` : ""}
         ${me ? `<button class="top__me" type="button" data-act="tab" data-v="profile" aria-label="Mon profil">${avatar(me, 36)}</button>` : ""}
@@ -565,6 +565,7 @@ async function onClick(e) {
     case "nav-open": UI.navOpen = true; document.querySelector(".shell")?.classList.add("nav-open"); document.querySelector(".side .tab")?.focus(); break;
     case "nav-close": UI.navOpen = false; document.querySelector(".shell")?.classList.remove("nav-open"); break;
     case "auth-mode": renderAuth(null, b.dataset.mode); break;
+    case "theme-toggle": { const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", t); try { localStorage.setItem("spark-admin-theme", t); } catch (e) { /* stockage indisponible */ } break; }
     case "forgot-resend": b.disabled = true; await sendReset(UI.forgotLogin || ""); toast("Nouvel e-mail envoyé si ce compte existe."); startResendTimer(); break;
     case "pw-toggle": { const inp = b.parentElement.querySelector("input"); inp.type = inp.type === "password" ? "text" : "password"; break; }
     case "save": save(); break;
