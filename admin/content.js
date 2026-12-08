@@ -148,12 +148,12 @@ function editForm(coll) {
   let top = "";
   if (coll === "products") top = `<div class="grid3">${field("@.name", "Nom du produit")}${field("@.mono", "Monogramme", { max: 3, hint: "2 lettres, si pas de logo." })}${colorField("@.color", "Couleur", p.color)}${select("@.cat", "Catégorie", p.cat, CAT_OPTS)}${field("@.id", "Identifiant de la fiche", { slug: true, coll, index: i, hint: "Court, sans espaces : produits.html#" + p.id })}</div>
       <div class="row">${check("@.visible", "Visible sur le site", p.visible !== false)}</div>
-      ${linkFields("Liens du produit : chaque lien renseigné ajoute un bouton sur sa fiche (site web, App Store, Google Play ou toute autre adresse).")}
+      ${linkFields("Liens du produit : chaque lien renseigné ajoute un bouton sur sa carte du site (site web, App Store, Google Play ou toute autre adresse).")}
       ${imgField("@.logo", "Logo du produit", "Carré, 256×256 px minimum. Remplace le monogramme.", "logo")}
       ${imgField("@.image", "Visuel du produit", "16:10, 1600×1000 px conseillé.", "photo")}`;
   if (coll === "projects") top = `<div class="grid3">${select("@.cat", "Catégorie", p.cat, WCAT_OPTS)}${select("@.theme", "Style du visuel généré", String(p.theme || 0), THEME_OPTS)}${field("@.stack", "Technologies")}${field("@.id", "Identifiant (lien)", { slug: true, coll, index: i })}</div>
       <div class="row">${check("@.visible", "Visible sur le site", p.visible !== false)}</div>
-      ${linkFields("Liens de la réalisation : chaque lien renseigné ajoute un bouton sur sa fiche (site en ligne, App Store, Google Play ou toute autre adresse).")}
+      ${linkFields("Liens de la réalisation : chaque lien renseigné ajoute un bouton sur sa carte du site (site en ligne, App Store, Google Play ou toute autre adresse).")}
       ${imgField("@.image", "Image du projet", "16:10, 1600×1000 px conseillé.", "photo")}`;
   if (coll === "services") {
     const known = SVC_ICONS.some((x) => x[1] === p.icon);
