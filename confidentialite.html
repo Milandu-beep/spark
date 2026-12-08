@@ -2,6 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script>
+  /* Mode sombre : choix mémorisé sur cet appareil, sinon réglage du téléphone / ordinateur. */
+  (function () { try { var t = localStorage.getItem("spark-theme");
+    if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Politique de confidentialité · SPARK – Créer</title>
 <meta name="description" content="Politique de confidentialité du site SPARK – Créer.">

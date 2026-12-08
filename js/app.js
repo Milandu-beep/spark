@@ -119,6 +119,8 @@
   var GLOBE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>';
   var CHEV = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   var BURGER = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>';
+  var MOON = '<svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
+  var SUN = '<svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
   var CLOSE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   var PLUS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   var INFO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg>';
@@ -220,6 +222,7 @@
       '<select id="lang-select" aria-label="' + esc(t.nav.lang) + '">' +
       LANGS.map(function (l) { return '<option value="' + l.code + '"' + (l.code === S.lang ? " selected" : "") + ">" + esc(l.label) + "</option>"; }).join("") +
       "</select></div>" +
+      '<button class="thm" id="theme-toggle" type="button" aria-label="' + (S.lang === "fr" ? "Mode sombre / clair" : "Dark / light mode") + '" title="' + (S.lang === "fr" ? "Mode sombre / clair" : "Dark / light mode") + '">' + MOON + SUN + "</button>" +
       '<a class="btn btn-y hdr__cta" href="contact.html">' + esc(t.nav.cta) + "</a>" +
       '<button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="' + esc(t.nav.open) + '">' + BURGER + "</button>" +
       '</div><div class="mnav" id="mnav"><nav aria-label="' + esc(t.foot.nav) + '">' + links("mnv") + '</nav><a class="btn btn-y" href="contact.html">' + esc(t.nav.cta) + "</a></div></header>";
@@ -528,6 +531,12 @@
 
   APP.addEventListener("click", function (e) {
     var el;
+    if ((el = e.target.closest("#theme-toggle"))) {
+      var th = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", th);
+      try { localStorage.setItem("spark-theme", th); } catch (err) { /* stockage indisponible */ }
+      return;
+    }
     if ((el = e.target.closest("#burger"))) {
       var hdr = document.getElementById("hdr"), open = !hdr.classList.contains("is-open");
       hdr.classList.toggle("is-open", open);
