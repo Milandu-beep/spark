@@ -62,6 +62,20 @@
     });
   }
   /* N’accepte que des adresses d’images ou de liens sûres (pas de javascript:). */
+  /* Lien externe saisi dans l’admin (site, App Store, Google Play…) : complète « https:// » si absent. */
+  function extUrl(u) {
+    u = String(u || "").trim();
+    if (!u) return "";
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = "https://" + u.replace(/^\/+/, "");
+    return /^https?:\/\//i.test(u) ? u : "";
+  }
+  /* Boutons de liens d’un produit ou d’une réalisation. */
+  function linkBtns(p, mainLabel, cls) {
+    return [["url", mainLabel], ["appStore", "App Store"], ["playStore", "Google Play"]].map(function (k) {
+      var u = extUrl(p[k[0]]);
+      return u ? '<a class="btn ' + (k[0] === "url" ? "btn-y" : "btn-o") + (cls ? " " + cls : "") + '" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(k[1]) + "</a>" : "";
+    }).join("");
+  }
   function safeUrl(u) {
     u = String(u || "").trim();
     if (!u) return "";
@@ -393,7 +407,7 @@
     return '<article class="detail" aria-label="' + esc(p.t) + '"><div class="detail__media">' + thumb(p) + '</div><div class="detail__body">' +
 "<h2>" + esc(p.t) + '</h2><p class="body-l" style="font-size:17px">' + esc(p.d) + "</p>" +
       '<dl class="facts"><div><dt>' + esc(t.work.category) + "</dt><dd>" + esc(p.catLabel) + "</dd></div><div><dt>" + esc(t.work.sector) + "</dt><dd>" + esc(p.s) + "</dd></div><div><dt>" + esc(t.work.stack) + "</dt><dd>" + esc(p.stack) + "</dd></div></dl>" +
-      '<div class="btns" style="margin-top:auto;padding-top:8px"><a class="btn btn-d" href="services.html#devis">' + esc(t.cta.b1) + '</a><button class="btn btn-o" type="button" data-close-project>' + esc(t.work.close) + "</button></div></div></article>";
+      '<div class="btns" style="margin-top:auto;padding-top:8px">' + linkBtns(p, t.work.open) + '<a class="btn btn-d" href="services.html#devis">' + esc(t.cta.b1) + '</a><button class="btn btn-o" type="button" data-close-project>' + esc(t.work.close) + "</button></div></div></article>";
   }
 
   /* Coordonnées : une ligne n’apparaît que si l’information est renseignée dans l’admin. */
@@ -443,13 +457,12 @@
   /* Colonne de droite de la fiche produit : seuls les blocs renseignés s’affichent. */
   function ficheSide(p) {
     var t = T(), out = "";
-    var url = safeUrl(p.url);
     if (p.feat.length || p.ben.length) {
       out += '<div class="panel">' +
         (p.feat.length ? "<h3>" + esc(t.pp.feat) + '</h3><ul class="feat">' + p.feat.map(function (f) { return '<li><span class="chk">' + CHK("#111", 12, 3) + "</span><span>" + esc(f) + "</span></li>"; }).join("") + "</ul>" : "") +
         (p.ben.length ? '<h3' + (p.feat.length ? ' style="margin-top:24px"' : "") + ">" + esc(t.pp.ben) + '</h3><ul class="bens">' + p.ben.map(function (b) { return "<li>" + CHK("#FFC928", 14, 3) + "<span>" + esc(b) + "</span></li>"; }).join("") + "</ul>" : "") + "</div>";
     }
-    var btns = '<div class="btns" style="margin-top:' + (p.price || p.plan ? 22 : 0) + 'px">' + (url ? '<a class="btn btn-y btn-sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(t.pp.open) + "</a>" : "") + '<a class="btn btn-o btn-sm" href="contact.html">' + esc(t.pp.askBtn) + "</a></div>";
+    var btns = '<div class="btns" style="margin-top:' + (p.price || p.plan ? 22 : 0) + 'px">' + linkBtns(p, t.pp.open, "btn-sm") + '<a class="btn btn-o btn-sm" href="contact.html">' + esc(t.pp.askBtn) + "</a></div>";
     out += '<div class="price">' + (p.price ? '<h3 style="font-size:18px;font-weight:600">' + esc(t.pp.price) + '</h3><p class="price__v">' + esc(p.price) + " <small>" + esc(p.per) + "</small></p>" : "") +
       (p.plan ? '<p class="price__k">' + esc(t.pp.plan) + '</p><p style="margin-top:6px;font-size:15px;line-height:1.6;color:#E5E5E0">' + esc(p.plan) + "</p>" : "") + btns + "</div>";
     return out;

@@ -13,7 +13,7 @@
 import {
   C, LANGS, I18N, Store, S, A, hooks, isDemo, isAdmin, can,
   esc, getP, setP, uniqueId, previewUrl, blankLangs, fmtDate, fullName, avatar,
-  toast, markDirty, updateState, storeImage, icon, skeleton, DIR, nameOf, logActivity, ACTION_LABELS,
+  toast, markDirty, updateState, readDraftBackup, clearDraftBackup, storeImage, icon, skeleton, DIR, nameOf, logActivity, ACTION_LABELS,
   readP, writeP, EDIT, MODAL, closeModal, modalOpen, confirmDialog
 } from "./core.js";
 import * as Content from "./content.js";
@@ -134,6 +134,16 @@ async function loadDraft() {
     A.source = r.source;
   }
   UI.published = JSON.parse(JSON.stringify(A.draft));
+  /* Brouillon non publié laissé dans ce navigateur (page actualisée, publication échouée) :
+     on le reprend s’il part bien de la version actuellement en ligne. */
+  const bk = readDraftBackup();
+  if (bk && bk.data) {
+    if ((bk.base || null) === (A.savedAt || null) || (bk.base && A.savedAt && new Date(bk.base).getTime() === new Date(A.savedAt).getTime())) {
+      A.draft = Store.normalize(bk.data);
+      A.dirty = true;
+      setTimeout(() => toast("Modifications non publiées retrouvées dans ce navigateur. Cliquez sur « Publier » pour les mettre en ligne."), 600);
+    } else clearDraftBackup();
+  }
 }
 
 function fatal(msg) { ROOT.innerHTML = `<div class="login"><div class="login__card"><img class="login__logo" src="../assets/img/logo-wide.png" alt="SPARK – Créer"><p class="banner" role="alert" style="margin-top:20px">${esc(msg)}</p><button class="btn btn-d" type="button" onclick="location.reload()">Réessayer</button></div></div>`; }
@@ -333,6 +343,7 @@ function renderView() {
 hooks.renderView = renderView;
 hooks.renderShell = renderShell;
 hooks.refreshBadges = refreshBadges;
+hooks.publish = save;
 
 /* ------------------------------ traçabilité ------------------------------ */
 const ITEM_RE = /^(products|projects|services|faq|about\.values)\.(\d+)\./;
@@ -496,13 +507,14 @@ async function handleUpload(input) {
     const url = await storeImage(file, input.dataset.kind, path.split(".")[0]);
     if (!S.sb && url.length > 800000) toast("Image volumineuse : en mode démo, le stockage du navigateur est limité (environ 5 Mo au total).");
     writeP(path, url);
-    if (path.startsWith("@.")) { refreshImg(path, url); toast("Image chargée. Cliquez sur « Appliquer » pour la garder."); return; }
+    if (path.startsWith("@.")) { refreshImg(path, url); toast("Image chargée. Cliquez sur « Enregistrer et publier » pour la garder."); return; }
     touch(path);
     markDirty(); renderView();
     const m = path.match(ITEM_RE);
     const label = m ? (TABS.find((t) => t[0] === m[1])?.[1] || m[1]) + " › " + (getP(A.draft, m[1])[Number(m[2])].name || getP(A.draft, m[1])[Number(m[2])].i18n?.fr?.t || "") : "Général";
     logActivity("image.upload", label, { path, url: S.sb ? url : null });
-    toast("Image mise à jour. N’oubliez pas de " + (S.sb ? "publier." : "enregistrer."));
+    toast("Image mise à jour. Publication en cours…");
+    await save();
   } catch (e) { toast(e.message, true); if (path.startsWith("@.")) refreshImg(path, readP(path)); else renderView(); }
 }
 function refreshImg(path, v) {
@@ -513,15 +525,23 @@ function refreshImg(path, v) {
   if (inp) inp.value = v && !String(v).startsWith("data:") ? v : "";
 }
 
+let saving = null, saveAgain = false;
 async function save() {
+  /* Une publication à la fois ; une demande arrivée pendant l’envoi repart juste après. */
+  if (saving) { saveAgain = true; return saving; }
+  saving = doSave();
+  try { await saving; } finally { saving = null; }
+  if (saveAgain) { saveAgain = false; if (A.dirty) await save(); }
+}
+async function doSave() {
   const btn = document.querySelector('[data-act="save"]');
   if (btn) { btn.disabled = true; btn.textContent = S.sb ? "Publication…" : "Enregistrement…"; }
   try {
     const changes = changesSummary();
+    const now = new Date().toISOString();
     if (S.sb) {
-      const now = new Date().toISOString();
       const { error } = await S.sb.from(C.contentTable).upsert({ id: C.contentRowId, data: A.draft, updated_at: now, updated_by: S.user.id });
-      if (error) return toast("Publication impossible : " + error.message, true);
+      if (error) return toast("Publication impossible : " + error.message + ". Vos modifications sont gardées dans ce navigateur : réessayez avec « Publier ».", true);
       logActivity("content.publish", changes.length ? changes.map((c) => c.split(" :")[0]).join(", ") : "contenu", { changes });
       A.savedBy = S.user.id; UI.history = null;
     } else {
@@ -529,7 +549,8 @@ async function save() {
       catch (e) { return toast("Stockage du navigateur plein : réduisez ou retirez des images, ou exportez le contenu.", true); }
     }
     UI.published = JSON.parse(JSON.stringify(A.draft));
-    A.dirty = false; A.savedAt = new Date().toISOString(); A.source = S.sb ? "supabase" : "local";
+    A.dirty = false; A.savedAt = S.sb ? now : new Date().toISOString(); A.source = S.sb ? "supabase" : "local";
+    clearDraftBackup();
     updateState();
     toast(S.sb ? "Contenu publié : le site est à jour." : "Enregistré dans ce navigateur. Exportez content.js pour publier.");
   } finally { if (btn) { btn.disabled = false; btn.textContent = S.sb ? "Publier" : "Enregistrer"; } }
