@@ -17,7 +17,7 @@ export const A = {
 };
 
 /* Rappels fournis par admin.js (évite les imports circulaires). */
-export const hooks = { renderView: () => {}, renderShell: () => {}, refreshBadges: () => {} };
+export const hooks = { renderView: () => {}, renderShell: () => {}, refreshBadges: () => {}, publish: async () => {} };
 
 export const isDemo = () => !S.sb;
 export const isAdmin = () => isDemo() || (S.me && S.me.role === "admin");
@@ -69,7 +69,18 @@ export function toast(msg, isErr) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => d.remove(), isErr ? 7000 : 3500);
 }
-export function markDirty() { A.dirty = true; updateState(); }
+export function markDirty() { A.dirty = true; updateState(); backupDraft(); }
+
+/* Copie de secours du brouillon dans ce navigateur : une actualisation de la page
+   ou une publication échouée ne fait plus perdre le travail en cours. */
+const draftKey = () => "spark.admin.draft." + (S.user ? S.user.id : "demo");
+export function backupDraft() {
+  try { if (A.draft) localStorage.setItem(draftKey(), JSON.stringify({ base: A.savedAt || null, at: new Date().toISOString(), data: A.draft })); } catch (e) { /* stockage plein ou indisponible */ }
+}
+export function readDraftBackup() {
+  try { const raw = localStorage.getItem(draftKey()); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+export function clearDraftBackup() { try { localStorage.removeItem(draftKey()); } catch (e) { /* ignore */ } }
 export function updateState() {
   const el = document.getElementById("state");
   if (!el) return;

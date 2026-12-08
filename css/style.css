@@ -395,3 +395,31 @@ textarea.fld{resize:vertical}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (max-width:560px){.wrap{padding:0 20px}.hdr__logo img{height:42px}.btns .btn{flex:1 1 auto}}
 @media (max-width:560px){.who-link{flex-wrap:wrap}.who-link span:nth-child(2){flex:1 1 100%}.who-link > svg{display:none}}
+
+/* ---------- Cartes complètes : liens (site, App Store, Google Play), technologies, prix ---------- */
+.olinks{display:flex;flex-wrap:wrap;gap:8px}
+.olink{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:600;line-height:1;background:var(--k);color:#F5F5F2;border:1.5px solid var(--k);transition:transform .2s ease,background-color .2s,border-color .2s}
+.olink:hover{transform:translateY(-2px);background:var(--k3);border-color:var(--k3)}
+.olink:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.olink--url{background:var(--y);color:var(--k);border-color:var(--y)}
+.olink--url:hover{background:var(--y2);border-color:var(--y2)}
+.olink img,.olink svg{flex:none;width:18px;height:18px}
+.prd--dark .olink:not(.olink--url){background:transparent;border-color:#4A4A48}
+.prd--dark .olink:not(.olink--url):hover{border-color:#F5F5F2}
+.wk__body .olinks{margin-top:6px}
+.stack{display:flex;flex-wrap:wrap;gap:6px}
+.stack li{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--off);color:var(--k)}
+.prd__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:auto;padding-top:4px}
+.prd--dark .prd__foot .lnk{color:var(--y)}
+.prd__k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--slate-d);margin-bottom:8px}
+.pfeat{display:grid;gap:7px}
+.pfeat li{display:flex;gap:10px;font-size:14px;line-height:1.45;color:#333}
+.pfeat svg{flex:none;width:18px;height:18px;padding:3px;border-radius:5px;background:var(--y);margin-top:1px}
+.pfeat--ben svg{background:var(--off)}
+.pprice{background:var(--k);color:#C9C9C4;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.5}
+.pprice__v{font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.1;color:var(--y)}
+.pprice__v small{font-size:14px;font-weight:500;color:#C9C9C4}
+.pprice__v + p{margin-top:6px}
+.prd--full .prd__tag{flex:none}
+.wk,.prd--full{scroll-margin-top:96px}
+.wk:target,.prd--full:target{border-color:var(--y)}

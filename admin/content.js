@@ -2,8 +2,8 @@
    SPARK – Admin · Contenu du site
    Lecture d’abord : chaque rubrique s’affiche en cartes repliées.
    Un clic ouvre sa fenêtre (aperçu, langues, auteur) ; « Modifier »
-   y propose le formulaire. « Appliquer » enregistre dans le brouillon
-   et retraduit automatiquement les langues ; « Publier » met en ligne.
+   y propose le formulaire. « Enregistrer et publier » met aussitôt en ligne
+   et retraduit automatiquement les langues ; « Publier » sert à réessayer.
    ===================================================================== */
 import {
   S, A, LANGS, LANG_CODES, I18N, hooks, esc, getP, setP, uniqueId, previewUrl, blankLangs, fmtDate,
@@ -50,6 +50,21 @@ const META = {
 const UIc = { lang: "fr", fresh: null };     // langue d’aperçu dans les fenêtres
 
 /* ------------------------------ utilitaires ------------------------------ */
+/* Chaque modification validée est publiée aussitôt : plus de brouillon oublié
+   qui disparaît à l’actualisation. Le bouton « Publier » reste pour réessayer. */
+function commit() { markDirty(); return hooks.publish(); }
+/* Lien saisi sans « https:// » (ex. www.monsite.com) : on le complète. */
+export function normUrl(u) {
+  u = String(u || "").trim();
+  if (!u) return "";
+  if (/^[a-z][a-z0-9+.-]*:/i.test(u)) return u;
+  return "https://" + u.replace(/^\/+/, "");
+}
+const LINK_FIELDS = [["url", "Site web ou lien principal"], ["appStore", "App Store (iPhone)"], ["playStore", "Google Play (Android)"]];
+function linkFields(intro) {
+  return `<div class="box-links"><p class="hint">${esc(intro)}</p><div class="grid3">${LINK_FIELDS.map(([k, l]) => field("@." + k, l + " (facultatif)", { type: "url", ph: "https://…" })).join("")}</div></div>`;
+}
+const linksText = (x) => LINK_FIELDS.filter(([k]) => x[k]).map(([k, l]) => l.split(" (")[0] + " : " + x[k]).join(" · ") || "Aucun";
 const filled = (v) => (Array.isArray(v) ? v.length > 0 : !!(v && String(v).trim()));
 function langState(map, keys, manual) {
   return LANG_CODES.map((l) => {
@@ -98,8 +113,8 @@ function itemView(coll, i) {
     return `<div class="vrow${fallback ? " vrow--fb" : ""}"><small>${esc(label.replace(/ \(.*\)$/, ""))}${tag}</small>${val}</div>`;
   }).join("");
   const facts = [];
-  if (coll === "products") facts.push(["Catégorie", I18N.fr.prd.catsLong[x.cat]], ["Lien du produit", x.url || "Aucun"], ["Page sur le site", "produits.html#" + x.id]);
-  if (coll === "projects") facts.push(["Catégorie", I18N.fr.work.cats[x.cat]], ["Technologies", x.stack], ["Lien", "realisations.html#" + x.id]);
+  if (coll === "products") facts.push(["Catégorie", I18N.fr.prd.catsLong[x.cat]], ["Liens", linksText(x)], ["Page sur le site", "produits.html#" + x.id]);
+  if (coll === "projects") facts.push(["Catégorie", I18N.fr.work.cats[x.cat]], ["Technologies", x.stack], ["Liens", linksText(x)], ["Page sur le site", "realisations.html#" + x.id]);
   if (coll === "services") facts.push(["Lien", "services.html#svc-" + x.id]);
   const body = `<div class="iview">
       <div class="iview__media">${media(coll, x, i, true)}</div>
@@ -132,12 +147,13 @@ function editForm(coll) {
   const p = EDIT.obj, i = EDIT.ctx.i;
   let top = "";
   if (coll === "products") top = `<div class="grid3">${field("@.name", "Nom du produit")}${field("@.mono", "Monogramme", { max: 3, hint: "2 lettres, si pas de logo." })}${colorField("@.color", "Couleur", p.color)}${select("@.cat", "Catégorie", p.cat, CAT_OPTS)}${field("@.id", "Identifiant de la fiche", { slug: true, coll, index: i, hint: "Court, sans espaces : produits.html#" + p.id })}</div>
-      ${field("@.url", "Lien du produit (facultatif)", { type: "url", ph: "https://…", hint: "Adresse de l’application ou du site du produit : un bouton « Ouvrir le produit » apparaît sur sa fiche." })}
       <div class="row">${check("@.visible", "Visible sur le site", p.visible !== false)}</div>
+      ${linkFields("Liens du produit : chaque lien renseigné ajoute un bouton sur sa carte du site (site web, App Store, Google Play ou toute autre adresse).")}
       ${imgField("@.logo", "Logo du produit", "Carré, 256×256 px minimum. Remplace le monogramme.", "logo")}
       ${imgField("@.image", "Visuel du produit", "16:10, 1600×1000 px conseillé.", "photo")}`;
   if (coll === "projects") top = `<div class="grid3">${select("@.cat", "Catégorie", p.cat, WCAT_OPTS)}${select("@.theme", "Style du visuel généré", String(p.theme || 0), THEME_OPTS)}${field("@.stack", "Technologies")}${field("@.id", "Identifiant (lien)", { slug: true, coll, index: i })}</div>
       <div class="row">${check("@.visible", "Visible sur le site", p.visible !== false)}</div>
+      ${linkFields("Liens de la réalisation : chaque lien renseigné ajoute un bouton sur sa carte du site (site en ligne, App Store, Google Play ou toute autre adresse).")}
       ${imgField("@.image", "Image du projet", "16:10, 1600×1000 px conseillé.", "photo")}`;
   if (coll === "services") {
     const known = SVC_ICONS.some((x) => x[1] === p.icon);
@@ -164,18 +180,18 @@ function renderEdit() {
   openModal({
     title: esc(isNew ? ART[coll][1] : "Modifier " + ART[coll][0]),
     body: coll === "about" ? `<div class="eform">${langEditor(FIELDS.about)}</div>` : editForm(coll),
-    footer: `<span class="foot__sp"></span><button class="btn" type="button" data-act="modal-close">Annuler</button><button class="btn btn-y" type="button" data-act="edit-apply">${icon("check", 16)} Appliquer</button>`,
+    footer: `<span class="foot__sp"></span><button class="btn" type="button" data-act="modal-close">Annuler</button><button class="btn btn-y" type="button" data-act="edit-apply">${icon("check", 16)} Enregistrer et publier</button>`,
     size: "lg", kind: "mdl--edit"
   });
 }
 
 function newItem(coll) {
   const by = { _by: S.user ? S.user.id : null, _at: new Date().toISOString() };
-  if (coll === "products") return Object.assign({ id: uniqueId(coll, "nouveau-produit"), name: "Nouveau produit", mono: "Np", color: "#1F4E79", cat: "saas", logo: "", image: "", url: "", visible: false, i18n: blankLangs({ tag: "", ben: [], feat: [], plan: "", price: "", per: "" }) }, by);
-  if (coll === "projects") return Object.assign({ id: uniqueId(coll, "nouveau-projet"), cat: "web", theme: 0, stack: "", image: "", visible: false, i18n: blankLangs({ t: "", s: "", d: "" }) }, by);
-  if (coll === "services") return Object.assign({ id: uniqueId(coll, "nouveau-service"), icon: SVC_ICONS[0][1], visible: false, i18n: blankLangs({ t: "", d: "", x: "" }) }, by);
-  if (coll === "faq") return Object.assign({ id: uniqueId(coll, "question"), visible: false, i18n: blankLangs({ q: "", a: "" }) }, by);
-  return Object.assign({ id: uniqueId(coll, "valeur"), visible: false, i18n: blankLangs({ t: "", d: "" }) }, by);
+  if (coll === "products") return Object.assign({ id: uniqueId(coll, "nouveau-produit"), name: "Nouveau produit", mono: "Np", color: "#1F4E79", cat: "saas", logo: "", image: "", url: "", appStore: "", playStore: "", visible: true, i18n: blankLangs({ tag: "", ben: [], feat: [], plan: "", price: "", per: "" }) }, by);
+  if (coll === "projects") return Object.assign({ id: uniqueId(coll, "nouveau-projet"), cat: "web", theme: 0, stack: "", image: "", url: "", appStore: "", playStore: "", visible: true, i18n: blankLangs({ t: "", s: "", d: "" }) }, by);
+  if (coll === "services") return Object.assign({ id: uniqueId(coll, "nouveau-service"), icon: SVC_ICONS[0][1], visible: true, i18n: blankLangs({ t: "", d: "", x: "" }) }, by);
+  if (coll === "faq") return Object.assign({ id: uniqueId(coll, "question"), visible: true, i18n: blankLangs({ q: "", a: "" }) }, by);
+  return Object.assign({ id: uniqueId(coll, "valeur"), visible: true, i18n: blankLangs({ t: "", d: "" }) }, by);
 }
 
 /* Applique la copie de travail au brouillon, avec traduction automatique. */
@@ -186,26 +202,32 @@ async function applyEdit(btn) {
   const first = FIELDS[coll][0][0];
   if (coll !== "about" && coll !== "products" && !filled(fr[first])) { toast("Renseignez au moins « " + FIELDS[coll][0][1] + " » en français.", true); return; }
   if (coll === "products" && !String(obj.name || "").trim()) { toast("Donnez un nom au produit.", true); return; }
+  if (coll === "products" || coll === "projects") {
+    for (const [k, l] of LINK_FIELDS) {
+      obj[k] = normUrl(obj[k]);
+      if (obj[k] && !/^https?:\/\/[^\s.\/]+\.[^\s]+$/i.test(obj[k])) { toast("Le lien « " + l + " » ne semble pas valide. Exemple : https://monsite.com", true); return; }
+    }
+  }
   btn.disabled = true; btn.innerHTML = `<span class="spin"></span> Traduction…`;
   const rep = await syncTranslations(obj.i18n, beforeFr, obj._manual, LANG_CODES, FIELDS[coll].map((f) => f[0]));
   obj._by = S.user ? S.user.id : null; obj._at = new Date().toISOString();
   if (coll === "about") { A.draft.about.i18n = obj.i18n; A.draft.about._manual = obj._manual; A.draft.about._by = obj._by; A.draft.about._at = obj._at; }
   else { const arr = getP(A.draft, coll); if (isNew) arr.push(obj); else arr[i] = obj; }
-  markDirty();
   UIc.fresh = obj;
   closeModal();
   hooks.renderShell();
   setTimeout(() => { UIc.fresh = null; }, 50);
   toast(applyMessage(rep));
+  await commit();
 }
 function applyMessage(rep) {
-  const parts = ["Modifications appliquées au brouillon."];
+  const parts = ["Modifications enregistrées."];
   if (rep.changed && rep.changed.length) {
     if (rep.done.size) parts.push("Traduit en " + [...rep.done].map((l) => l.toUpperCase()).join(", ") + ".");
     if (rep.failed.size) parts.push("Traduction indisponible pour " + [...rep.failed].map((l) => l.toUpperCase()).join(", ") + " : le français s’affiche en attendant.");
     if (rep.pending.size) parts.push("Lingala à traduire.");
   }
-  parts.push("Cliquez sur « Publier » pour mettre en ligne.");
+  parts.push("Publication en cours…");
   return parts.join(" ");
 }
 
@@ -230,12 +252,12 @@ function genEdit(part) {
   if (part === "identity") {
     openModal({ title: "Identité visuelle", size: "lg", kind: "mdl--edit",
       body: `<div class="eform">${imgField("@.logoWide", "Logo principal (horizontal)", "PNG sur fond noir ou transparent, environ 500×180 px.", "logo")}${imgField("@.logoIcon", "Icône de marque (carrée)", "PNG carré, 256×256 px minimum.", "logo")}${imgField("@.heroImage", "Image d’accueil (facultative)", "Remplace l’illustration du haut de l’accueil. 4:3, 1600×1200 px. Laissez vide pour garder l’illustration.", "photo")}</div>`,
-      footer: `<span class="foot__sp"></span><button class="btn" type="button" data-act="modal-close">Annuler</button><button class="btn btn-y" type="button" data-act="gen-apply">${icon("check", 16)} Appliquer</button>` });
+      footer: `<span class="foot__sp"></span><button class="btn" type="button" data-act="modal-close">Annuler</button><button class="btn btn-y" type="button" data-act="gen-apply">${icon("check", 16)} Enregistrer et publier</button>` });
   } else {
     openModal({ title: "Coordonnées", size: "md", kind: "mdl--edit",
       body: `<div class="eform"><div class="grid2">${field("@.email", "Adresse e-mail", { type: "email" })}${field("@.phone", "Téléphone", { type: "tel" })}</div>${field("@.whatsapp", "WhatsApp (facultatif)", { type: "tel", ph: "+243 …", hint: "Format international ; le site crée un lien direct." })}
         ${field("@.address.fr", "Adresse")}${field("@.hours.fr", "Horaires")}<p class="hint">Adresse et horaires sont retraduits automatiquement dans les autres langues. Laissez un champ vide pour le masquer sur le site.</p></div>`,
-      footer: `<span class="foot__sp"></span><button class="btn" type="button" data-act="modal-close">Annuler</button><button class="btn btn-y" type="button" data-act="gen-apply">${icon("check", 16)} Appliquer</button>` });
+      footer: `<span class="foot__sp"></span><button class="btn" type="button" data-act="modal-close">Annuler</button><button class="btn btn-y" type="button" data-act="gen-apply">${icon("check", 16)} Enregistrer et publier</button>` });
   }
 }
 async function genApply(btn) {
@@ -251,7 +273,7 @@ async function genApply(btn) {
 }
 function finishSettings(obj) {
   obj._by = S.user ? S.user.id : null; obj._at = new Date().toISOString();
-  A.draft.settings = obj; markDirty(); closeModal(); hooks.renderShell();
+  A.draft.settings = obj; closeModal(); hooks.renderShell(); commit();
 }
 
 function socialEdit(id) {
@@ -268,8 +290,7 @@ function socialSave(id, remove) {
   const s = A.draft.settings; s.social = Object.assign({}, s.social, { [id]: url });
   if (!url) delete s.social[id];
   s._by = S.user ? S.user.id : null; s._at = new Date().toISOString();
-  markDirty(); closeModal(); hooks.renderShell();
-  toast(url ? "Lien ajouté : l’icône sera visible sur le site après publication." : "Lien retiré.");
+  closeModal(); hooks.renderShell(); commit();
 }
 
 /* ------------------------------ À propos ------------------------------ */
@@ -297,18 +318,17 @@ export async function onClick(act, b) {
       const arr = getP(A.draft, coll), j = i + Number(b.dataset.d);
       if (j < 0 || j >= arr.length) return true;
       [arr[i], arr[j]] = [arr[j], arr[i]];
-      markDirty(); hooks.renderView(); itemView(coll, j); return true;
+      hooks.renderView(); itemView(coll, j); commit(); return true;
     }
     case "item-toggle-vis": {
       const x = getP(A.draft, coll)[i]; x.visible = x.visible === false; x._by = S.user ? S.user.id : null; x._at = new Date().toISOString();
-      markDirty(); hooks.renderView(); itemView(coll, i);
-      toast(x.visible ? "Sera affiché sur le site après publication." : "Sera masqué du site après publication.");
+      hooks.renderView(); itemView(coll, i); commit();
       return true;
     }
     case "item-del": {
       const x = getP(A.draft, coll)[i];
-      if (!(await confirmDialog({ title: "Supprimer « " + (titleOf(coll, x) || "cet élément") + " » ?", text: "Il disparaîtra du site à la prochaine publication. Vous pourrez le retrouver dans l’historique des publications.", ok: "Supprimer", danger: true }))) return true;
-      getP(A.draft, coll).splice(i, 1); markDirty(); closeModal(); hooks.renderShell(); toast("Supprimé du brouillon. Publiez pour l’appliquer au site.");
+      if (!(await confirmDialog({ title: "Supprimer « " + (titleOf(coll, x) || "cet élément") + " » ?", text: "Il disparaîtra aussitôt du site. Vous pourrez le retrouver dans l’historique des publications.", ok: "Supprimer", danger: true }))) return true;
+      getP(A.draft, coll).splice(i, 1); closeModal(); hooks.renderShell(); commit();
       return true;
     }
     case "gen-edit": genEdit(b.dataset.part); return true;

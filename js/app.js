@@ -62,6 +62,26 @@
     });
   }
   /* N’accepte que des adresses d’images ou de liens sûres (pas de javascript:). */
+  /* Lien externe saisi dans l’admin (site, App Store, Google Play…) : complète « https:// » si absent. */
+  function extUrl(u) {
+    u = String(u || "").trim();
+    if (!u) return "";
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = "https://" + u.replace(/^\/+/, "");
+    return /^https?:\/\//i.test(u) ? u : "";
+  }
+  /* Boutons de liens d’un produit ou d’une réalisation (site, App Store, Google Play). */
+  var LINK_IC = {
+    url: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
+    appStore: '<img src="https://cdn.simpleicons.org/apple/FFFFFF" alt="" width="18" height="18" loading="lazy">',
+    playStore: '<img src="https://cdn.simpleicons.org/googleplay/FFFFFF" alt="" width="18" height="18" loading="lazy">'
+  };
+  function linkBtns(p, mainLabel) {
+    var out = [["url", mainLabel], ["appStore", "App Store"], ["playStore", "Google Play"]].map(function (k) {
+      var u = extUrl(p[k[0]]);
+      return u ? '<a class="olink olink--' + k[0] + '" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + LINK_IC[k[0]] + "<span>" + esc(k[1]) + "</span></a>" : "";
+    }).join("");
+    return out ? '<div class="olinks">' + out + "</div>" : "";
+  }
   function safeUrl(u) {
     u = String(u || "").trim();
     if (!u) return "";
@@ -157,13 +177,14 @@
       (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<div aria-hidden="true" style="display:contents">' + drawing(p.cat) + "</div>") + "</div>";
   }
 
-  function workCard(p, mode) {
+  /* Carte de réalisation complète : tout est visible sans ouvrir de fiche. */
+  function workCard(p) {
     var t = T();
-    var action = mode === "page"
-      ? '<button class="lnk" type="button" data-project="' + esc(p.id) + '">' + esc(t.work.view) + AR + "</button>"
-      : '<a class="lnk" href="realisations.html#' + encodeURIComponent(p.id) + '">' + esc(t.work.view) + AR + "</a>";
-    return '<article class="wk card' + (S.project === p.id ? " is-sel" : "") + '">' + thumb(p) +
-      '<div class="wk__body"><p class="wk__meta"><span>' + esc(p.catLabel) + (p.s ? '</span><span>' + esc(p.s) : "") + "</span></p><h3>" + esc(p.t) + '</h3><p class="d">' + esc(p.d) + "</p>" + action + "</div></article>";
+    var stack = String(p.stack || "").split(/[,·;\/]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    return '<article class="wk card" id="' + esc(p.id) + '">' + thumb(p) +
+      '<div class="wk__body"><p class="wk__meta"><span>' + esc(p.catLabel) + (p.s ? '</span><span>' + esc(p.s) : "") + "</span></p><h3>" + esc(p.t) + '</h3><p class="d">' + esc(p.d) + "</p>" +
+      (stack.length ? '<ul class="stack" aria-label="' + esc(t.work.stack) + '">' + stack.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
+      linkBtns(p, t.work.open) + "</div></article>";
   }
 
   function wFilters() {
@@ -239,7 +260,7 @@
           '<div class="prd__top">' + ptile(p) + "</div>" +
           "<div><h3>" + esc(p.name) + '</h3><p class="prd__meta"><span>' + esc(p.catLabel) + "</span><span>" + esc(t.prd.by) + '</span></p></div><p class="prd__tag">' + esc(p.tag) + "</p>" +
           '<ul class="ticks">' + p.ben.map(function (b) { return "<li>" + CHK("#FFC928") + "<span>" + esc(b) + "</span></li>"; }).join("") + "</ul>" +
-          '<a class="btn btn-o btn-sm" href="produits.html#' + encodeURIComponent(p.id) + '">' + esc(t.prd.discover) + "</a></article>";
+          '<div class="prd__foot">' + linkBtns(p, t.pp.open) + '<a class="lnk" href="produits.html#' + encodeURIComponent(p.id) + '">' + esc(t.prd.discover) + AR + "</a></div></article>";
       }).join("") : emptyBox()) + "</div></div></section>";
     if (!prods.length) prd = "";
 
@@ -325,8 +346,7 @@
     var t = T();
     var hero = phero(t.pp.k, t.pp.title, t.pp.lead);
     var cat = '<section class="sec sec--off" style="padding-top:clamp(48px,6vw,80px);padding-bottom:clamp(48px,6vw,80px)"><div class="wrap"><div id="pfilters">' + pFilters() + '</div><div class="grid g260 mt-m" id="pgrid">' + productGridHtml() + "</div></div></section>";
-    var fiche = '<section class="sec sec--white" id="fiche" style="scroll-margin-top:76px"><div class="wrap" id="fiche-box">' + ficheHtml() + "</div></section>";
-    return hero + cat + fiche;
+    return hero + cat;
   }
   function pFilters() {
     var t = T();
@@ -334,34 +354,21 @@
       return '<button type="button" class="chip" data-pcat="' + c + '" aria-pressed="' + (S.pcat === c) + '">' + esc(c === "all" ? t.pp.all : t.prd.cats[c]) + "</button>";
     }).join("") + "</div>";
   }
-  function currentProduct(list) {
-    list = list || products();
-    return list.filter(function (p) { return p.id === S.product; })[0] || list[0] || null;
-  }
+  /* Carte produit complète : description, fonctionnalités, avantages, prix et liens. */
   function productGridHtml() {
-    var t = T(), list = products(), cur = currentProduct(list);
+    var t = T(), list = products();
     var shown = list.filter(function (p) { return S.pcat === "all" || p.cat === S.pcat; });
     return (shown.length ? shown.map(function (p) {
-      var sel = cur && cur.id === p.id;
       var img = safeUrl(p.image);
-      return '<article class="prd prd--light card' + (sel ? " is-sel" : "") + '">' + (img ? '<img class="prd__media" src="' + esc(img) + '" alt="" loading="lazy">' : "") +
+      return '<article class="prd prd--light prd--full card" id="' + esc(p.id) + '">' + (img ? '<img class="prd__media" src="' + esc(img) + '" alt="" loading="lazy">' : "") +
         '<div class="prd__top">' + ptile(p) + '<span class="badge badge--off">' + esc(p.catShort) + "</span></div>" +
-        "<div><h3>" + esc(p.name) + '</h3><p class="prd__meta"><span>' + esc(t.prd.by) + "</span>" + '</p></div><p class="prd__tag">' + esc(p.tag) + "</p>" +
-        '<button class="btn btn-d btn-sm" type="button" data-product="' + esc(p.id) + '" aria-pressed="' + !!sel + '">' + esc(t.pp.sel) + "</button></article>";
+        "<div><h3>" + esc(p.name) + '</h3><p class="prd__meta"><span>' + esc(t.prd.by) + "</span>" + '</p></div>' + (p.tag ? '<p class="prd__tag">' + esc(p.tag) + "</p>" : "") +
+        (p.feat.length ? '<div><p class="prd__k">' + esc(t.pp.feat) + '</p><ul class="pfeat">' + p.feat.map(function (f) { return "<li>" + CHK("#111", 12, 3) + "<span>" + esc(f) + "</span></li>"; }).join("") + "</ul></div>" : "") +
+        (p.ben.length ? '<div><p class="prd__k">' + esc(t.pp.ben) + '</p><ul class="pfeat pfeat--ben">' + p.ben.map(function (b) { return "<li>" + CHK("#111", 12, 3) + "<span>" + esc(b) + "</span></li>"; }).join("") + "</ul></div>" : "") +
+        (p.price || p.plan ? '<div class="pprice">' + (p.price ? '<p class="pprice__v">' + esc(p.price) + " <small>" + esc(p.per) + "</small></p>" : "") + (p.plan ? "<p>" + esc(p.plan) + "</p>" : "") + "</div>" : "") +
+        '<div class="prd__foot">' + linkBtns(p, t.pp.open) + '<a class="lnk" href="contact.html">' + esc(t.pp.askBtn) + AR + "</a></div></article>";
     }).join("") : emptyBox()) +
       '<article class="prd prd--next"><span class="ptile ptile--next">' + PLUS + "</span><h3 style=\"font-size:19px;font-weight:600\">" + esc(t.pp.nextT) + '</h3><p class="prd__tag" style="color:var(--muted);flex:1">' + esc(t.pp.nextB) + '</p><a class="btn btn-o btn-sm" href="contact.html">' + esc(t.pp.nextBtn) + "</a></article>";
-  }
-  function ficheHtml() {
-    var t = T(), p = currentProduct();
-    if (!p) return emptyBox();
-    var img = safeUrl(p.image);
-    var mock = '<div class="fiche__mock" aria-hidden="true"><div style="display:grid;gap:8px;align-content:start"><i style="height:10px;width:70%;background:' + esc(p.color) + '"></i><i></i><i style="width:80%"></i><i style="width:60%"></i></div><div style="display:grid;gap:8px"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><i style="height:44px;background:#fff;border:1px solid #E4E4DE"></i><i style="height:44px;background:#fff;border:1px solid #E4E4DE"></i><i style="height:44px;background:#FFC928"></i></div><i style="height:58px;background:#fff;border:1px solid #E4E4DE"></i></div></div>';
-    return kicker(p.name) +
-      '<div class="fiche"><div class="fiche__id" style="background:' + esc(p.color) + '">' +
-      '<div class="prd__top" style="flex-wrap:wrap">' + ptile(p, "fiche__tile") + "</div>" +
-      "<div><h2>" + esc(p.name) + '</h2><p style="font-size:14px;margin-top:8px;color:rgba(245,245,242,.85)">' + esc(p.catLabel) + ", " + esc(t.prd.by) + '</p></div><p style="font-size:18px;line-height:1.6;max-width:520px">' + esc(p.tag) + "</p>" +
-      (img ? '<img class="fiche__img" src="' + esc(img) + '" alt="' + esc(p.name) + '">' : mock) + "</div>" +
-      '<div class="fiche__side">' + ficheSide(p) + "</div></div>";
   }
 
   function pageAbout() {
@@ -379,23 +386,13 @@
   function pageWork() {
     var t = T();
     return phero(t.wp.k, t.wp.title, t.work.lead) +
-      '<section class="sec sec--off" style="padding-top:clamp(48px,6vw,80px)"><div class="wrap"><div id="wfilters">' + wFilters() + '</div><div id="detail" style="scroll-margin-top:96px">' + detailHtml() + '</div><div class="grid g300 mt-m" id="wgrid">' + workGridHtml("page") + "</div></div></section>";
+      '<section class="sec sec--off" style="padding-top:clamp(48px,6vw,80px)"><div class="wrap"><div id="wfilters">' + wFilters() + '</div><div class="grid g300 mt-m" id="wgrid">' + workGridHtml("page") + "</div></div></section>";
   }
   function workGridHtml(mode) {
     var list = projects().filter(function (p) { return S.wcat === "all" || p.cat === S.wcat; });
     if (mode === "home") list = list.slice(0, 6);
-    return list.length ? list.map(function (p) { return workCard(p, mode); }).join("") : emptyBox();
+    return list.length ? list.map(function (p) { return workCard(p); }).join("") : emptyBox();
   }
-  function detailHtml() {
-    var t = T();
-    var p = projects().filter(function (x) { return x.id === S.project; })[0];
-    if (!p) return "";
-    return '<article class="detail" aria-label="' + esc(p.t) + '"><div class="detail__media">' + thumb(p) + '</div><div class="detail__body">' +
-"<h2>" + esc(p.t) + '</h2><p class="body-l" style="font-size:17px">' + esc(p.d) + "</p>" +
-      '<dl class="facts"><div><dt>' + esc(t.work.category) + "</dt><dd>" + esc(p.catLabel) + "</dd></div><div><dt>" + esc(t.work.sector) + "</dt><dd>" + esc(p.s) + "</dd></div><div><dt>" + esc(t.work.stack) + "</dt><dd>" + esc(p.stack) + "</dd></div></dl>" +
-      '<div class="btns" style="margin-top:auto;padding-top:8px"><a class="btn btn-d" href="services.html#devis">' + esc(t.cta.b1) + '</a><button class="btn btn-o" type="button" data-close-project>' + esc(t.work.close) + "</button></div></div></article>";
-  }
-
   /* Coordonnées : une ligne n’apparaît que si l’information est renseignée dans l’admin. */
   function contactRows() {
     var t = T(), st = S.content.settings, rows = [];
@@ -438,21 +435,6 @@
   function cta() {
     var t = T();
     return '<section class="cta sec--yellow"><div class="wrap cta__in"><div><h2>' + esc(t.cta.title) + "</h2><p>" + esc(t.cta.body) + '</p></div><div class="btns"><a class="btn btn-d" href="services.html#devis">' + esc(t.cta.b1) + AR + '</a><a class="btn btn-o" href="produits.html">' + esc(t.cta.b2) + "</a></div></div></section>";
-  }
-
-  /* Colonne de droite de la fiche produit : seuls les blocs renseignés s’affichent. */
-  function ficheSide(p) {
-    var t = T(), out = "";
-    var url = safeUrl(p.url);
-    if (p.feat.length || p.ben.length) {
-      out += '<div class="panel">' +
-        (p.feat.length ? "<h3>" + esc(t.pp.feat) + '</h3><ul class="feat">' + p.feat.map(function (f) { return '<li><span class="chk">' + CHK("#111", 12, 3) + "</span><span>" + esc(f) + "</span></li>"; }).join("") + "</ul>" : "") +
-        (p.ben.length ? '<h3' + (p.feat.length ? ' style="margin-top:24px"' : "") + ">" + esc(t.pp.ben) + '</h3><ul class="bens">' + p.ben.map(function (b) { return "<li>" + CHK("#FFC928", 14, 3) + "<span>" + esc(b) + "</span></li>"; }).join("") + "</ul>" : "") + "</div>";
-    }
-    var btns = '<div class="btns" style="margin-top:' + (p.price || p.plan ? 22 : 0) + 'px">' + (url ? '<a class="btn btn-y btn-sm" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(t.pp.open) + "</a>" : "") + '<a class="btn btn-o btn-sm" href="contact.html">' + esc(t.pp.askBtn) + "</a></div>";
-    out += '<div class="price">' + (p.price ? '<h3 style="font-size:18px;font-weight:600">' + esc(t.pp.price) + '</h3><p class="price__v">' + esc(p.price) + " <small>" + esc(p.per) + "</small></p>" : "") +
-      (p.plan ? '<p class="price__k">' + esc(t.pp.plan) + '</p><p style="margin-top:6px;font-size:15px;line-height:1.6;color:#E5E5E0">' + esc(p.plan) + "</p>" : "") + btns + "</div>";
-    return out;
   }
 
   function footer() {
@@ -536,14 +518,10 @@
     var h = decodeURIComponent(location.hash.replace(/^#/, ""));
     if (!h) return;
     if (PAGE === "products" && S.content.products.some(function (p) { return p.id === h; })) {
-      S.product = h; S.pcat = "all";
-      refresh("pfilters", pFilters()); refresh("pgrid", productGridHtml()); refresh("fiche-box", ficheHtml());
-      scrollToId("fiche", smooth); return;
+      S.pcat = "all"; refresh("pfilters", pFilters()); refresh("pgrid", productGridHtml());
     }
     if (PAGE === "work" && S.content.projects.some(function (p) { return p.id === h; })) {
-      S.project = h; S.wcat = "all";
-      refresh("wfilters", wFilters()); refresh("detail", detailHtml()); refresh("wgrid", workGridHtml("page"));
-      scrollToId("detail", smooth); return;
+      S.wcat = "all"; refresh("wfilters", wFilters()); refresh("wgrid", workGridHtml("page"));
     }
     scrollToId(h, smooth);
   }
@@ -567,22 +545,8 @@
     if ((el = e.target.closest("[data-pcat]"))) {
       S.pcat = el.dataset.pcat; refresh("pfilters", pFilters()); refresh("pgrid", productGridHtml()); return;
     }
-    if ((el = e.target.closest("[data-product]"))) {
-      S.product = el.dataset.product;
-      history.replaceState(null, "", "#" + encodeURIComponent(S.product));
-      refresh("pgrid", productGridHtml()); refresh("fiche-box", ficheHtml()); scrollToId("fiche"); return;
-    }
     if ((el = e.target.closest("[data-wcat]"))) {
       S.wcat = el.dataset.wcat; refresh("wfilters", wFilters()); refresh("wgrid", workGridHtml(PAGE === "work" ? "page" : "home")); return;
-    }
-    if ((el = e.target.closest("[data-project]"))) {
-      S.project = el.dataset.project;
-      history.replaceState(null, "", "#" + encodeURIComponent(S.project));
-      refresh("detail", detailHtml()); refresh("wgrid", workGridHtml("page")); scrollToId("detail"); return;
-    }
-    if (e.target.closest("[data-close-project]")) {
-      S.project = null; history.replaceState(null, "", location.pathname + location.search);
-      refresh("detail", ""); refresh("wgrid", workGridHtml("page")); return;
     }
     if ((el = e.target.closest("[data-again]"))) {
       var k = el.dataset.again; S.sent[k] = false;
