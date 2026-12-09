@@ -42,9 +42,24 @@
     ln: { ok: "Matondi! Bosenga na yo etindami epai ya ekipe ya Spark. Tokozongisela yo eyano noki.", err: "Kotinda esimbi te. Tala internet na yo mpe meka lisusu." }
   };
 
-  /* Illustrations des deux branches (SVG, sans texte). */
-  var ILL_SERVICES = '<svg class="ill" viewBox="0 0 320 140" fill="none" aria-hidden="true"><rect x="1" y="1" width="230" height="138" rx="12" stroke="#3A3A3A" stroke-width="2"/><path d="M1 30h230" stroke="#3A3A3A" stroke-width="2"/><circle cx="18" cy="16" r="4" fill="#FFC928"/><circle cx="32" cy="16" r="4" fill="#3A3A3A"/><circle cx="46" cy="16" r="4" fill="#3A3A3A"/><path d="M60 64 44 84l16 20M120 64l16 20-16 20M100 58l-20 52" stroke="#FFC928" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="156" y="56" width="56" height="8" rx="4" fill="#3A3A3A"/><rect x="156" y="74" width="40" height="8" rx="4" fill="#3A3A3A"/><rect x="156" y="92" width="48" height="8" rx="4" fill="#3A3A3A"/><rect x="250" y="40" width="68" height="98" rx="12" stroke="#F5F5F2" stroke-width="2"/><path d="M274 52h20" stroke="#F5F5F2" stroke-width="2" stroke-linecap="round"/><rect x="262" y="64" width="44" height="26" rx="6" fill="#FFC928"/><rect x="262" y="100" width="44" height="6" rx="3" fill="#3A3A3A"/><rect x="262" y="112" width="30" height="6" rx="3" fill="#3A3A3A"/></svg>';
-  var ILL_PRODUCTS = '<svg class="ill" viewBox="0 0 320 140" fill="none" aria-hidden="true"><rect x="1" y="10" width="92" height="92" rx="22" fill="#111"/><path d="M28 44h36M28 58h22M28 72h30" stroke="#FFC928" stroke-width="4" stroke-linecap="round"/><rect x="113" y="10" width="92" height="92" rx="22" stroke="#111" stroke-width="2.5"/><circle cx="159" cy="46" r="15" stroke="#111" stroke-width="2.5"/><path d="M141 80h36" stroke="#111" stroke-width="2.5" stroke-linecap="round"/><rect x="225" y="10" width="92" height="92" rx="22" stroke="#111" stroke-width="2.5" stroke-dasharray="6 6"/><path d="M271 42v28M257 56h28" stroke="#111" stroke-width="2.5" stroke-linecap="round"/><path d="M1 128h316" stroke="#111" stroke-opacity=".3" stroke-width="2"/></svg>';
+
+
+  /* Textes de l’accueil « bento » (v5). */
+  var BENTO = {
+    fr: { h1a: "On transforme vos idées en", h1b: "outils qui rapportent.", lead: "Sites web, applications et outils sur mesure, conçus à Kinshasa pour l’Afrique et le monde.", start: "Démarrer mon projet", seeWork: "Voir nos réalisations", fast: "Le plus rapide", waT: "Écrivez-nous sur WhatsApp", waB: "Une vraie personne vous répond, sans formulaire.", waMsg: "Bonjour Spark, j’ai un projet :", quoteT: "Devis gratuit", quoteB: "Décrivez votre besoin, nous revenons vers vous rapidement.", svcK: "Service", more: "Toutes nos prestations", moreN: "{n} autres services", workT: "Nos réalisations", seeAll: "Tout voir", prodB: "Nos propres applications", yourT: "Votre projet ici ?", yourB: "Parlons-en, c’est gratuit.", howT: "Comment ça marche", ctaT: "Une idée ? Parlons-en.", ctaB: "Devis gratuit et sans engagement.", quote: "Demander un devis", visit: "Voir le projet" },
+    en: { h1a: "We turn your ideas into", h1b: "tools that pay off.", lead: "Websites, apps and custom tools, built in Kinshasa for Africa and the world.", start: "Start my project", seeWork: "See our work", fast: "Fastest", waT: "Message us on WhatsApp", waB: "A real person answers, no form needed.", waMsg: "Hello Spark, I have a project:", quoteT: "Free quote", quoteB: "Describe your need and we will get back to you quickly.", svcK: "Service", more: "All our services", moreN: "{n} more services", workT: "Our work", seeAll: "See all", prodB: "Our own apps", yourT: "Your project here?", yourB: "Let’s talk, it’s free.", howT: "How it works", ctaT: "Got an idea? Let’s talk.", ctaB: "Free quote, no commitment.", quote: "Get a quote", visit: "View project" },
+    es: { h1a: "Convertimos tus ideas en", h1b: "herramientas rentables.", lead: "Sitios web, aplicaciones y herramientas a medida, creados en Kinshasa para África y el mundo.", start: "Empezar mi proyecto", seeWork: "Ver nuestros proyectos", fast: "Lo más rápido", waT: "Escríbenos por WhatsApp", waB: "Te responde una persona real, sin formularios.", waMsg: "Hola Spark, tengo un proyecto:", quoteT: "Presupuesto gratis", quoteB: "Describe tu necesidad y te responderemos pronto.", svcK: "Servicio", more: "Todos nuestros servicios", moreN: "{n} servicios más", workT: "Nuestros proyectos", seeAll: "Ver todo", prodB: "Nuestras propias apps", yourT: "¿Tu proyecto aquí?", yourB: "Hablemos, es gratis.", howT: "Cómo funciona", ctaT: "¿Una idea? Hablemos.", ctaB: "Presupuesto gratis y sin compromiso.", quote: "Pedir presupuesto", visit: "Ver el proyecto" },
+    sw: { h1a: "Tunageuza mawazo yako kuwa", h1b: "zana zenye faida.", lead: "Tovuti, programu na zana maalum, zilizotengenezwa Kinshasa kwa Afrika na dunia.", start: "Anzisha mradi wangu", seeWork: "Tazama kazi zetu", fast: "Njia ya haraka", waT: "Tuandikie kwenye WhatsApp", waB: "Mtu halisi atakujibu, bila fomu.", waMsg: "Habari Spark, nina mradi:", quoteT: "Makadirio bure", quoteB: "Eleza hitaji lako, tutakujibu haraka.", svcK: "Huduma", more: "Huduma zetu zote", moreN: "Huduma {n} zaidi", workT: "Kazi zetu", seeAll: "Tazama zote", prodB: "Programu zetu wenyewe", yourT: "Mradi wako hapa?", yourB: "Tuongee, ni bure.", howT: "Inavyofanya kazi", ctaT: "Una wazo? Tuongee.", ctaB: "Makadirio bure, bila masharti.", quote: "Omba makadirio", visit: "Tazama mradi" },
+    pt: { h1a: "Transformamos as suas ideias em", h1b: "ferramentas que rendem.", lead: "Sites, aplicações e ferramentas à medida, criados em Kinshasa para África e o mundo.", start: "Iniciar o meu projeto", seeWork: "Ver os nossos projetos", fast: "O mais rápido", waT: "Escreva-nos no WhatsApp", waB: "Responde-lhe uma pessoa real, sem formulários.", waMsg: "Olá Spark, tenho um projeto:", quoteT: "Orçamento grátis", quoteB: "Descreva a sua necessidade e respondemos rapidamente.", svcK: "Serviço", more: "Todos os nossos serviços", moreN: "Mais {n} serviços", workT: "Os nossos projetos", seeAll: "Ver tudo", prodB: "As nossas próprias apps", yourT: "O seu projeto aqui?", yourB: "Vamos conversar, é grátis.", howT: "Como funciona", ctaT: "Tem uma ideia? Vamos conversar.", ctaB: "Orçamento grátis e sem compromisso.", quote: "Pedir orçamento", visit: "Ver o projeto" },
+    ln: { h1a: "Tobongolaka makanisi na yo na", h1b: "bisaleli oyo ezali kobimisa litomba.", lead: "Ba sites web, ba applications mpe bisaleli ya ndenge na yo, esalemi na Kinshasa mpo na Afrika mpe mokili mobimba.", start: "Kobanda projet na ngai", seeWork: "Tala misala na biso", fast: "Nzela ya noki", waT: "Tokomela na WhatsApp", waB: "Moto ya solo akozongisela yo, formulaire te.", waMsg: "Mbote Spark, nazali na projet:", quoteT: "Devis ofele", quoteB: "Limbola bosenga na yo, tokozongisela yo noki.", svcK: "Mosala", more: "Misala na biso nyonso", moreN: "Misala {n} mosusu", workT: "Misala na biso", seeAll: "Tala nyonso", prodB: "Ba applications na biso moko", yourT: "Projet na yo awa?", yourB: "Tosolola, ezali ofele.", howT: "Ndenge esalemaka", ctaT: "Ozali na likanisi? Tosolola.", ctaB: "Devis ofele, kondima eloko te.", quote: "Kosenga devis", visit: "Tala projet" }
+  };
+  function B() { return BENTO[S.lang] || BENTO.fr; }
+  var WA_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>';
+  var ARR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+  function waLink() {
+    var n = String(S.content.settings.whatsapp || "").replace(/\D/g, "");
+    return n ? "https://wa.me/" + n + "?text=" + encodeURIComponent(B().waMsg) : "";
+  }
 
   var S = {
     lang: initLang(),
@@ -215,7 +230,7 @@
       }).join("");
     };
     return '<header class="hdr" id="hdr"><div class="wrap hdr__in">' +
-      '<a class="hdr__logo" href="index.html" aria-label="SPARK – ' + esc(t.nav.home) + '"><img src="' + esc(safeUrl(st.logoWide)) + '" alt="SPARK – Créer" width="139" height="50"></a>' +
+      '<a class="hdr__logo" href="index.html" aria-label="SPARK – ' + esc(t.nav.home) + '"><img src="' + esc(safeUrl(st.logoIcon)) + '" alt="" width="40" height="40"><span>Spark</span></a>' +
       '<div class="hdr__sp"></div>' +
       '<nav class="nav" aria-label="' + esc(t.foot.nav) + '">' + links("nv") + "</nav>" +
       '<div class="lsel">' + GLOBE + "<span>" + esc(cur.short) + "</span>" + CHEV +
@@ -230,60 +245,63 @@
 
   /* ------------------------------ pages ------------------------------ */
   function pageHome() {
-    var t = T(), st = S.content.settings;
-    var hero = '<section class="hero"><div class="wrap hero__in"><div class="hero__txt">' +
-      '<p class="eyebrow">' + esc(t.hero.eyebrow) + "</p>" +
-      "<h1>" + esc(t.hero.t1) + "<br><span>" + esc(t.hero.t2) + "</span></h1>" +
-      '<p class="hero__lead">' + esc(t.hero.lead) + "</p>" +
-      '<div class="btns"><a class="btn btn-y" href="services.html">' + esc(t.hero.b1) + AR + '</a><a class="btn btn-o" href="produits.html">' + esc(t.hero.b2) + "</a></div></div>" +
-      '<div class="hero__vis">' + (safeUrl(st.heroImage) ? '<img class="vis__img" src="' + esc(safeUrl(st.heroImage)) + '" alt="">' : heroVisual()) + "</div></div></section>";
+    var t = T(), b = B(), wa = waLink();
+    var svcs = services(), projs = projects(), prods = products();
 
-    var who = '<section class="sec sec--off"><div class="wrap split"><div>' + kicker(t.who.k) + '<h2 class="h2">' + esc(t.who.title) + "</h2></div>" +
-      '<div><p class="body-l">' + esc(t.who.body) + '</p><div class="who-links">' +
-      '<a class="who-link card" href="services.html"><span class="tag tag--k">Services</span><span>' + esc(t.who.s) + "</span>" + AR + "</a>" +
-      '<a class="who-link card" href="produits.html"><span class="tag tag--y">Products</span><span>' + esc(t.who.p) + "</span>" + AR + "</a></div></div></div></section>";
+    var side = wa
+      ? '<a class="b b--wa b--r2" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer"><p class="b__k">' + esc(b.fast) + '</p><div><h2 class="b__t">' + esc(b.waT) + '</h2><p class="b__p">' + esc(b.waB) + '</p></div><span class="b__ic">' + WA_IC + "</span></a>"
+      : '<a class="b b--y b--r2" href="services.html#devis"><p class="b__k">' + esc(t.nav.cta) + '</p><div><h2 class="b__t">' + esc(b.quoteT) + '</h2><p class="b__p">' + esc(b.quoteB) + '</p></div><span class="b__arr">' + ARR + "</span></a>";
 
-    var acts = '<section class="sec sec--white"><div class="wrap">' + kicker(t.act.k) + '<h2 class="h2" style="max-width:760px">' + esc(t.act.title) + "</h2>" +
-      '<div class="tree"><div class="tree__root"><img src="' + esc(safeUrl(st.logoIcon)) + '" alt="">' + esc(t.act.root) + '</div><div class="tree__stem" aria-hidden="true"></div><div class="tree__fork" aria-hidden="true"></div></div>' +
-      '<div class="acts">' +
-      '<article class="act act--dark card"><p class="act__k">' + esc(t.act.b1) + "</p>" + ILL_SERVICES + '<h3>Spark Services</h3><p class="act__label">' + esc(t.act.sLabel) + '</p><p class="act__body">' + esc(t.act.sBody) + '</p><a class="lnk" href="services.html">' + esc(t.act.sLink) + AR + "</a></article>" +
-      '<article class="act act--y card"><p class="act__k">' + esc(t.act.b2) + "</p>" + ILL_PRODUCTS + '<h3>Spark Products</h3><p class="act__label">' + esc(t.act.pLabel) + '</p><p class="act__body">' + esc(t.act.pBody) + '</p><a class="lnk" href="produits.html">' + esc(t.act.pLink) + AR + "</a></article>" +
-      '</div><p class="acts-note">' + esc(t.act.note) + "</p></div></section>";
+    var hero = '<section class="bsec bsec--top"><div class="wrap"><div class="bento">' +
+      '<div class="b b--hero b--c3 b--r2"><span class="b__glow" aria-hidden="true"></span>' +
+      "<h1>" + esc(b.h1a) + " <em>" + esc(b.h1b) + "</em></h1>" +
+      '<p class="b__lead">' + esc(b.lead) + "</p>" +
+      '<div class="btns"><a class="btn btn-y" href="services.html#devis">' + esc(b.start) + "</a>" +
+      (projs.length ? '<a class="btn btn-o" href="realisations.html">' + esc(b.seeWork) + "</a>" : "") + "</div></div>" +
+      side +
+      svcs.slice(0, 3).map(function (s) {
+        return '<a class="b b--svc" href="services.html#svc-' + encodeURIComponent(s.id) + '"><span class="b__arr">' + ARR + '</span><p class="b__k">' + esc(b.svcK) + '</p><h3 class="b__t">' + esc(s.t) + '</h3><p class="b__p">' + esc(s.d) + "</p></a>";
+      }).join("") +
+      '<a class="b b--y" href="services.html#prestations"><span class="b__arr">' + ARR + '</span><p class="b__big">+' + Math.max(svcs.length - 3, 0) + '</p><p class="b__p">' + esc(svcs.length > 3 ? b.moreN.replace("{n}", svcs.length - 3) : b.more) + "</p></a>" +
+      "</div></div></section>";
 
-    var svc = '<section class="sec sec--off"><div class="wrap"><div class="head-row"><div>' + kicker(t.svc.k) + '<h2 class="h2">' + esc(t.svc.title) + '</h2><p class="lead">' + esc(t.svc.lead) + '</p></div><a class="btn btn-d" href="services.html">' + esc(t.svc.all) + "</a></div>" +
-      '<div class="grid g250 mt-l">' + services().map(function (s) {
-        return '<article class="svc card"><div class="svc__top"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + esc(s.icon) + '"/></svg></span><span class="num">' + s.n + "</span></div><h3>" + esc(s.t) + "</h3><p>" + esc(s.d) + '</p><a class="lnk" href="services.html#svc-' + encodeURIComponent(s.id) + '">' + esc(t.svc.more) + AR + "</a></article>";
+    var work = "";
+    if (projs.length) {
+      var shown = projs.slice(0, 3);
+      var tiles = shown.map(function (p, i) {
+        var img = safeUrl(p.image), href = extUrl(p.url);
+        var cls = "b b--prj " + (i === 0 ? "b--c2 b--r2" : "b--c2");
+        var inner = (img ? '<img class="b__img" src="' + esc(img) + '" alt="" loading="lazy" onerror="this.remove()">' : '<div class="b__draw">' + thumb(p) + "</div>") +
+          '<div class="b__cap"><p class="b__k">' + esc(p.catLabel) + (p.s ? " · " + esc(p.s) : "") + '</p><h3 class="b__t">' + esc(p.t) + "</h3></div>" + (href ? '<span class="b__arr">' + ARR + "</span>" : "");
+        return href ? '<a class="' + cls + '" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(b.visit + " : " + p.t) + '">' + inner + "</a>"
+          : '<a class="' + cls + '" href="realisations.html#' + encodeURIComponent(p.id) + '">' + inner + "</a>";
+      });
+      var free = shown.length === 1 ? 4 : shown.length === 2 ? 2 : 0;
+      if (free >= 2) {
+        tiles.push(prods.length
+          ? '<a class="b b--dark" href="produits.html"><span class="b__arr">' + ARR + '</span><p class="b__k">Spark Products</p><h3 class="b__t">' + esc(b.prodB) + "</h3></a>"
+          : '<a class="b b--dark" href="realisations.html"><span class="b__arr">' + ARR + '</span><p class="b__k">' + esc(t.work.title) + '</p><h3 class="b__t">' + esc(b.seeAll) + "</h3></a>");
+        tiles.push('<a class="b b--y" href="services.html#devis"><span class="b__arr">' + ARR + '</span><h3 class="b__t">' + esc(b.yourT) + '</h3><p class="b__p">' + esc(b.yourB) + "</p></a>");
+      }
+      if (free === 4) tiles.push('<a class="b b--svc b--c2" href="services.html"><span class="b__arr">' + ARR + '</span><p class="b__k">' + esc(b.svcK) + '</p><h3 class="b__t">' + esc(b.more) + "</h3></a>");
+      work = '<section class="bsec"><div class="wrap"><div class="bhead"><h2>' + esc(b.workT) + '</h2><a class="bhead__lnk" href="realisations.html">' + esc(b.seeAll) + " →</a></div>" +
+        '<div class="bento bento--work">' + tiles.join("") + "</div></div></section>";
+    }
+
+    var prd = "";
+    if (prods.length) {
+      prd = '<section class="bsec"><div class="wrap"><div class="bhead"><h2>Spark Products</h2><a class="bhead__lnk" href="produits.html">' + esc(t.prd.all) + ' →</a></div><div class="bento">' +
+        prods.slice(0, 4).map(function (p) {
+          return '<a class="b b--svc" href="produits.html#' + encodeURIComponent(p.id) + '">' + ptile(p, "b__logo") + '<h3 class="b__t">' + esc(p.name) + '</h3><p class="b__p">' + esc(p.tag) + "</p></a>";
+        }).join("") + "</div></div></section>";
+    }
+
+    var how = '<section class="bsec"><div class="wrap"><div class="bhead"><h2>' + esc(b.howT) + '</h2></div><div class="bento">' +
+      t.appr.steps.map(function (st, i) {
+        return '<div class="b b--step' + (i === t.appr.steps.length - 1 ? " b--y" : "") + '"><p class="b__num">' + pad2(i + 1) + '</p><h3 class="b__t">' + esc(st.t) + '</h3><p class="b__p">' + esc(st.d) + "</p></div>";
       }).join("") + "</div></div></section>";
 
-    var prods = products();
-    var prd = '<section class="sec sec--dark"><div class="wrap"><div class="head-row"><div>' + kicker(t.prd.k) + '<h2 class="h2">' + esc(t.prd.title) + '</h2><p class="lead">' + esc(t.prd.lead) + '</p></div><a class="btn btn-o" href="produits.html">' + esc(t.prd.all) + "</a></div>" +
-      '<div class="grid g260 mt-l">' + (prods.length ? prods.map(function (p) {
-        var img = safeUrl(p.image);
-        return '<article class="prd prd--dark card">' + (img ? '<img class="prd__media" src="' + esc(img) + '" alt="" loading="lazy">' : "") +
-          '<div class="prd__top">' + ptile(p) + "</div>" +
-          "<div><h3>" + esc(p.name) + '</h3><p class="prd__meta"><span>' + esc(p.catLabel) + "</span><span>" + esc(t.prd.by) + '</span></p></div><p class="prd__tag">' + esc(p.tag) + "</p>" +
-          '<ul class="ticks">' + p.ben.map(function (b) { return "<li>" + CHK("#FFC928") + "<span>" + esc(b) + "</span></li>"; }).join("") + "</ul>" +
-          '<div class="prd__foot">' + linkBtns(p, t.pp.open) + '<a class="lnk" href="produits.html#' + encodeURIComponent(p.id) + '">' + esc(t.prd.discover) + AR + "</a></div></article>";
-      }).join("") : emptyBox()) + "</div></div></section>";
-    if (!prods.length) prd = "";
-
-    var appr = '<section class="sec sec--off"><div class="wrap">' + kicker(t.appr.k) + '<h2 class="h2" style="max-width:760px">' + esc(t.appr.title) + "</h2>" + stepsList() + "</div></section>";
-
-    var work = '<section class="sec sec--white"><div class="wrap"><div class="head-row"><div>' + kicker(t.work.k) + '<h2 class="h2">' + esc(t.work.title) + '</h2><p class="lead">' + esc(t.work.lead) + '</p></div><a class="btn btn-d" href="realisations.html">' + esc(t.work.more) + "</a></div>" +
-      '<div class="mt-m" id="wfilters">' + wFilters() + '</div><div class="grid g300 mt-m" id="wgrid">' + workGridHtml("home") + "</div></div></section>";
-
-    if (!projects().length) work = "";
-    return hero + who + acts + svc + prd + appr + work;
-  }
-
-  function heroVisual() {
-    var t = T(), st = S.content.settings;
-    return '<div class="vis" aria-hidden="true">' +
-      '<div class="vis-c vis-c--1"><p class="vis-k"><b>01</b>' + esc(t.hero.v1k) + '</p><p class="vis-t">' + esc(t.hero.v1) + '</p><div class="vis-scatter"><i style="width:46px;transform:rotate(-5deg)"></i><i style="width:22px;transform:rotate(8deg)"></i><i style="width:60px;transform:rotate(3deg)"></i><i style="width:30px;transform:rotate(-9deg)"></i><i style="width:38px;transform:rotate(6deg)"></i></div></div>' +
-      '<div class="vis-link"></div>' +
-      '<div class="vis-c vis-c--2"><img src="' + esc(safeUrl(st.logoIcon)) + '" alt=""><div><p class="vis-k"><b>02</b>' + esc(t.hero.v2k) + '</p><p class="vis-t">' + esc(t.hero.v2) + "</p></div></div>" +
-      '<div class="vis-link vis-link--y"></div>' +
-      '<div class="vis-c vis-c--3"><div class="vis-row"><p class="vis-k"><b>03</b>' + esc(t.hero.v3k) + '</p><span class="vis-ok">' + CHK("#111", 14, 3) + '</span></div><p class="vis-t">' + esc(t.hero.v3) + '</p><div class="vis-bars"><i style="height:30%"></i><i style="height:45%"></i><i style="height:40%"></i><i class="k" style="height:62%"></i><i class="k" style="height:70%"></i><i class="k" style="height:84%"></i><i class="y" style="height:100%"></i></div></div></div>';
+    return hero + work + prd + how;
   }
 
   function phero(k, title, lead, extra, cls) {
@@ -311,7 +329,7 @@
     var quote = '<section class="sec sec--white" id="devis" style="scroll-margin-top:76px"><div class="wrap split"><div style="flex:1 1 340px">' + kicker(t.form.k) + '<h2 class="h2 h2--s">' + esc(t.form.title) + '</h2><p class="lead">' + esc(t.form.lead) + "</p>" +
       (window.SparkStore.hasSupabase() ? "" : '<p class="note">' + INFO + esc(t.form.sim) + "</p>") +
       '</div><div style="flex:1.5 1 480px" id="quote-box">' + quoteBox() + "</div></div></section>";
-    return hero + philo + dom + det + meth + adv + faq + quote;
+    return hero + det + meth + faq + quote;
   }
 
   function quoteBox() {
@@ -436,8 +454,14 @@
   }
 
   function cta() {
-    var t = T();
-    return '<section class="cta sec--yellow"><div class="wrap cta__in"><div><h2>' + esc(t.cta.title) + "</h2><p>" + esc(t.cta.body) + '</p></div><div class="btns"><a class="btn btn-d" href="services.html#devis">' + esc(t.cta.b1) + AR + '</a><a class="btn btn-o" href="produits.html">' + esc(t.cta.b2) + "</a></div></div></section>";
+    var b = B(), wa = waLink();
+    return '<section class="bsec bsec--cta"><div class="wrap"><div class="bcta"><div><h2>' + esc(b.ctaT) + "</h2><p>" + esc(b.ctaB) + '</p></div><div class="btns"><a class="btn btn-y" href="services.html#devis">' + esc(b.quote) + "</a>" +
+      (wa ? '<a class="btn btn-wa" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">' + WA_IC + "WhatsApp</a>" : "") + "</div></div></div></section>";
+  }
+
+  function waFloat() {
+    var wa = waLink();
+    return wa ? '<a class="wafab" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">' + WA_IC + "</a>" : "";
   }
 
   function footer() {
@@ -494,7 +518,7 @@
   function render() {
     var snap = snapshotForms();
     var showCta = PAGE !== "contact" && PAGE !== "legal" && PAGE !== "privacy";
-    APP.innerHTML = header() + '<main id="main" tabindex="-1">' + pageBody() + "</main>" + (showCta ? cta() : "") + footer();
+    APP.innerHTML = header() + '<main id="main" tabindex="-1">' + pageBody() + "</main>" + (showCta ? cta() : "") + footer() + waFloat();
     restoreForms(snap);
     updateMeta();
   }
