@@ -417,7 +417,7 @@ function viewRequests() {
   const head = `<div class="row" style="justify-content:space-between;margin-bottom:16px"><p class="hint" style="margin:0">${S.sb ? "Demandes envoyées depuis les formulaires du site." : "Mode démo : seules les demandes envoyées depuis ce navigateur apparaissent ici."}</p><button class="btn" type="button" data-act="reload-req">Actualiser</button></div>`;
   if (!A.requests.length) return head + `<p class="empty">Aucune demande pour le moment.</p>`;
   return head + `<div class="list">${A.requests.map((r) => `<article class="req">
-      <div class="req__h"><span class="pill">${r.kind === "quote" ? "Devis" : "Contact"}</span><b>${esc(r.name)}</b>
+      <div class="req__h"><span class="pill">${r.kind === "quote" ? "Devis" : "Contact"}</span>${r.code ? `<span class="pill" title="Code de suivi communiqué au client" style="font-family:ui-monospace,Menlo,Consolas,monospace">${esc(r.code)}</span>` : ""}<b>${esc(r.name)}</b>
         <a href="mailto:${esc(r.email)}">${esc(r.email)}</a>${r.status === "done" ? `<span class="pill pill--ok">Traitée</span>` : ""}
         <span class="meta" style="margin-left:auto">${esc(fmtDate(r.created_at))} · ${esc((r.lang || "").toUpperCase())}</span></div>
       <p class="meta" style="margin-top:6px">${[r.organisation, r.need, r.subject].filter(Boolean).map(esc).join(" · ")}</p>

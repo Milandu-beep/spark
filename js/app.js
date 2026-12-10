@@ -34,12 +34,12 @@
   ];
   /* Messages d’envoi réel (mode Supabase) et d’erreur. */
   var SEND_TXT = {
-    fr: { ok: "Merci ! Votre demande a bien été transmise à l’équipe Spark. Nous revenons vers vous rapidement.", err: "L’envoi a échoué. Vérifiez votre connexion et réessayez." },
-    en: { ok: "Thank you! Your request has been sent to the Spark team. We will get back to you shortly.", err: "Sending failed. Check your connection and try again." },
-    es: { ok: "¡Gracias! Tu solicitud se ha enviado al equipo de Spark. Te responderemos pronto.", err: "El envío ha fallado. Comprueba tu conexión e inténtalo de nuevo." },
-    sw: { ok: "Asante! Ombi lako limetumwa kwa timu ya Spark. Tutakujibu hivi karibuni.", err: "Utumaji umeshindikana. Angalia mtandao wako na ujaribu tena." },
-    pt: { ok: "Obrigado! O seu pedido foi enviado à equipa Spark. Responderemos em breve.", err: "O envio falhou. Verifique a sua ligação e tente novamente." },
-    ln: { ok: "Matondi! Bosenga na yo etindami epai ya ekipe ya Spark. Tokozongisela yo eyano noki.", err: "Kotinda esimbi te. Tala internet na yo mpe meka lisusu." }
+    fr: { ok: "Merci ! Votre demande a bien été transmise à l’équipe Spark. Nous revenons vers vous rapidement.", err: "L’envoi a échoué. Vérifiez votre connexion et réessayez.", codeL: "Votre code de suivi", codeB: "Un e-mail de confirmation vous a été envoyé avec ce code. Notez-le : il vous permet de suivre votre demande.", waBtn: "Poursuivre sur WhatsApp", waMsg: "Bonjour Spark, je vous écris pour suivre le parcours de ma demande {code}.", many: "Vous avez déjà envoyé plusieurs demandes récemment. Réessayez dans une heure ou écrivez-nous sur WhatsApp." },
+    en: { ok: "Thank you! Your request has been sent to the Spark team. We will get back to you shortly.", err: "Sending failed. Check your connection and try again.", codeL: "Your tracking code", codeB: "A confirmation email with this code has been sent to you. Keep it: it lets you follow your request.", waBtn: "Continue on WhatsApp", waMsg: "Hello Spark, I am writing to follow up on my request {code}.", many: "You have already sent several requests recently. Try again in an hour or message us on WhatsApp." },
+    es: { ok: "¡Gracias! Tu solicitud se ha enviado al equipo de Spark. Te responderemos pronto.", err: "El envío ha fallado. Comprueba tu conexión e inténtalo de nuevo.", codeL: "Tu código de seguimiento", codeB: "Te hemos enviado un correo de confirmación con este código. Guárdalo: te permite seguir tu solicitud.", waBtn: "Continuar en WhatsApp", waMsg: "Hola Spark, les escribo para seguir el avance de mi solicitud {code}.", many: "Ya has enviado varias solicitudes recientemente. Inténtalo de nuevo en una hora o escríbenos por WhatsApp." },
+    sw: { ok: "Asante! Ombi lako limetumwa kwa timu ya Spark. Tutakujibu hivi karibuni.", err: "Utumaji umeshindikana. Angalia mtandao wako na ujaribu tena.", codeL: "Namba yako ya ufuatiliaji", codeB: "Tumekutumia barua pepe ya uthibitisho yenye namba hii. Ihifadhi: inakuwezesha kufuatilia ombi lako.", waBtn: "Endelea kwenye WhatsApp", waMsg: "Habari Spark, nawaandikia kufuatilia ombi langu {code}.", many: "Umeshatuma maombi kadhaa hivi karibuni. Jaribu tena baada ya saa moja au tuandikie kwenye WhatsApp." },
+    pt: { ok: "Obrigado! O seu pedido foi enviado à equipa Spark. Responderemos em breve.", err: "O envio falhou. Verifique a sua ligação e tente novamente.", codeL: "O seu código de acompanhamento", codeB: "Enviámos-lhe um e-mail de confirmação com este código. Guarde-o: permite-lhe acompanhar o seu pedido.", waBtn: "Continuar no WhatsApp", waMsg: "Olá Spark, escrevo para acompanhar o andamento do meu pedido {code}.", many: "Já enviou vários pedidos recentemente. Tente novamente dentro de uma hora ou escreva-nos no WhatsApp." },
+    ln: { ok: "Matondi! Bosenga na yo etindami epai ya ekipe ya Spark. Tokozongisela yo eyano noki.", err: "Kotinda esimbi te. Tala internet na yo mpe meka lisusu.", codeL: "Code na yo ya kolanda", codeB: "Totindeli yo e-mail ya kondimisa na code oyo. Bomba yango: ekosalisa yo olanda bosenga na yo.", waBtn: "Kokoba na WhatsApp", waMsg: "Mbote Spark, nakomeli bino mpo na kolanda bosenga na ngai {code}.", many: "Otindi deja ba bosenga ebele mwa ntango oyo. Meka lisusu nsima ya ngonga moko to tokomela na WhatsApp." }
   };
 
 
@@ -67,7 +67,8 @@
     source: "default",
     pcat: "all", product: null,
     wcat: "all", project: null,
-    sent: { quote: false, contact: false }
+    sent: { quote: false, contact: false },
+    quoteRes: null   // { code, emailSent, whatsapp } renvoyé par /api/demande
   };
 
   /* ---------------------------- utilitaires ---------------------------- */
@@ -334,7 +335,7 @@
 
   function quoteBox() {
     var t = T();
-    if (S.sent.quote) return okBox("quote", "dark", t.form.okT, sentMsg(t.form.okB), t.form.again);
+    if (S.sent.quote) return S.quoteRes && S.quoteRes.code ? quoteOkBox(t) : okBox("quote", "dark", t.form.okT, sentMsg(t.form.okB), t.form.again);
     var svcOpts = services().map(function (s) { return '<option value="' + esc(s.t) + '">' + esc(s.t) + "</option>"; }).join("");
     return '<form class="form" data-form="quote" novalidate>' +
       '<div class="form-row"><div><label for="q-name">' + esc(t.form.name) + ' <span class="req" aria-hidden="true">*</span></label><input class="fld" id="q-name" name="name" type="text" required autocomplete="name"></div>' +
@@ -342,6 +343,7 @@
       '<div class="form-row"><div><label for="q-org">' + esc(t.form.org) + ' <span class="opt">(' + esc(t.form.opt) + ')</span></label><input class="fld" id="q-org" name="organisation" type="text" autocomplete="organization"></div>' +
       '<div><label for="q-need">' + esc(t.form.need) + ' <span class="req" aria-hidden="true">*</span></label><select class="fld" id="q-need" name="need" required><option value="">' + esc(t.form.needPh) + "</option>" + svcOpts + '<option value="' + esc(t.form.other) + '">' + esc(t.form.other) + "</option></select></div></div>" +
       '<div><label for="q-desc">' + esc(t.form.desc) + ' <span class="req" aria-hidden="true">*</span></label><textarea class="fld" id="q-desc" name="message" rows="5" required placeholder="' + esc(t.form.descPh) + '"></textarea></div>' +
+      '<div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label for="q-website">Website</label><input id="q-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>' +
       '<p class="form-err" role="alert" hidden></p>' +
       '<div class="form-foot"><span></span><button class="btn btn-d" type="submit">' + esc(t.form.submit) + AR + "</button></div></form>";
   }
@@ -359,6 +361,19 @@
   }
 
   function sentMsg(demoText) { return window.SparkStore.hasSupabase() ? (SEND_TXT[S.lang] || SEND_TXT.fr).ok : demoText; }
+  /* Confirmation d’une demande de devis avec son code de suivi et le bouton WhatsApp. */
+  function quoteOkBox(t) {
+    var st = SEND_TXT[S.lang] || SEND_TXT.fr, code = S.quoteRes.code;
+    var n = String(S.content.settings.whatsapp || "").replace(/\D/g, "");
+    var wa = n ? "https://wa.me/" + n + "?text=" + encodeURIComponent(st.waMsg.replace("{code}", code)) : "";
+    return '<div class="ok ok--dark" role="status" tabindex="-1"><span class="ok__ic">' + CHK("#111", 28, 2.8) + "</span><h3>" + esc(t.form.okT) + "</h3><p>" + esc(st.ok) + "</p>" +
+      '<p class="ok__codeL">' + esc(st.codeL) + "</p>" +
+      '<p class="ok__code">' + esc(code) + "</p>" +
+      (S.quoteRes.emailSent ? "<p>" + esc(st.codeB) + "</p>" : "") +
+      '<div class="btns ok__btns">' +
+      (wa ? '<a class="btn btn-wa" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">' + WA_IC + esc(st.waBtn) + "</a>" : "") +
+      '<button class="btn btn-y" type="button" data-again="quote">' + esc(t.form.again) + "</button></div></div>";
+  }
   function okBox(kind, tone, title, body, again) {
     return '<div class="ok ok--' + tone + '" role="status" tabindex="-1"><span class="ok__ic">' + CHK("#111", 28, 2.8) + "</span><h3>" + esc(title) + "</h3><p>" + esc(body) + '</p><button class="btn ' + (tone === "dark" ? "btn-y" : "btn-d") + '" type="button" data-again="' + kind + '">' + esc(again) + "</button></div>";
   }
@@ -611,20 +626,22 @@
     var btn = form.querySelector('[type="submit"]');
     btn.disabled = true;
     try {
-      await window.SparkStore.submitRequest({
-        kind: kind, lang: S.lang, page: PAGE,
+      var res = await window.SparkStore.submitRequest({
+        kind: kind, lang: S.lang, page: PAGE, website: data.website || "",
         name: (data.name || "").trim().slice(0, 200), email: (data.email || "").trim().slice(0, 200),
         organisation: (data.organisation || "").trim().slice(0, 200) || null,
         need: data.need || null, subject: data.subject || null,
         message: (data.message || "").trim().slice(0, 5000)
       });
       S.sent[kind] = true;
+      if (kind === "quote") S.quoteRes = res && res.code ? res : null;
       var box = kind === "quote" ? "quote-box" : "contact-box";
       refresh(box, kind === "quote" ? quoteBox() : contactBox());
       var ok = document.querySelector("#" + box + " .ok"); if (ok) ok.focus();
     } catch (ex) {
       btn.disabled = false;
-      err.hidden = false; err.textContent = (SEND_TXT[S.lang] || SEND_TXT.fr).err;
+      var st = SEND_TXT[S.lang] || SEND_TXT.fr;
+      err.hidden = false; err.textContent = ex && ex.status === 429 ? st.many : st.err;
     }
   });
 
