@@ -208,6 +208,38 @@ Sans réglage, Supabase n’envoie qu’aux membres de l’organisation Supabase
 
 Si un membre n’a plus accès à son adresse e-mail, le propriétaire du projet Supabase peut lui envoyer un lien depuis Supabase › *Authentication › Users*. L’espace équipe ne permet plus à un administrateur d’imposer un mot de passe.
 
+### 8.3 E-mail automatique au client et code de suivi (Brevo)
+
+Quand un client envoie une **demande de devis**, le site passe par la fonction serveur `api/demande.js` (hébergée par Vercel, déployée automatiquement avec le site) :
+
+1. la demande est enregistrée dans `contact_requests` ; la base lui attribue un **code de suivi unique** `SPARK-AAMM-XX` (ex. `SPARK-2612-KB` pour décembre 2026) ;
+2. le client reçoit par Brevo un e-mail « Demande bien reçue, devis en préparation » dans sa langue, avec son code et un bouton **Poursuivre sur WhatsApp** dont le message est pré-rempli : « Bonjour Spark, je vous écris pour suivre le parcours de ma demande SPARK-2612-KB. » ;
+3. l’écran de confirmation du site affiche aussi le code et le même bouton WhatsApp.
+
+Le code apparaît dans l’espace équipe › *Demandes reçues*, à côté du nom du client : quand un client écrit sur WhatsApp avec son code, retrouvez sa demande avec Ctrl + F.
+
+Le numéro WhatsApp utilisé est celui de l’admin › *Réglages* (le même que sur le site). Une adresse e-mail ne peut pas envoyer plus de 3 demandes de devis par heure, et un champ invisible piège les robots.
+
+**Mise en route (une seule fois)**
+
+1. Supabase › *SQL Editor* : exécutez `supabase/code-suivi.sql` (ou tout `schema.sql`, qui le contient).
+2. Brevo › *Senders, Domains & Dedicated IPs* › **Domains** : authentifiez le domaine de votre adresse d’expédition (enregistrements DKIM, SPF et DMARC à ajouter chez votre registraire), sinon les e-mails risquent d’arriver dans les indésirables. Une adresse Gmail ou Yahoo ne convient pas comme expéditeur.
+3. Brevo › *Settings* › **SMTP & API** › onglet **API Keys** › *Generate a new API key* (commence par `xkeysib-`). C’est différent de la clé SMTP de la section 8.1.
+4. Vercel › votre projet › *Settings* › **Environment Variables** (environnement *Production*, et *Preview* si vous voulez tester les aperçus) :
+
+| Nom | Valeur |
+|---|---|
+| `BREVO_API_KEY` | la clé API Brevo `xkeysib-…` |
+| `BREVO_SENDER_EMAIL` | l’adresse d’expédition validée dans Brevo (ex. `contact@spark-creer.com`) |
+| `BREVO_SENDER_NAME` | facultatif, par défaut `Spark` |
+| `SUPABASE_SECRET_KEY` | Supabase › *Project Settings › API Keys* › clé secrète `sb_secret_…` (ou l’ancienne `service_role`) |
+| `SPARK_WHATSAPP` | facultatif : numéro de secours si aucun numéro n’est renseigné dans l’admin |
+
+5. Vercel › *Deployments* › **Redeploy** le dernier déploiement : les variables ne sont prises en compte qu’au déploiement suivant.
+6. Testez : envoyez une demande de devis depuis le site avec votre propre adresse. En cas de souci : Vercel › *Logs* (lignes `[demande]`) et Brevo › *Transactional › Logs*.
+
+Ces clés sont des secrets : elles vivent uniquement dans Vercel, jamais dans le code ni dans le dépôt GitHub. Si `SUPABASE_SECRET_KEY` manque, ou en test local (`python3 -m http.server`), le site enregistre la demande directement comme avant, sans e-mail (le code est tout de même généré par la base).
+
 ## 9. Messagerie interne
 
 - **+ Discussion** : discussion à deux avec un collègue (réutilisée si elle existe déjà).

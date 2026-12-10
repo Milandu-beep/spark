@@ -85,9 +85,29 @@
     return { content: def, source: "default" };
   }
 
+  /* Demande de devis par la fonction serveur /api/demande (Vercel) :
+     enregistrement, code de suivi SPARK-AAMM-XX et e-mail Brevo au client.
+     Renvoie null si la fonction n’existe pas ici (test en local, autre
+     hébergeur) : on enregistre alors directement dans Supabase. */
+  async function submitQuoteViaApi(payload) {
+    var r;
+    try {
+      r = await fetch("/api/demande", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    } catch (e) { return null; }
+    if (r.status === 404 || r.status === 405 || r.status === 501 || r.status === 503) return null;
+    var data = null; try { data = await r.json(); } catch (e) {}
+    if (!r.ok || !data || !data.ok) { var err = new Error("HTTP " + r.status); err.status = r.status; throw err; }
+    return { mode: "api", code: data.code || null, emailSent: !!data.emailSent, whatsapp: data.whatsapp || null };
+  }
+
   /* Envoi d’un formulaire (devis ou contact). */
   async function submitRequest(payload) {
     payload = Object.assign({ created_at: new Date().toISOString() }, payload);
+    if (hasSupabase() && payload.kind === "quote") {
+      var viaApi = await submitQuoteViaApi(payload);
+      if (viaApi) return viaApi;
+    }
+    delete payload.website;
     if (hasSupabase()) {
       var body = Object.assign({}, payload); delete body.created_at;
       var r = await fetch(C.supabaseUrl + "/rest/v1/" + C.requestsTable, {
