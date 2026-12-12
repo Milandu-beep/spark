@@ -217,8 +217,9 @@ module.exports = async function handler(req, res) {
 
     // Enregistrement : la base génère le code de suivi (déclencheur contact_requests_code).
     let saved = null;
-    for (let attempt = 0; attempt < 3 && !saved; attempt++) {
-      const r = await fetch(sbUrl + "/rest/v1/contact_requests?select=id,code", {
+    let select = "id,code";
+    for (let attempt = 0; attempt < 4 && !saved; attempt++) {
+      const r = await fetch(sbUrl + "/rest/v1/contact_requests?select=" + select, {
         method: "POST",
         headers: Object.assign(sbHeaders(sbKey), { Prefer: "return=representation" }),
         body: JSON.stringify(row)
@@ -226,6 +227,13 @@ module.exports = async function handler(req, res) {
       if (r.ok) { saved = (await r.json())[0]; break; }
       const errText = await r.text();
       if (r.status === 409) continue;   // collision de code très improbable : on réessaie
+      // Colonne « code » absente (supabase/code-suivi.sql pas encore exécuté) :
+      // on enregistre quand même la demande, sans code de suivi.
+      if (select !== "id" && /42703|PGRST204|code/.test(errText) && r.status === 400) {
+        console.error("[demande] colonne code absente : exécutez supabase/code-suivi.sql");
+        select = "id";
+        continue;
+      }
       throw new Error("Supabase HTTP " + r.status + " " + errText.slice(0, 300));
     }
     if (!saved) throw new Error("Enregistrement impossible");
