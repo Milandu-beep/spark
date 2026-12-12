@@ -28,7 +28,9 @@ export const SVC_ICONS = [
   ["Courbe (visibilité)", "M3 17l6-6 4 4 8-8 M15 7h6v6"],
   ["Bouclier (sécurité)", "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"],
   ["Base de données", "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6 M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"],
-  ["Formation (chapeau)", "M2 9l10-5 10 5-10 5z M6 11v5c3 2 9 2 12 0v-5"]
+  ["Formation (chapeau)", "M2 9l10-5 10 5-10 5z M6 11v5c3 2 9 2 12 0v-5"],
+  ["Lecture animée (motion design)", "M8 5h13v14H8z M12.5 9.5v5l4-2.5z M2 9h3.5 M1 12h4.5 M2 15h3.5"],
+  ["Clap (vidéo publicitaire)", "M3 10h18v10H3z M3 10L2.4 6 19.6 3.2l.6 4 M6.8 5.4l2.6 3.9 M12.4 4.4l2.6 3.9 M10 13v4.5l3.8-2.25z"]
 ];
 
 /* Champs texte (traduisibles) de chaque rubrique : [clé, libellé, type] */
