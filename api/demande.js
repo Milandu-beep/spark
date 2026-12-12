@@ -259,6 +259,7 @@ module.exports = async function handler(req, res) {
 
     // E-mail d’accusé de réception (la demande reste enregistrée même s’il échoue).
     let emailSent = false;
+    let emailError = null;   // raison courte, sans détail sensible, pour le diagnostic
     const t = TXT[row.lang] || TXT.fr;
     const wa = await whatsappNumber(sbUrl, sbKey);
     const waText = fill(t.wa, { code: saved.code });
@@ -267,10 +268,17 @@ module.exports = async function handler(req, res) {
       try {
         await sendEmail(t, { lang: row.lang, name: row.name.slice(0, 80), email: row.email, need: row.need, code: saved.code, waUrl, subject: fill(t.subject, { code: saved.code }) });
         emailSent = true;
-      } catch (e) { console.error("[demande] envoi Brevo impossible :", e.message); }
-    } else console.error("[demande] BREVO_API_KEY ou BREVO_SENDER_EMAIL manquante : e-mail non envoyé");
+      } catch (e) {
+        console.error("[demande] envoi Brevo impossible :", e.message);
+        const m = /Brevo HTTP (\d+)/.exec(e.message);
+        emailError = m ? "brevo_" + m[1] : "brevo_network";
+      }
+    } else {
+      console.error("[demande] BREVO_API_KEY ou BREVO_SENDER_EMAIL manquante : e-mail non envoyé");
+      emailError = !process.env.BREVO_API_KEY ? "missing_brevo_api_key" : "missing_brevo_sender_email";
+    }
 
-    return res.status(200).json({ ok: true, code: saved.code, emailSent, whatsapp: waUrl || null });
+    return res.status(200).json({ ok: true, code: saved.code, emailSent, emailError, whatsapp: waUrl || null });
   } catch (e) {
     console.error("[demande]", e.message);
     return res.status(500).json({ error: "server_error" });
