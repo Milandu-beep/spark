@@ -574,3 +574,31 @@ html[data-theme="dark"] .phero__in{background:#181818}
 .b--hero h1,.b__cap .b__t{padding-right:0}
 .b--step{justify-content:flex-start}.b__num{margin-bottom:14px}
 :root{--pad-sec:clamp(48px,6vw,84px)}
+
+/* ---------- Suivi des demandes de devis (suivi.html) et bouton « Copier le code » ---------- */
+.copy{display:inline-flex;align-items:center;gap:8px;background:transparent;color:inherit;border:1.5px solid currentColor}
+.copy:hover{background:rgba(127,127,127,.14)}
+.copy.is-copied{background:var(--y);border-color:var(--y);color:#111}
+.ok .ok__copy{margin-top:12px;color:#F5F5F2;border-color:#4A4A4A}
+.trk{max-width:780px}
+.trk__res{background:var(--card);border:1px solid var(--line);border-radius:var(--rb,24px);padding:clamp(22px,3.5vw,40px);outline:none;animation:pgIn .45s ease both}
+.trk__head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.trk__res p.ok__codeL{margin:0;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--slate-d)}
+.trk__code{margin-top:4px;font:700 clamp(24px,4vw,32px)/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;color:var(--fg)}
+.trk__meta{margin-top:10px;font-size:14px;color:var(--slate-d)}
+.trk__steps{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;counter-reset:none}
+.trk__steps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:14px;font-weight:600;color:var(--slate-d)}
+.trk__steps li:not(:first-child)::before{content:"";position:absolute;top:17px;right:50%;width:100%;height:3px;background:var(--line2);z-index:0}
+.trk__steps li.is-done::before,.trk__steps li.is-cur::before{background:var(--y)}
+.trk__dot{position:relative;z-index:1;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--card);border:2px solid var(--line2);font-size:14px;color:var(--slate-d)}
+.trk__steps li.is-done .trk__dot,.trk__steps li.is-cur .trk__dot{background:var(--y);border-color:var(--y);color:#111}
+.trk__steps li.is-cur{color:var(--fg)}
+.trk__state{margin-top:22px;font-size:16px;line-height:1.6;color:var(--fg)}
+.trk__reply{margin-top:22px;padding:18px 20px;border-radius:16px;background:var(--off);border-left:4px solid var(--y)}
+.trk__reply h3{font-family:var(--f-display);font-size:17px;font-weight:600}
+.trk__reply p{margin-top:10px;font-size:15.5px;line-height:1.65;color:var(--body2)}
+.trk__reply p.trk__meta{margin-top:4px;font-size:13px;color:var(--slate-d)}
+.trk__in{text-transform:uppercase;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em}
+.trk__in::placeholder{text-transform:none}
+.trk__cta{margin-top:22px;font-size:15px;color:var(--muted)}
+.trk__cta a{color:var(--fg);font-weight:600;text-decoration:underline;text-underline-offset:3px}

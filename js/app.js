@@ -44,6 +44,19 @@
 
 
 
+
+  /* Page « Suivre ma demande » et bouton « Copier le code ». */
+  var TRK = {
+    fr: { nav: "Suivre ma demande", k: "Suivi", title: "Suivre ma demande", lead: "Entrez le code de suivi reçu par e-mail et l’adresse e-mail utilisée pour votre demande de devis.", code: "Code de suivi", codePh: "SPARK-2612-AB", email: "Adresse e-mail", go: "Voir l’état de ma demande", copy: "Copier le code", copied: "Code copié", notFound: "Aucune demande ne correspond à ce code et à cette adresse e-mail. Vérifiez-les et réessayez.", many: "Trop d’essais. Réessayez dans une heure ou écrivez-nous sur WhatsApp.", err: "La recherche a échoué. Vérifiez votre connexion et réessayez.", demo: "Le suivi en ligne n’est pas disponible sur cette version du site.", st: { new: "Reçue", review: "En étude", done: "Traitée" }, stB: { new: "Votre demande est bien arrivée. Notre équipe va l’étudier très vite.", review: "Notre équipe étudie votre projet et prépare votre devis.", done: "Votre demande est traitée. Retrouvez notre réponse ci-dessous." }, sent: "Envoyée le", need: "Besoin", replyT: "Réponse de l’équipe Spark", repliedAt: "Réponse du", waBtn: "Poursuivre sur WhatsApp", waMsg: "Bonjour Spark, je vous écris au sujet de ma demande {code}.", other: "Suivre une autre demande", cta: "Vous avez déjà un code ?" },
+    en: { nav: "Track my request", k: "Tracking", title: "Track my request", lead: "Enter the tracking code you received by email and the email address used for your quote request.", code: "Tracking code", codePh: "SPARK-2612-AB", email: "Email address", go: "See my request status", copy: "Copy code", copied: "Code copied", notFound: "No request matches this code and email address. Check them and try again.", many: "Too many attempts. Try again in an hour or message us on WhatsApp.", err: "The search failed. Check your connection and try again.", demo: "Online tracking is not available on this version of the site.", st: { new: "Received", review: "Under review", done: "Completed" }, stB: { new: "Your request has arrived. Our team will review it very soon.", review: "Our team is reviewing your project and preparing your quote.", done: "Your request has been handled. See our reply below." }, sent: "Sent on", need: "Need", replyT: "Reply from the Spark team", repliedAt: "Reply of", waBtn: "Continue on WhatsApp", waMsg: "Hello Spark, I am writing about my request {code}.", other: "Track another request", cta: "Already have a code?" },
+    es: { nav: "Seguir mi solicitud", k: "Seguimiento", title: "Seguir mi solicitud", lead: "Introduce el código de seguimiento recibido por correo y la dirección de correo usada en tu solicitud de presupuesto.", code: "Código de seguimiento", codePh: "SPARK-2612-AB", email: "Correo electrónico", go: "Ver el estado de mi solicitud", copy: "Copiar el código", copied: "Código copiado", notFound: "Ninguna solicitud coincide con este código y este correo. Compruébalos e inténtalo de nuevo.", many: "Demasiados intentos. Inténtalo de nuevo en una hora o escríbenos por WhatsApp.", err: "La búsqueda ha fallado. Comprueba tu conexión e inténtalo de nuevo.", demo: "El seguimiento en línea no está disponible en esta versión del sitio.", st: { new: "Recibida", review: "En estudio", done: "Atendida" }, stB: { new: "Tu solicitud ha llegado. Nuestro equipo la estudiará muy pronto.", review: "Nuestro equipo estudia tu proyecto y prepara tu presupuesto.", done: "Tu solicitud ha sido atendida. Consulta nuestra respuesta abajo." }, sent: "Enviada el", need: "Necesidad", replyT: "Respuesta del equipo de Spark", repliedAt: "Respuesta del", waBtn: "Continuar en WhatsApp", waMsg: "Hola Spark, les escribo sobre mi solicitud {code}.", other: "Seguir otra solicitud", cta: "¿Ya tienes un código?" },
+    sw: { nav: "Fuatilia ombi langu", k: "Ufuatiliaji", title: "Fuatilia ombi langu", lead: "Weka namba ya ufuatiliaji uliyopokea kwa barua pepe na anwani ya barua pepe uliyotumia kwa ombi lako la makadirio.", code: "Namba ya ufuatiliaji", codePh: "SPARK-2612-AB", email: "Barua pepe", go: "Ona hali ya ombi langu", copy: "Nakili namba", copied: "Namba imenakiliwa", notFound: "Hakuna ombi linalolingana na namba hii na barua pepe hii. Zihakiki na ujaribu tena.", many: "Majaribio mengi mno. Jaribu tena baada ya saa moja au tuandikie kwenye WhatsApp.", err: "Utafutaji umeshindikana. Angalia mtandao wako na ujaribu tena.", demo: "Ufuatiliaji mtandaoni haupatikani kwenye toleo hili la tovuti.", st: { new: "Limepokelewa", review: "Linachunguzwa", done: "Limeshughulikiwa" }, stB: { new: "Ombi lako limefika. Timu yetu italichunguza hivi karibuni.", review: "Timu yetu inachunguza mradi wako na kuandaa makadirio yako.", done: "Ombi lako limeshughulikiwa. Tazama jibu letu hapa chini." }, sent: "Lilitumwa tarehe", need: "Hitaji", replyT: "Jibu la timu ya Spark", repliedAt: "Jibu la", waBtn: "Endelea kwenye WhatsApp", waMsg: "Habari Spark, nawaandikia kuhusu ombi langu {code}.", other: "Fuatilia ombi jingine", cta: "Una namba tayari?" },
+    pt: { nav: "Acompanhar o meu pedido", k: "Acompanhamento", title: "Acompanhar o meu pedido", lead: "Introduza o código de acompanhamento recebido por e-mail e o endereço de e-mail usado no seu pedido de orçamento.", code: "Código de acompanhamento", codePh: "SPARK-2612-AB", email: "Endereço de e-mail", go: "Ver o estado do meu pedido", copy: "Copiar o código", copied: "Código copiado", notFound: "Nenhum pedido corresponde a este código e a este e-mail. Verifique-os e tente novamente.", many: "Demasiadas tentativas. Tente novamente dentro de uma hora ou escreva-nos no WhatsApp.", err: "A pesquisa falhou. Verifique a sua ligação e tente novamente.", demo: "O acompanhamento online não está disponível nesta versão do site.", st: { new: "Recebido", review: "Em análise", done: "Concluído" }, stB: { new: "O seu pedido chegou. A nossa equipa vai analisá-lo muito em breve.", review: "A nossa equipa está a analisar o seu projeto e a preparar o seu orçamento.", done: "O seu pedido foi tratado. Veja a nossa resposta abaixo." }, sent: "Enviado em", need: "Necessidade", replyT: "Resposta da equipa Spark", repliedAt: "Resposta de", waBtn: "Continuar no WhatsApp", waMsg: "Olá Spark, escrevo sobre o meu pedido {code}.", other: "Acompanhar outro pedido", cta: "Já tem um código?" },
+    ln: { nav: "Kolanda bosenga na ngai", k: "Kolanda", title: "Kolanda bosenga na ngai", lead: "Koma code ya kolanda oyo ozwaki na e-mail mpe adresse e-mail oyo osalelaki mpo na bosenga ya devis.", code: "Code ya kolanda", codePh: "SPARK-2612-AB", email: "Adresse e-mail", go: "Kotala ndenge bosenga na ngai ezali", copy: "Kokopia code", copied: "Code ekopiami", notFound: "Bosenga moko te ekokani na code oyo mpe e-mail oyo. Tala yango malamu mpe meka lisusu.", many: "Bomeki mingi koleka. Meka lisusu nsima ya ngonga moko to tokomela na WhatsApp.", err: "Koluka esimbi te. Tala internet na yo mpe meka lisusu.", demo: "Kolanda na internet ezali te na version oyo ya site.", st: { new: "Ezwami", review: "Bazali kotala yango", done: "Esilisami" }, stB: { new: "Bosenga na yo ekomi. Ekipe na biso ekotala yango noki.", review: "Ekipe na biso ezali kotala projet na yo mpe kobongisa devis na yo.", done: "Bosenga na yo esilisami. Tala eyano na biso awa na nse." }, sent: "Etindamaki na", need: "Bosenga", replyT: "Eyano ya ekipe ya Spark", repliedAt: "Eyano ya", waBtn: "Kokoba na WhatsApp", waMsg: "Mbote Spark, nakomeli bino mpo na bosenga na ngai {code}.", other: "Kolanda bosenga mosusu", cta: "Ozali na code deja?" }
+  };
+  function TR() { return TRK[S.lang] || TRK.fr; }
+
+
   /* Textes de l’accueil « bento » (v5). */
   var BENTO = {
     fr: { h1a: "On transforme vos idées en", h1b: "outils qui rapportent.", lead: "Sites web, applications et outils sur mesure, conçus à Kinshasa pour l’Afrique et le monde.", start: "Démarrer mon projet", seeWork: "Voir nos réalisations", fast: "Le plus rapide", waT: "Écrivez-nous sur WhatsApp", waB: "Une vraie personne vous répond, sans formulaire.", waMsg: "Bonjour Spark, j’ai un projet :", quoteT: "Devis gratuit", quoteB: "Décrivez votre besoin, nous revenons vers vous rapidement.", svcK: "Service", more: "Toutes nos prestations", moreN: "{n} autres services", workT: "Nos réalisations", seeAll: "Tout voir", prodB: "Nos propres applications", yourT: "Votre projet ici ?", yourB: "Parlons-en, c’est gratuit.", howT: "Comment ça marche", ctaT: "Une idée ? Parlons-en.", ctaB: "Devis gratuit et sans engagement.", quote: "Demander un devis", visit: "Voir le projet" },
@@ -68,7 +81,8 @@
     pcat: "all", product: null,
     wcat: "all", project: null,
     sent: { quote: false, contact: false },
-    quoteRes: null   // { code, emailSent, whatsapp } renvoyé par /api/demande
+    quoteRes: null,  // { code, emailSent, whatsapp } renvoyé par /api/demande
+    track: { busy: false, res: null, err: "" }   // page « Suivre ma demande »
   };
 
   /* ---------------------------- utilitaires ---------------------------- */
@@ -241,7 +255,7 @@
       '<button class="thm" id="theme-toggle" type="button" aria-label="' + (S.lang === "fr" ? "Mode sombre / clair" : "Dark / light mode") + '" title="' + (S.lang === "fr" ? "Mode sombre / clair" : "Dark / light mode") + '">' + MOON + SUN + "</button>" +
       '<a class="btn btn-y hdr__cta" href="contact.html">' + esc(t.nav.cta) + "</a>" +
       '<button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="mnav" aria-label="' + esc(t.nav.open) + '">' + BURGER + "</button>" +
-      '</div><div class="mnav" id="mnav"><nav aria-label="' + esc(t.foot.nav) + '">' + links("mnv") + '</nav><a class="btn btn-y" href="contact.html">' + esc(t.nav.cta) + "</a></div></header>";
+      '</div><div class="mnav" id="mnav"><nav aria-label="' + esc(t.foot.nav) + '">' + links("mnv") + '<a class="mnv" href="suivi.html"' + (PAGE === "track" ? ' aria-current="page"' : "") + ">" + esc(TR().nav) + '</a></nav><a class="btn btn-y" href="contact.html">' + esc(t.nav.cta) + "</a></div></header>";
   }
 
   /* ------------------------------ pages ------------------------------ */
@@ -328,7 +342,7 @@
         return '<div class="faq__item"><h3 style="font:inherit;letter-spacing:0"><button class="faq__q" type="button" id="fq' + i + '" aria-expanded="' + open + '" aria-controls="fa' + i + '" data-faq="' + i + '">' + esc(f.q) + '<span class="faq__ic">' + PLUS + '</span></button></h3><div class="faq__a" id="fa' + i + '" role="region" aria-labelledby="fq' + i + '"' + (open ? "" : " hidden") + ">" + esc(f.a) + "</div></div>";
       }).join("") + "</div></div></section>";
     var quote = '<section class="sec sec--white" id="devis" style="scroll-margin-top:76px"><div class="wrap split"><div style="flex:1 1 340px">' + kicker(t.form.k) + '<h2 class="h2 h2--s">' + esc(t.form.title) + '</h2><p class="lead">' + esc(t.form.lead) + "</p>" +
-      (window.SparkStore.hasSupabase() ? "" : '<p class="note">' + INFO + esc(t.form.sim) + "</p>") +
+      (window.SparkStore.hasSupabase() ? '<p class="trk__cta">' + esc(TR().cta) + ' <a href="suivi.html">' + esc(TR().nav) + " →</a></p>" : '<p class="note">' + INFO + esc(t.form.sim) + "</p>") +
       '</div><div style="flex:1.5 1 480px" id="quote-box">' + quoteBox() + "</div></div></section>";
     return hero + det + meth + faq + quote;
   }
@@ -369,9 +383,11 @@
     return '<div class="ok ok--dark" role="status" tabindex="-1"><span class="ok__ic">' + CHK("#111", 28, 2.8) + "</span><h3>" + esc(t.form.okT) + "</h3><p>" + esc(st.ok) + "</p>" +
       '<p class="ok__codeL">' + esc(st.codeL) + "</p>" +
       '<p class="ok__code">' + esc(code) + "</p>" +
+      copyBtn(code, "ok__copy") +
       (S.quoteRes.emailSent ? "<p>" + esc(st.codeB) + "</p>" : "") +
       '<div class="btns ok__btns">' +
       (wa ? '<a class="btn btn-wa" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">' + WA_IC + esc(st.waBtn) + "</a>" : "") +
+      '<a class="btn btn-o" href="suivi.html?code=' + encodeURIComponent(code) + '">' + esc(TR().nav) + "</a>" +
       '<button class="btn btn-y" type="button" data-again="quote">' + esc(t.form.again) + "</button></div></div>";
   }
   function okBox(kind, tone, title, body, again) {
@@ -448,6 +464,63 @@
       '<section class="sec sec--off" style="padding-top:clamp(48px,6vw,88px)"><div class="wrap" style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start"><div style="flex:1.5 1 480px;min-width:0" id="contact-box">' + contactBox() + "</div>" + aside + "</div></section>";
   }
 
+
+  var COPY_IC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+  function copyBtn(code, cls) {
+    return '<button class="btn btn-sm copy ' + (cls || "") + '" type="button" data-copy="' + esc(code) + '">' + COPY_IC + "<span>" + esc(TR().copy) + "</span></button>";
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (res, rej) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? res() : rej(); } catch (e) { rej(e); }
+      ta.remove();
+    });
+  }
+  function fmtDay(d) {
+    try { return new Date(d).toLocaleDateString(S.lang === "ln" || S.lang === "sw" ? "fr-FR" : S.lang, { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return String(d).slice(0, 10); }
+  }
+  function lastRequest() { try { return JSON.parse(localStorage.getItem("spark-last-request") || "null") || {}; } catch (e) { return {}; } }
+
+  function trackResult() {
+    var tr = TR(), r = S.track.res;
+    if (!r) return "";
+    var steps = ["new", "review", "done"], cur = Math.max(0, steps.indexOf(r.status));
+    var n = String(S.content.settings.whatsapp || "").replace(/\D/g, "");
+    var wa = n ? "https://wa.me/" + n + "?text=" + encodeURIComponent(tr.waMsg.replace("{code}", r.code)) : "";
+    var reply = r.reply ? '<div class="trk__reply"><h3>' + esc(tr.replyT) + "</h3>" + (r.replied_at ? '<p class="trk__meta">' + esc(tr.repliedAt) + " " + esc(fmtDay(r.replied_at)) + "</p>" : "") +
+      String(r.reply).split(/\n{2,}/).map(function (p) { return "<p>" + esc(p).replace(/\n/g, "<br>") + "</p>"; }).join("") + "</div>" : "";
+    return '<div class="trk__res" tabindex="-1" id="trk-res">' +
+      '<div class="trk__head"><div><p class="ok__codeL">' + esc(tr.code) + '</p><p class="trk__code">' + esc(r.code) + "</p></div>" + copyBtn(r.code) + "</div>" +
+      '<p class="trk__meta">' + esc(tr.sent) + " " + esc(fmtDay(r.created_at)) + (r.need ? " · " + esc(tr.need) + " : " + esc(r.need) : "") + "</p>" +
+      '<ol class="trk__steps">' + steps.map(function (k, i) {
+        return '<li class="' + (i < cur ? "is-done" : i === cur ? "is-cur" : "") + '"' + (i === cur ? ' aria-current="step"' : "") + '><span class="trk__dot">' + (i < cur || (i === cur && k === "done") ? CHK("#111", 14, 3) : i + 1) + "</span><span>" + esc(tr.st[k]) + "</span></li>";
+      }).join("") + "</ol>" +
+      '<p class="trk__state">' + esc(tr.stB[steps[cur]]) + "</p>" + reply +
+      '<div class="btns" style="margin-top:20px">' + (wa ? '<a class="btn btn-wa" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">' + WA_IC + esc(tr.waBtn) + "</a>" : "") +
+      '<button class="btn btn-o" type="button" data-track-reset>' + esc(tr.other) + "</button></div></div>";
+  }
+  function trackBox() {
+    var tr = TR();
+    if (!window.SparkStore.hasSupabase()) return '<p class="note">' + INFO + esc(tr.demo) + "</p>";
+    if (S.track.res) return trackResult();
+    var q = new URLSearchParams(location.search), last = lastRequest();
+    var code = (q.get("code") || last.code || "").toUpperCase().slice(0, 20);
+    var email = last.code && last.code === code ? last.email || "" : "";
+    return '<form class="form form--white" data-track novalidate>' +
+      '<div class="form-row"><div><label for="t-code">' + esc(tr.code) + ' <span class="req" aria-hidden="true">*</span></label><input class="fld trk__in" id="t-code" name="code" type="text" required autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="' + esc(tr.codePh) + '" value="' + esc(code) + '"></div>' +
+      '<div><label for="t-email">' + esc(tr.email) + ' <span class="req" aria-hidden="true">*</span></label><input class="fld" id="t-email" name="email" type="email" required autocomplete="email" value="' + esc(email) + '"></div></div>' +
+      '<p class="form-err" role="alert"' + (S.track.err ? "" : " hidden") + ">" + esc(S.track.err) + "</p>" +
+      '<div class="form-foot"><span></span><button class="btn btn-d" type="submit"' + (S.track.busy ? " disabled" : "") + ">" + esc(tr.go) + AR + "</button></div></form>";
+  }
+  function pageTrack() {
+    var tr = TR();
+    return phero(tr.k, tr.title, tr.lead) +
+      '<section class="sec sec--off" style="padding-top:clamp(48px,6vw,88px)"><div class="wrap"><div class="trk" id="track-box">' + trackBox() + "</div></div></section>";
+  }
+
   function pageLegal(kind) {
     var t = T();
     var title = kind === "privacy" ? t.legal.privacyT : t.legal.legalT;
@@ -487,7 +560,7 @@
       '<div class="ftr__col"><h4>' + esc(t.foot.svc) + '</h4><div class="ftr__links">' + services().slice(0, 5).map(function (s) { return '<a class="flk" href="services.html#svc-' + encodeURIComponent(s.id) + '">' + esc(s.t) + "</a>"; }).join("") + "</div></div>" +
       (prods.length ? '<div class="ftr__col"><h4>' + esc(t.foot.prd) + '</h4><div class="ftr__links">' + prods.map(function (p) { return '<a class="flk" href="produits.html#' + encodeURIComponent(p.id) + '">' + esc(p.name) + "</a>"; }).join("") + "</div></div>" : "") +
       '<div class="ftr__col"><h4>' + esc(t.foot.contact) + "</h4>" +
-      (st.email ? '<p style="font-size:14.5px;margin-top:12px;word-break:break-word">' + esc(st.email) + "</p>" : "") + (st.phone ? '<p style="font-size:14.5px;margin-top:6px">' + esc(st.phone) + "</p>" : "") + '<a class="flk" href="contact.html" style="color:var(--y);font-weight:600;margin-top:6px">' + esc(t.nav.cta) + "</a></div></div>" +
+      (st.email ? '<p style="font-size:14.5px;margin-top:12px;word-break:break-word">' + esc(st.email) + "</p>" : "") + (st.phone ? '<p style="font-size:14.5px;margin-top:6px">' + esc(st.phone) + "</p>" : "") + '<a class="flk" href="contact.html" style="color:var(--y);font-weight:600;margin-top:6px">' + esc(t.nav.cta) + "</a>" + '<a class="flk" href="suivi.html" style="margin-top:6px">' + esc(TR().nav) + "</a></div></div>" +
       '<div class="ftr__bottom"><p>© ' + new Date().getFullYear() + " SPARK – Créer. " + esc(t.foot.rights) + '</p><div class="ftr__legal"><a class="flk" href="mentions-legales.html">' + esc(t.foot.legal) + '</a><a class="flk" href="confidentialite.html">' + esc(t.foot.privacy) + "</a></div></div></div></footer>";
   }
 
@@ -501,14 +574,15 @@
       case "contact": return pageContact();
       case "legal": return pageLegal("legal");
       case "privacy": return pageLegal("privacy");
+      case "track": return pageTrack();
       default: return pageHome();
     }
   }
 
   function updateMeta() {
     var t = T();
-    var titles = { home: "SPARK – Créer · " + t.hero.t1 + " " + t.hero.t2, legal: t.legal.legalT + " · SPARK – Créer", privacy: t.legal.privacyT + " · SPARK – Créer" };
-    var descs = { home: t.hero.lead, services: t.sp.lead, products: t.pp.lead, about: about().story, work: t.work.lead, contact: t.ct.lead, legal: t.legal.legalB, privacy: t.legal.privacyB };
+    var titles = { home: "SPARK – Créer · " + t.hero.t1 + " " + t.hero.t2, legal: t.legal.legalT + " · SPARK – Créer", privacy: t.legal.privacyT + " · SPARK – Créer", track: TR().title + " · SPARK – Créer" };
+    var descs = { track: TR().lead, home: t.hero.lead, services: t.sp.lead, products: t.pp.lead, about: about().story, work: t.work.lead, contact: t.ct.lead, legal: t.legal.legalB, privacy: t.legal.privacyB };
     document.documentElement.lang = S.lang;
     document.title = titles[PAGE] || (t.nav[PAGE] + " · SPARK – Créer");
     var m = document.querySelector('meta[name="description"]');
@@ -532,7 +606,7 @@
 
   function render() {
     var snap = snapshotForms();
-    var showCta = PAGE !== "contact" && PAGE !== "legal" && PAGE !== "privacy";
+    var showCta = PAGE !== "contact" && PAGE !== "legal" && PAGE !== "privacy" && PAGE !== "track";
     APP.innerHTML = header() + '<main id="main" tabindex="-1">' + pageBody() + "</main>" + (showCta ? cta() : "") + footer() + waFloat();
     restoreForms(snap);
     updateMeta();
@@ -602,6 +676,22 @@
       var f = document.querySelector('form[data-form="' + k + '"] .fld'); if (f) f.focus();
       return;
     }
+    if ((el = e.target.closest("[data-copy]"))) {
+      var btn = el, lab = btn.querySelector("span");
+      copyText(btn.dataset.copy).then(function () {
+        if (lab) lab.textContent = TR().copied;
+        btn.classList.add("is-copied");
+        toast(TR().copied + " : " + btn.dataset.copy);
+        setTimeout(function () { if (lab) lab.textContent = TR().copy; btn.classList.remove("is-copied"); }, 2200);
+      }, function () { toast(btn.dataset.copy); });
+      return;
+    }
+    if (e.target.closest("[data-track-reset]")) {
+      S.track = { busy: false, res: null, err: "" };
+      refresh("track-box", trackBox());
+      var tc = document.getElementById("t-code"); if (tc) { tc.value = ""; tc.focus(); }
+      return;
+    }
     /* Ferme le menu mobile après un clic sur un lien d’ancre de la même page. */
     if (e.target.closest(".mnav a")) document.getElementById("hdr").classList.remove("is-open");
   });
@@ -616,6 +706,26 @@
   });
 
   APP.addEventListener("submit", async function (e) {
+    var tf = e.target.closest("form[data-track]");
+    if (tf) {
+      e.preventDefault();
+      if (!tf.checkValidity()) { tf.reportValidity(); return; }
+      var tr = TR(), code = tf.code.value.trim().toUpperCase(), email = tf.email.value.trim();
+      S.track.busy = true; S.track.err = "";
+      tf.querySelector('[type="submit"]').disabled = true;
+      try {
+        var row = await window.SparkStore.trackRequest(code, email);
+        if (row) {
+          S.track.res = row;
+          try { localStorage.setItem("spark-last-request", JSON.stringify({ code: row.code, email: email })); } catch (err) {}
+        } else S.track.err = tr.notFound;
+      } catch (ex) { S.track.err = ex && ex.code === "too_many" ? tr.many : tr.err; }
+      S.track.busy = false;
+      refresh("track-box", trackBox());
+      if (S.track.res) { var rb = document.getElementById("trk-res"); if (rb) rb.focus(); }
+      else { var ti = document.getElementById("t-code"); if (ti) { ti.value = code; document.getElementById("t-email").value = email; } }
+      return;
+    }
     var form = e.target.closest("form[data-form]");
     if (!form) return;
     e.preventDefault();
@@ -635,6 +745,7 @@
       });
       S.sent[kind] = true;
       if (kind === "quote") S.quoteRes = res && res.code ? res : null;
+      if (S.quoteRes) { try { localStorage.setItem("spark-last-request", JSON.stringify({ code: S.quoteRes.code, email: (data.email || "").trim() })); } catch (err) {} }
       var box = kind === "quote" ? "quote-box" : "contact-box";
       refresh(box, kind === "quote" ? quoteBox() : contactBox());
       var ok = document.querySelector("#" + box + " .ok"); if (ok) ok.focus();

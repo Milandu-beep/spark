@@ -17,7 +17,11 @@ Tout ce qui est partagé entre plusieurs personnes (comptes, messagerie, publica
 
 ```
 ├── index.html, services.html, produits.html, a-propos.html,
-│   realisations.html, contact.html, mentions-legales.html, confidentialite.html
+│   realisations.html, contact.html, mentions-legales.html, confidentialite.html,
+│   suivi.html                 « Suivre ma demande » (code + e-mail)
+├── api/
+│   ├── demande.js             Demande de devis : enregistrement, code de suivi, e-mail Brevo
+│   └── reponse.js             Réponse de l’équipe au devis : enregistrement + e-mail Brevo
 ├── robots.txt                 Exclut /admin/ des moteurs de recherche
 ├── css/style.css              Identité visuelle « Creative Tech Premium »
 ├── js/
@@ -38,6 +42,7 @@ Tout ce qui est partagé entre plusieurs personnes (comptes, messagerie, publica
 ├── assets/img/                Logos, favicon
 ├── supabase/
 │   ├── schema.sql             Tables, règles de sécurité (RLS), bucket d’images, messagerie
+│   ├── code-suivi.sql, suivi-demandes.sql   Mises à niveau (code de suivi, états et réponse)
 │   └── functions/staff-admin/index.ts   Fonction Edge : créer / supprimer des comptes
 └── DOCUMENTATION.md
 ```
@@ -239,6 +244,24 @@ Le numéro WhatsApp utilisé est celui de l’admin › *Réglages* (le même qu
 6. Testez : envoyez une demande de devis depuis le site avec votre propre adresse. En cas de souci : Vercel › *Logs* (lignes `[demande]`) et Brevo › *Transactional › Logs*.
 
 Ces clés sont des secrets : elles vivent uniquement dans Vercel, jamais dans le code ni dans le dépôt GitHub. Si `SUPABASE_SECRET_KEY` manque, ou en test local (`python3 -m http.server`), le site enregistre la demande directement comme avant, sans e-mail (le code est tout de même généré par la base).
+
+### 8.4 Suivi des demandes et réponse au devis
+
+**Trois états.** Dans l’espace équipe › *Demandes reçues*, chaque demande a un état : **Reçue** (à l’arrivée), **En étude** et **Traitée**. Les boutons « État » sous la demande le changent ; les filtres du haut (À traiter, Reçues, En étude, Traitées, Toutes) trient la liste.
+
+**Répondre au client.** Sur une demande de devis, **Répondre au client** ouvre une zone de texte : écrivez le devis (montant, délai, détails), puis **Envoyer la réponse par e-mail**. La fonction serveur `api/reponse.js` :
+
+1. vérifie que la personne connectée a la permission « Demandes » ;
+2. enregistre la réponse et passe la demande à **Traitée** ;
+3. envoie la réponse au client par Brevo, dans sa langue, avec son code, un bouton WhatsApp et un lien vers sa page de suivi.
+
+« Modifier et renvoyer la réponse » remplace la réponse et renvoie un e-mail. La suite de l’échange sur WhatsApp reste manuelle.
+
+**Côté client.** La page `suivi.html` (« Suivre ma demande », liens dans le pied de page, le menu mobile, la section devis et l’écran de confirmation) demande le **code** et l’**adresse e-mail** de la demande : il faut les deux, pour qu’on ne puisse pas consulter la demande de quelqu’un d’autre avec un code deviné. Le client y voit l’état (Reçue → En étude → Traitée) et, une fois la réponse envoyée, le message du devis. Les e-mails contiennent un lien qui pré-remplit le code ; le navigateur qui a envoyé la demande pré-remplit aussi l’e-mail. Après 20 essais ratés en une heure pour une même adresse, la recherche est bloquée une heure.
+
+Un bouton **Copier le code** figure sur l’écran de confirmation et sur la page de suivi. Dans l’e-mail, le code est affiché en grand pour être sélectionné : les messageries (Gmail, Outlook…) bloquent les boutons de copie dans les e-mails.
+
+**Mise en route (une seule fois)** : Supabase › *SQL Editor* › exécutez `supabase/suivi-demandes.sql` (déjà fait sur le projet en ligne le 12 décembre 2026). Aucune nouvelle variable Vercel : `api/reponse.js` utilise les mêmes que `api/demande.js`.
 
 ## 9. Messagerie interne
 
