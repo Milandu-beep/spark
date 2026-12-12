@@ -114,6 +114,15 @@ function sbHeaders(key) {
   return h;
 }
 
+function isPublicKey(key) {
+  if (/^sb_publishable_/.test(key)) return true;
+  const parts = key.split(".");
+  if (parts.length === 3) {
+    try { return JSON.parse(Buffer.from(parts[1], "base64").toString("utf8")).role === "anon"; } catch (_) { /* clé illisible */ }
+  }
+  return false;
+}
+
 async function whatsappNumber(sbUrl, key) {
   try {
     const r = await fetch(sbUrl + "/rest/v1/site_content?id=eq.main&select=data", { headers: sbHeaders(key) });
@@ -191,6 +200,12 @@ module.exports = async function handler(req, res) {
   const sbUrl = (process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, "");
   const sbKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!sbKey) { console.error("[demande] SUPABASE_SECRET_KEY manquante"); return res.status(503).json({ error: "not_configured" }); }
+  if (isPublicKey(sbKey)) {
+    // Clé publique (sb_publishable_… ou anon) à la place de la clé secrète : le
+    // site enregistre alors la demande directement dans Supabase (sans code ni e-mail).
+    console.error("[demande] SUPABASE_SECRET_KEY contient la clé publique : mettez la clé secrète sb_secret_… dans Vercel");
+    return res.status(503).json({ error: "not_configured" });
+  }
 
   let b = req.body;
   if (typeof b === "string") { try { b = JSON.parse(b); } catch (_) { b = null; } }
@@ -217,8 +232,9 @@ module.exports = async function handler(req, res) {
 
     // Enregistrement : la base génère le code de suivi (déclencheur contact_requests_code).
     let saved = null;
-    for (let attempt = 0; attempt < 3 && !saved; attempt++) {
-      const r = await fetch(sbUrl + "/rest/v1/contact_requests?select=id,code", {
+    let select = "id,code";
+    for (let attempt = 0; attempt < 4 && !saved; attempt++) {
+      const r = await fetch(sbUrl + "/rest/v1/contact_requests?select=" + select, {
         method: "POST",
         headers: Object.assign(sbHeaders(sbKey), { Prefer: "return=representation" }),
         body: JSON.stringify(row)
@@ -226,6 +242,13 @@ module.exports = async function handler(req, res) {
       if (r.ok) { saved = (await r.json())[0]; break; }
       const errText = await r.text();
       if (r.status === 409) continue;   // collision de code très improbable : on réessaie
+      // Colonne « code » absente (supabase/code-suivi.sql pas encore exécuté) :
+      // on enregistre quand même la demande, sans code de suivi.
+      if (select !== "id" && /42703|PGRST204|code/.test(errText) && r.status === 400) {
+        console.error("[demande] colonne code absente : exécutez supabase/code-suivi.sql");
+        select = "id";
+        continue;
+      }
       throw new Error("Supabase HTTP " + r.status + " " + errText.slice(0, 300));
     }
     if (!saved) throw new Error("Enregistrement impossible");
@@ -236,6 +259,7 @@ module.exports = async function handler(req, res) {
 
     // E-mail d’accusé de réception (la demande reste enregistrée même s’il échoue).
     let emailSent = false;
+    let emailError = null;   // raison courte, sans détail sensible, pour le diagnostic
     const t = TXT[row.lang] || TXT.fr;
     const wa = await whatsappNumber(sbUrl, sbKey);
     const waText = fill(t.wa, { code: saved.code });
@@ -244,10 +268,17 @@ module.exports = async function handler(req, res) {
       try {
         await sendEmail(t, { lang: row.lang, name: row.name.slice(0, 80), email: row.email, need: row.need, code: saved.code, waUrl, subject: fill(t.subject, { code: saved.code }) });
         emailSent = true;
-      } catch (e) { console.error("[demande] envoi Brevo impossible :", e.message); }
-    } else console.error("[demande] BREVO_API_KEY ou BREVO_SENDER_EMAIL manquante : e-mail non envoyé");
+      } catch (e) {
+        console.error("[demande] envoi Brevo impossible :", e.message);
+        const m = /Brevo HTTP (\d+)/.exec(e.message);
+        emailError = m ? "brevo_" + m[1] : "brevo_network";
+      }
+    } else {
+      console.error("[demande] BREVO_API_KEY ou BREVO_SENDER_EMAIL manquante : e-mail non envoyé");
+      emailError = !process.env.BREVO_API_KEY ? "missing_brevo_api_key" : "missing_brevo_sender_email";
+    }
 
-    return res.status(200).json({ ok: true, code: saved.code, emailSent, whatsapp: waUrl || null });
+    return res.status(200).json({ ok: true, code: saved.code, emailSent, emailError, whatsapp: waUrl || null });
   } catch (e) {
     console.error("[demande]", e.message);
     return res.status(500).json({ error: "server_error" });
