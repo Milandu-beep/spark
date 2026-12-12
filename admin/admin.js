@@ -412,18 +412,39 @@ function viewDash() {
   return hello + `<div class="stats">${tiles.join("")}</div>` + checklist;
 }
 
+const REQ_ST = { new: ["Reçue", ""], review: ["En étude", "pill--warn"], done: ["Traitée", "pill--ok"] };
+const REQ_FILTERS = [["open", "À traiter"], ["new", "Reçues"], ["review", "En étude"], ["done", "Traitées"], ["all", "Toutes"]];
+function reqMatches(r, f) { return f === "all" ? true : f === "open" ? r.status !== "done" : r.status === f; }
 function viewRequests() {
   if (A.requests === null) return skeleton("list", 3);
-  const head = `<div class="row" style="justify-content:space-between;margin-bottom:16px"><p class="hint" style="margin:0">${S.sb ? "Demandes envoyées depuis les formulaires du site." : "Mode démo : seules les demandes envoyées depuis ce navigateur apparaissent ici."}</p><button class="btn" type="button" data-act="reload-req">Actualiser</button></div>`;
-  if (!A.requests.length) return head + `<p class="empty">Aucune demande pour le moment.</p>`;
-  return head + `<div class="list">${A.requests.map((r) => `<article class="req">
-      <div class="req__h"><span class="pill">${r.kind === "quote" ? "Devis" : "Contact"}</span>${r.code ? `<span class="pill" title="Code de suivi communiqué au client" style="font-family:ui-monospace,Menlo,Consolas,monospace">${esc(r.code)}</span>` : ""}<b>${esc(r.name)}</b>
-        <a href="mailto:${esc(r.email)}">${esc(r.email)}</a>${r.status === "done" ? `<span class="pill pill--ok">Traitée</span>` : ""}
+  const f = UI.reqFilter || "open";
+  const head = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><p class="hint" style="margin:0">${S.sb ? "Demandes envoyées depuis les formulaires du site. Le client suit l’état de sa demande de devis sur la page « Suivre ma demande » avec son code." : "Mode démo : seules les demandes envoyées depuis ce navigateur apparaissent ici."}</p><button class="btn" type="button" data-act="reload-req">Actualiser</button></div>
+    <div class="row reqf" role="group" aria-label="Filtrer les demandes" style="margin-bottom:16px">${REQ_FILTERS.map(([k, l]) => `<button class="btn btn-sm${k === f ? " btn-d" : ""}" type="button" data-act="req-filter" data-v="${k}" aria-pressed="${k === f}">${l} <span class="meta">${A.requests.filter((r) => reqMatches(r, k)).length}</span></button>`).join("")}</div>`;
+  const list = A.requests.filter((r) => reqMatches(r, f));
+  if (!list.length) return head + `<p class="empty">${A.requests.length ? "Aucune demande dans cette catégorie." : "Aucune demande pour le moment."}</p>`;
+  return head + `<div class="list">${list.map((r) => {
+    const st = REQ_ST[r.status] || REQ_ST.new;
+    const quote = r.kind === "quote";
+    const open = UI.replyOpen && UI.replyOpen[r.id];
+    const draft = (UI.replyDraft && UI.replyDraft[r.id]) ?? r.reply ?? "";
+    const reply = quote && r.reply && !open ? `<div class="req__reply"><p class="meta">Réponse envoyée${r.replied_at ? " le " + esc(fmtDate(r.replied_at)) : ""}${r.replied_by ? " par " + esc(nameOf(r.replied_by)) : ""}</p><p class="m">${esc(r.reply)}</p></div>` : "";
+    const form = quote && open ? `<div class="req__reply"><label class="meta" for="reply-${esc(r.id)}">Réponse au client (le devis). Elle lui est envoyée par e-mail dans sa langue (${esc((r.lang || "fr").toUpperCase())}) et s’affiche sur sa page de suivi. La demande passe à « Traitée ».</label>
+        <textarea class="fld" id="reply-${esc(r.id)}" data-reply-for="${esc(r.id)}" rows="8" maxlength="8000" placeholder="Bonjour ${esc(r.name)},&#10;&#10;Voici notre proposition pour votre projet : …&#10;Montant : …&#10;Délai : …">${esc(draft)}</textarea>
+        <div class="row" style="margin-top:10px"><button class="btn btn-sm btn-d" type="button" data-act="req-reply-send" data-id="${esc(r.id)}">${S.sb ? "Envoyer la réponse par e-mail" : "Enregistrer la réponse (démo)"}</button><button class="btn btn-sm" type="button" data-act="req-reply-close" data-id="${esc(r.id)}">Annuler</button></div></div>` : "";
+    const stBtns = Object.keys(REQ_ST).map((k) => `<button class="btn btn-sm${r.status === k ? " btn-d" : ""}" type="button" data-act="req-set" data-id="${esc(r.id)}" data-st="${k}" aria-pressed="${r.status === k}">${REQ_ST[k][0]}</button>`).join("");
+    return `<article class="req">
+      <div class="req__h"><span class="pill">${quote ? "Devis" : "Contact"}</span>${r.code ? `<span class="pill" title="Code de suivi communiqué au client" style="font-family:ui-monospace,Menlo,Consolas,monospace">${esc(r.code)}</span>` : ""}<b>${esc(r.name)}</b>
+        <a href="mailto:${esc(r.email)}">${esc(r.email)}</a><span class="pill ${st[1]}">${st[0]}</span>
         <span class="meta" style="margin-left:auto">${esc(fmtDate(r.created_at))} · ${esc((r.lang || "").toUpperCase())}</span></div>
       <p class="meta" style="margin-top:6px">${[r.organisation, r.need, r.subject].filter(Boolean).map(esc).join(" · ")}</p>
       <p class="m">${esc(r.message)}</p>
-      <div class="row" style="margin-top:12px"><button class="btn btn-sm" type="button" data-act="req-status" data-id="${esc(r.id)}">${r.status === "done" ? "Marquer à traiter" : "Marquer traitée"}</button><button class="btn btn-sm btn-danger" type="button" data-act="req-del" data-id="${esc(r.id)}">Supprimer</button></div>
-    </article>`).join("")}</div>`;
+      ${reply}${form}
+      <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><span class="meta">État :</span>${stBtns}
+        <span style="flex:1"></span>
+        ${quote && !open ? `<button class="btn btn-sm btn-y" type="button" data-act="req-reply-open" data-id="${esc(r.id)}">${r.reply ? "Modifier et renvoyer la réponse" : "Répondre au client"}</button>` : ""}
+        <button class="btn btn-sm btn-danger" type="button" data-act="req-del" data-id="${esc(r.id)}">Supprimer</button></div>
+    </article>`;
+  }).join("")}</div>`;
 }
 
 function viewHistory() {
@@ -493,6 +514,41 @@ async function updateRequest(id, patch, remove) {
     list = remove ? list.filter((x) => String(x.id) !== String(id)) : list.map((x) => (String(x.id) === String(id) ? Object.assign(x, patch) : x));
     localStorage.setItem(C.localRequestsKey, JSON.stringify(list));
   }
+  A.requests = null;
+  loadRequests();
+}
+
+/* Réponse au client : enregistrée, passée à « Traitée » et envoyée par e-mail (fonction /api/reponse). */
+async function sendReply(b) {
+  const id = b.dataset.id;
+  const r = (A.requests || []).find((x) => String(x.id) === String(id));
+  const text = (document.getElementById("reply-" + id)?.value || "").trim();
+  if (!r) return;
+  if (!text) { toast("Écrivez la réponse avant de l’envoyer.", true); return; }
+  if (S.sb && !(await confirmDialog({ title: "Envoyer cette réponse à " + r.name + " ?", text: "Elle part par e-mail à " + r.email + " et s’affiche sur sa page de suivi. La demande passera à « Traitée ».", ok: "Envoyer" }))) return;
+  b.disabled = true;
+  if (!S.sb) {
+    let list = JSON.parse(localStorage.getItem(C.localRequestsKey) || "[]");
+    list = list.map((x) => (String(x.id) === String(id) ? Object.assign(x, { reply: text, status: "done", replied_at: new Date().toISOString() }) : x));
+    localStorage.setItem(C.localRequestsKey, JSON.stringify(list));
+    toast("Réponse enregistrée (mode démo : aucun e-mail envoyé).");
+  } else {
+    try {
+      const { data } = await S.sb.auth.getSession();
+      const token = data && data.session && data.session.access_token;
+      const res = await fetch("../api/reponse", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ id: r.id, reply: text }) });
+      const j = await res.json().catch(() => null);
+      if (!res.ok || !j || !j.ok) {
+        b.disabled = false;
+        const why = { forbidden: "vous n’avez pas la permission de traiter les demandes", unauthorized: "session expirée, reconnectez-vous", not_configured: "le serveur n’est pas configuré (clés Vercel)", invalid_fields: "réponse vide ou trop longue" }[j && j.error] || "erreur serveur";
+        return toast("Réponse non envoyée : " + why + ".", true);
+      }
+      logActivity("request.reply", `${r.name}${r.code ? " (" + r.code + ")" : ""}`);
+      toast(j.emailSent ? "Réponse envoyée à " + r.email + "." : "Réponse enregistrée et visible sur la page de suivi, mais l’e-mail n’est pas parti (" + (j.emailError || "Brevo") + ").", !j.emailSent);
+    } catch (err) { b.disabled = false; return toast("Réponse non envoyée : vérifiez la connexion.", true); }
+  }
+  if (UI.replyOpen) delete UI.replyOpen[id];
+  if (UI.replyDraft) delete UI.replyDraft[id];
   A.requests = null;
   loadRequests();
 }
@@ -601,7 +657,11 @@ async function onClick(e) {
       touch(pth); markDirty(); renderView(); break;
     }
     case "reload-req": A.requests = null; renderView(); break;
-    case "req-status": { const r = A.requests.find((x) => String(x.id) === b.dataset.id); updateRequest(b.dataset.id, { status: r && r.status === "done" ? "new" : "done" }); break; }
+    case "req-filter": UI.reqFilter = b.dataset.v; renderView(); break;
+    case "req-set": { const r = A.requests.find((x) => String(x.id) === b.dataset.id); if (r && r.status !== b.dataset.st) updateRequest(b.dataset.id, { status: b.dataset.st }); break; }
+    case "req-reply-open": UI.replyOpen = Object.assign(UI.replyOpen || {}, { [b.dataset.id]: true }); renderView(); document.getElementById("reply-" + b.dataset.id)?.focus(); break;
+    case "req-reply-close": if (UI.replyOpen) delete UI.replyOpen[b.dataset.id]; if (UI.replyDraft) delete UI.replyDraft[b.dataset.id]; renderView(); break;
+    case "req-reply-send": sendReply(b); break;
     case "req-del": if (await confirmDialog({ title: "Supprimer cette demande ?", text: "Elle sera effacée définitivement.", ok: "Supprimer", danger: true })) updateRequest(b.dataset.id, null, true); break;
     case "restore": {
       if (!(await confirmDialog({ title: "Restaurer cette version ?", text: A.dirty ? "Le brouillon contient des modifications non publiées : elles seront remplacées." : "Elle sera chargée dans le brouillon ; vous pourrez vérifier avant de publier.", ok: "Restaurer" }))) return;
@@ -644,6 +704,7 @@ function applyBind(el) {
 function onInput(e) {
   const el = e.target;
   if (!isDemo() && Chat.onInput(el)) return;
+  if (el.dataset && el.dataset.replyFor) { UI.replyDraft = Object.assign(UI.replyDraft || {}, { [el.dataset.replyFor]: el.value }); return; }
   if (!el.dataset || !el.dataset.bind || el.type === "checkbox" || el.tagName === "SELECT" || el.dataset.slug != null) return;
   applyBind(el);
 }

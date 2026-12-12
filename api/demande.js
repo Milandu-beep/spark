@@ -36,6 +36,7 @@ const TXT = {
     codeL: "Votre code de suivi",
     p2: "Gardez ce code : il vous permet de suivre l’avancement de votre demande. Pour toute question, ou pour ajouter des précisions, écrivez-nous directement sur WhatsApp.",
     btn: "Poursuivre sur WhatsApp",
+    track: "Suivre ma demande",
     wa: "Bonjour Spark, je vous écris pour suivre le parcours de ma demande {code}.",
     needL: "Besoin indiqué",
     sign: "L’équipe Spark",
@@ -48,6 +49,7 @@ const TXT = {
     codeL: "Your tracking code",
     p2: "Keep this code: it lets you follow the progress of your request. For any question, or to add details, message us directly on WhatsApp.",
     btn: "Continue on WhatsApp",
+    track: "Track my request",
     wa: "Hello Spark, I am writing to follow up on my request {code}.",
     needL: "Requested service",
     sign: "The Spark team",
@@ -60,6 +62,7 @@ const TXT = {
     codeL: "Tu código de seguimiento",
     p2: "Guarda este código: te permite seguir el avance de tu solicitud. Para cualquier pregunta, o para añadir detalles, escríbenos directamente por WhatsApp.",
     btn: "Continuar en WhatsApp",
+    track: "Seguir mi solicitud",
     wa: "Hola Spark, les escribo para seguir el avance de mi solicitud {code}.",
     needL: "Servicio solicitado",
     sign: "El equipo de Spark",
@@ -72,6 +75,7 @@ const TXT = {
     codeL: "O seu código de acompanhamento",
     p2: "Guarde este código: permite-lhe acompanhar o andamento do seu pedido. Para qualquer questão, ou para acrescentar detalhes, escreva-nos diretamente no WhatsApp.",
     btn: "Continuar no WhatsApp",
+    track: "Acompanhar o meu pedido",
     wa: "Olá Spark, escrevo para acompanhar o andamento do meu pedido {code}.",
     needL: "Serviço pedido",
     sign: "A equipa Spark",
@@ -84,6 +88,7 @@ const TXT = {
     codeL: "Namba yako ya ufuatiliaji",
     p2: "Hifadhi namba hii: inakuwezesha kufuatilia maendeleo ya ombi lako. Kwa swali lolote, au kuongeza maelezo, tuandikie moja kwa moja kwenye WhatsApp.",
     btn: "Endelea kwenye WhatsApp",
+    track: "Fuatilia ombi langu",
     wa: "Habari Spark, nawaandikia kufuatilia ombi langu {code}.",
     needL: "Huduma iliyoombwa",
     sign: "Timu ya Spark",
@@ -96,6 +101,7 @@ const TXT = {
     codeL: "Code na yo ya kolanda",
     p2: "Bomba code oyo: ekosalisa yo olanda ndenge bosenga na yo ezali kokende. Soki ozali na motuna, to olingi kobakisa makambo, tokomela na WhatsApp.",
     btn: "Kokoba na WhatsApp",
+    track: "Kolanda bosenga na ngai",
     wa: "Mbote Spark, nakomeli bino mpo na kolanda bosenga na ngai {code}.",
     needL: "Mosala osengi",
     sign: "Ekipe ya Spark",
@@ -142,6 +148,9 @@ function buildEmail(t, v) {
             <a href="${esc(v.waUrl)}" style="display:inline-block;padding:14px 28px;font-size:15px;font-weight:bold;color:#FFFFFF;text-decoration:none;">${esc(t.btn)}</a>
           </td></tr></table>`
     : "";
+  const track = v.trackUrl
+    ? `<p style="margin:0 0 24px;font-size:14px;line-height:1.6;"><a href="${esc(v.trackUrl)}" style="color:#111111;font-weight:bold;text-decoration:underline;">${esc(t.track)} →</a></p>`
+    : "";
   const need = v.need ? `<p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#555555;">${esc(t.needL)} : <b style="color:#111111;">${esc(v.need)}</b></p>` : "";
   const html = `<!DOCTYPE html>
 <html lang="${esc(v.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>${esc(v.subject)}</title></head>
@@ -163,6 +172,7 @@ function buildEmail(t, v) {
         ${need}
         <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#333333;">${esc(t.p2)}</p>
         ${btn}
+        ${track}
         <p style="margin:0;font-size:15px;line-height:1.6;color:#111111;">${esc(t.sign)}</p>
       </td></tr>
       <tr><td style="padding:20px 32px 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#777777;text-align:center;">${esc(t.foot)}</td></tr>
@@ -170,7 +180,7 @@ function buildEmail(t, v) {
   </td></tr>
 </table>
 </body></html>`;
-  const text = [fill(t.hello, { name: v.name }), "", t.p1, "", t.codeL + " : " + v.code, v.need ? t.needL + " : " + v.need : "", "", t.p2, v.waUrl ? t.btn + " : " + v.waUrl : "", "", t.sign, "", t.foot]
+  const text = [fill(t.hello, { name: v.name }), "", t.p1, "", t.codeL + " : " + v.code, v.need ? t.needL + " : " + v.need : "", "", t.p2, v.waUrl ? t.btn + " : " + v.waUrl : "", v.trackUrl ? t.track + " : " + v.trackUrl : "", "", t.sign, "", t.foot]
     .filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n");
   return { html, text };
 }
@@ -266,7 +276,7 @@ module.exports = async function handler(req, res) {
     const waUrl = wa ? "https://wa.me/" + wa + "?text=" + encodeURIComponent(waText) : "";
     if (process.env.BREVO_API_KEY && process.env.BREVO_SENDER_EMAIL) {
       try {
-        await sendEmail(t, { lang: row.lang, name: row.name.slice(0, 80), email: row.email, need: row.need, code: saved.code, waUrl, subject: fill(t.subject, { code: saved.code }) });
+        await sendEmail(t, { lang: row.lang, name: row.name.slice(0, 80), email: row.email, need: row.need, code: saved.code, waUrl, trackUrl: SITE_URL + "/suivi.html?code=" + encodeURIComponent(saved.code) + "&lang=" + row.lang, subject: fill(t.subject, { code: saved.code }) });
         emailSent = true;
       } catch (e) {
         console.error("[demande] envoi Brevo impossible :", e.message);

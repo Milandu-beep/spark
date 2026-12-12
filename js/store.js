@@ -127,5 +127,20 @@
     return { mode: "demo" };
   }
 
-  window.SparkStore = { SOCIALS: SOCIALS, socialIcon: socialIcon, hasSupabase: hasSupabase, clone: clone, normalize: normalize, loadContent: loadContent, submitRequest: submitRequest };
+  /* Suivi d’une demande de devis : code + e-mail (fonction Supabase track_request).
+     Renvoie la demande, ou null si rien ne correspond. */
+  async function trackRequest(code, email) {
+    var r = await fetch(C.supabaseUrl + "/rest/v1/rpc/track_request", {
+      method: "POST", headers: restHeaders(), body: JSON.stringify({ p_code: code, p_email: email })
+    });
+    if (!r.ok) {
+      var txt = ""; try { txt = await r.text(); } catch (e) {}
+      var err = new Error("HTTP " + r.status); if (/too_many_attempts/.test(txt)) err.code = "too_many";
+      throw err;
+    }
+    var rows = await r.json();
+    return rows && rows[0] ? rows[0] : null;
+  }
+
+  window.SparkStore = { SOCIALS: SOCIALS, socialIcon: socialIcon, hasSupabase: hasSupabase, clone: clone, normalize: normalize, loadContent: loadContent, submitRequest: submitRequest, trackRequest: trackRequest };
 })();

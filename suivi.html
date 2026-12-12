@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<script>
+  /* Mode sombre : choix mémorisé sur cet appareil, sinon réglage du téléphone / ordinateur. */
+  (function () { try { var t = localStorage.getItem("spark-theme");
+    if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivre ma demande · SPARK – Créer</title>
+<meta name="description" content="Suivez l’état de votre demande de devis Spark avec votre code de suivi et votre adresse e-mail.">
+<meta name="theme-color" content="#111111">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SPARK – Créer">
+<meta property="og:title" content="Suivre ma demande · SPARK – Créer">
+<meta property="og:description" content="Suivez l’état de votre demande de devis Spark avec votre code de suivi et votre adresse e-mail.">
+<meta property="og:image" content="https://spark-alpha-gold.vercel.app/assets/img/logo-wide.png">
+<meta property="og:url" content="https://spark-alpha-gold.vercel.app/suivi.html">
+<link rel="canonical" href="https://spark-alpha-gold.vercel.app/suivi.html">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="track">
+<a class="skip" href="#main">Aller au contenu</a>
+<div id="app">
+<div class="boot" role="status" aria-label="Chargement"><img src="assets/img/logo-icon.png" alt="" width="56" height="56"><i aria-hidden="true"></i></div>
+<noscript><p style="padding:24px;font-family:sans-serif">SPARK – Créer : ce site nécessite JavaScript. Écrivez-nous à l’adresse indiquée sur la page Contact.</p></noscript>
+</div>
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/content.js"></script>
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

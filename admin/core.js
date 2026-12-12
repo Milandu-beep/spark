@@ -244,7 +244,7 @@ export async function logActivity(action, target, details) {
 }
 export const ACTION_LABELS = {
   "content.publish": "a publié le contenu", "image.upload": "a téléversé une image", "content.restore": "a restauré une version",
-  "request.status": "a traité une demande", "request.delete": "a supprimé une demande",
+  "request.status": "a changé l’état d’une demande", "request.reply": "a répondu à la demande de", "request.delete": "a supprimé une demande",
   "team.create": "a créé le compte de", "team.update": "a modifié le profil de", "team.password": "a défini un mot de passe provisoire pour",
   "team.delete": "a supprimé le compte de", "profile.update": "a mis à jour son profil", "profile.password": "a changé son mot de passe"
 };
