@@ -114,6 +114,15 @@ function sbHeaders(key) {
   return h;
 }
 
+function isPublicKey(key) {
+  if (/^sb_publishable_/.test(key)) return true;
+  const parts = key.split(".");
+  if (parts.length === 3) {
+    try { return JSON.parse(Buffer.from(parts[1], "base64").toString("utf8")).role === "anon"; } catch (_) { /* clé illisible */ }
+  }
+  return false;
+}
+
 async function whatsappNumber(sbUrl, key) {
   try {
     const r = await fetch(sbUrl + "/rest/v1/site_content?id=eq.main&select=data", { headers: sbHeaders(key) });
@@ -191,6 +200,12 @@ module.exports = async function handler(req, res) {
   const sbUrl = (process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, "");
   const sbKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!sbKey) { console.error("[demande] SUPABASE_SECRET_KEY manquante"); return res.status(503).json({ error: "not_configured" }); }
+  if (isPublicKey(sbKey)) {
+    // Clé publique (sb_publishable_… ou anon) à la place de la clé secrète : le
+    // site enregistre alors la demande directement dans Supabase (sans code ni e-mail).
+    console.error("[demande] SUPABASE_SECRET_KEY contient la clé publique : mettez la clé secrète sb_secret_… dans Vercel");
+    return res.status(503).json({ error: "not_configured" });
+  }
 
   let b = req.body;
   if (typeof b === "string") { try { b = JSON.parse(b); } catch (_) { b = null; } }
